@@ -141,7 +141,7 @@ export function DashboardOverview() {
 
           <div className="flex items-center gap-2 flex-wrap pt-1">
             <Link
-              href="/setlists/new"
+              href="/setlists/builder"
               className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -166,9 +166,9 @@ export function DashboardOverview() {
           {/* Pill 1: Next Service */}
           <Link
             href={data.nextSetlist ? `/setlists/${data.nextSetlist.id}` : "/setlists"}
-            className="rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/35 transition-all"
+            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
           >
-            <div className="w-11 h-11 rounded-full bg-secondary text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <Calendar className="w-4 h-4" />
             </div>
             <div>
@@ -177,12 +177,15 @@ export function DashboardOverview() {
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">Next Service</div>
             </div>
+            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
           </Link>
 
-          {/* Pill 2 (Featured): Team Readiness — Solid Deep Navy Icon Circle + Bottom Arrow */}
+          {/* Pill 2: Team Readiness */}
           <Link
             href="/practice/readiness"
-            className="relative rounded-[28px] border border-border/70 bg-card p-5 pb-6 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_4px_16px_rgba(15,37,74,0.07)] hover:border-primary/40 transition-all"
+            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
           >
             <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <CheckCircle2 className="w-4 h-4" />
@@ -193,7 +196,7 @@ export function DashboardOverview() {
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">Team Readiness</div>
             </div>
-            <span className="absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary">
+            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </Link>
@@ -201,9 +204,9 @@ export function DashboardOverview() {
           {/* Pill 3: Total Songs */}
           <Link
             href="/songs"
-            className="rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/35 transition-all"
+            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
           >
-            <div className="w-11 h-11 rounded-full bg-secondary text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <Music className="w-4 h-4" />
             </div>
             <div>
@@ -212,14 +215,17 @@ export function DashboardOverview() {
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">Total Songs</div>
             </div>
+            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
           </Link>
 
           {/* Pill 4: Active Setlists */}
           <Link
             href="/setlists"
-            className="rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/35 transition-all"
+            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
           >
-            <div className="w-11 h-11 rounded-full bg-secondary text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <CalendarDays className="w-4 h-4" />
             </div>
             <div>
@@ -228,14 +234,17 @@ export function DashboardOverview() {
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">Setlists</div>
             </div>
+            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
           </Link>
 
           {/* Pill 5: Song Leaders */}
           <Link
             href="/analytics/leaders"
-            className="rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/35 transition-all col-span-2 sm:col-span-1"
+            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all col-span-2 sm:col-span-1"
           >
-            <div className="w-11 h-11 rounded-full bg-secondary text-primary flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
               <Mic2 className="w-4 h-4" />
             </div>
             <div>
@@ -244,6 +253,9 @@ export function DashboardOverview() {
               </div>
               <div className="text-[11px] text-muted-foreground mt-1">Song Leaders</div>
             </div>
+            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
           </Link>
         </div>
       </div>
