@@ -61,8 +61,8 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
     }
     if (days <= 14) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-50 border border-red-300 text-red-700 text-[10px] font-bold">
+          <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
           Hold Off · Sung {days}d ago
         </span>
       )
