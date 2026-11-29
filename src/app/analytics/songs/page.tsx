@@ -6,12 +6,11 @@ import { AppShell } from "@/components/layout/app-shell"
 import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
 import { SongFrequencyTable } from "@/components/analytics/song-frequency-table"
 import {
-  BarChart3,
   Users,
   Music2,
-  Flame,
   Clock,
-  Sparkles,
+  TrendingUp,
+  Award,
   Loader2,
 } from "lucide-react"
 
@@ -49,30 +48,29 @@ export default function SongAnalyticsPage() {
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6 pb-8">
         {/* Header & Sub-nav */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-primary" />
-              <span>Worship Analytics</span>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              Worship Analytics
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Track song rotation frequency, recency, and avoid repeating songs too closely.
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 rounded-xl border border-border/70 bg-card text-xs font-semibold">
+          <div className="inline-flex items-center gap-1 p-1 rounded-full border border-border bg-card text-xs font-semibold shadow-2xs shrink-0 self-start sm:self-auto">
             <Link
               href="/analytics/songs"
-              className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-full bg-primary text-primary-foreground flex items-center gap-1.5"
             >
               <Music2 className="w-3.5 h-3.5" />
               <span>Song Frequency</span>
             </Link>
             <Link
               href="/analytics/leaders"
-              className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground transition flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-full text-muted-foreground hover:text-foreground transition flex items-center gap-1.5"
             >
               <Users className="w-3.5 h-3.5" />
               <span>Leader Keys</span>
@@ -81,39 +79,45 @@ export default function SongAnalyticsPage() {
         </div>
 
         {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl border border-border/70 bg-card/80 space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-              <Music2 className="w-3 h-3 text-indigo-400" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
+            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
+              <Music2 className="w-3.5 h-3.5 text-muted-foreground" />
               <span>Songs Tracked</span>
             </span>
-            <p className="text-xl font-bold font-mono">{summary.totalTracked}</p>
+            <p className="text-2xl font-extrabold tracking-tight text-foreground">
+              {summary.totalTracked}
+            </p>
           </div>
 
-          <div className="p-4 rounded-2xl border border-border/70 bg-card/80 space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-              <Flame className="w-3 h-3 text-orange-400" />
+          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
+            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
               <span>Total Plays</span>
             </span>
-            <p className="text-xl font-bold font-mono">{summary.totalPlays}</p>
+            <p className="text-2xl font-extrabold tracking-tight text-foreground">
+              {summary.totalPlays}
+            </p>
           </div>
 
-          <div className="p-4 rounded-2xl border border-border/70 bg-card/80 space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-purple-400" />
+          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
+            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 text-muted-foreground" />
               <span>Most Played</span>
             </span>
-            <p className="text-sm font-bold truncate">
+            <p className="text-sm sm:text-base font-extrabold text-foreground truncate pt-0.5">
               {summary.topSong ? summary.topSong.title : "—"}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl border border-border/70 bg-card/80 space-y-1">
-            <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-              <Clock className="w-3 h-3 text-emerald-400" />
+          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
+            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-muted-foreground" />
               <span>Due for Rotation</span>
             </span>
-            <p className="text-xl font-bold font-mono text-emerald-400">{summary.freshSongs}</p>
+            <p className="text-2xl font-extrabold tracking-tight text-primary">
+              {summary.freshSongs}
+            </p>
           </div>
         </div>
 
