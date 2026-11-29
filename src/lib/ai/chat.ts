@@ -1,4 +1,4 @@
-import { generateGeminiContent, type GeminiModel } from "@/lib/ai/gemini"
+import { generateGeminiContent } from "@/lib/ai/gemini"
 import { WORSHIP_SYSTEM_INSTRUCTION } from "@/lib/ai/prompts"
 
 export interface ChatMessage {
@@ -10,18 +10,19 @@ export interface ChatMessage {
   isMock?: boolean
 }
 
-const CHAT_STORAGE_KEY = "worshipflow_ai_chat_v1"
+const CHAT_STORAGE_KEY = "worshipflow_ai_chat_v2"
 
 export const INITIAL_ASSISTANT_MESSAGE: ChatMessage = {
   id: "msg-welcome",
   role: "assistant",
-  content: `Hello! I'm your **WorshipFlow AI Director**. I can help your team with:
-- **Setlist Planning**: Crafting a balanced praise-to-adoration arc (2-3 joyful + 2-3 worship).
-- **Vocal Keys**: Finding sweet spots for France, Maegan, Deanne, Argel, and Andrei.
-- **Instrument Cues**: Keys pad sustains, guitar riffs, and drum builds for Kyle and Aeron.
-- **9:00 AM Rehearsal**: Transitions, key shifts, and stage reminders.
+  content: `### Welcome to Worship Director AI
+I'm connected to your church song library, team roster, and Sunday setlists. Ask me about:
+- **Setlist Planning**: Balanced 5-song Sunday arcs (2 Joyful + 3 Worship)
+- **Vocal Keys & Harmonies**: Sweet spots for France, Maegan, Andrei, Roxh, Argel, and Deanne
+- **Band Cues**: Transitions and dynamics for Drums (Aeron/Kyle), Keys (Dave/Rym), Bass (Lowell), and Guitars (Morley/Ned)
+- **9:00 AM Rehearsal**: Focused run-through checklists before the 2:30 PM service
 
-What are you working on today?`,
+> Pick any prompt below or type your own question to get started.`,
   createdAt: new Date().toISOString(),
   model: "gemini-2.5-flash",
 }
@@ -56,6 +57,109 @@ export function clearChatHistory(): void {
   }
 }
 
+/**
+ * Rich, topic-aware local director replies when GEMINI_API_KEY is not configured yet.
+ * Evaluates ONLY the latest userPrompt so every question receives a distinct, tailored answer.
+ */
+function buildContextualLocalReply(userPrompt: string): string {
+  const q = userPrompt.toLowerCase()
+
+  // 1. Setlist / 5-song / lineup planning
+  if (q.includes("setlist") || q.includes("5-song") || q.includes("arc") || q.includes("lineup")) {
+    return `### Recommended 5-Song Sunday Worship Arc
+Here is a balanced flow built from your active Song Library:
+
+1. **Thank God I'm Free** · \`Key G\` · \`128 BPM\` — High-energy opener to engage the congregation immediately.
+2. **Awit ng Pagsamba** · \`Key E\` · \`120 BPM\` — Tagalog joyful praise; keep the upbeat groove rolling from Song 1.
+3. **Jesus Be The Center** · \`Key D\` · \`68 BPM\` — Smooth step-down into reflective worship; keys pad leads the transition.
+4. **Holy Forever** · \`Key G\` · \`72 BPM\` — Anthem worship peak; build dynamics cleanly into the Chorus repeat.
+5. **Shout To The Lord** · \`Key A\` · \`76 BPM\` — Familiar congregation closer with strong vocal harmonies.
+
+> **Director Tip:** Have Dave (Keys 1) hold a warm \`D\` pad after Song 2 so the drop from \`120 BPM\` to \`68 BPM\` feels seamless.`
+  }
+
+  // 2. Transitions / Keys / Pads
+  if (q.includes("transition") || q.includes("pad") || q.includes("keys") || q.includes("dave") || q.includes("rym")) {
+    return `### Smooth Keys & Pad Transition Plan
+To bridge from a fast Joyful song (\`Key G\`) into slow Worship (\`Key D\`) without dead air:
+
+1. **Hold the Final Chord**: End the Joyful song cleanly on a resonant \`G\` chord while Drums decay with a light cymbal swell.
+2. **Warm Pad Crossfade**: Rym (Keys 2) fades in a \`D\` ambient shimmer pad while Dave (Keys 1) plays a gentle \`Gmaj7 → A/G → D/F#\` turnaround.
+3. **Set the New Tempo**: Ned (Acoustic Guitar) enters lightly on downbeats at \`68–72 BPM\` before the vocals begin Verse 1.
+
+> **Band Cue:** No hard snare hit on the transition—let the vocal leader breathe for 2 bars before singing.`
+  }
+
+  // 3. Rehearsal / 9:00 AM / Checklist
+  if (q.includes("rehearsal") || q.includes("9:00") || q.includes("9am") || q.includes("checklist") || q.includes("prep")) {
+    return `### Sunday 9:00 AM Rehearsal Plan
+Keep rehearsal tight so the team finishes fresh before the 2:30 PM service:
+
+1. **9:00 – 9:15 AM · Soundcheck & Line Check**: Verify click/tempo with Aeron/Kyle (Drums), Lowell (Bass), and Keys 1 & 2 pad levels.
+2. **9:15 – 9:45 AM · Song Arrangements & Bridges**: Run the tricky transitions first (especially Bridge drop-outs and Chorus \`x2\` repeats).
+3. **9:45 – 10:10 AM · Vocal Harmonies**: Lock 3rd-above harmonies with your 3 weekly backup vocalists on Chorus 2 and Bridge peaks.
+4. **10:10 – 10:25 AM · Full Flow Run**: Practice the exact Joyful → Worship transition without stopping.
+
+> **Focus Reminder:** Double-check any songs marked **Needs Work** on the Team Readiness dashboard before running the full set.`
+  }
+
+  // 4. Vocal Sweet Spots / Harmonies / Singers
+  if (
+    q.includes("vocal") ||
+    q.includes("sweet spot") ||
+    q.includes("harmon") ||
+    q.includes("france") ||
+    q.includes("maegan") ||
+    q.includes("andrei") ||
+    q.includes("roxh") ||
+    q.includes("argel") ||
+    q.includes("deanne")
+  ) {
+    return `### Vocal Sweet Spots & Harmony Guide
+Recommended keys and harmony cues for your vocal rotation:
+
+- **France & Maegan (Lead Vocals)**: Strongest warmth and projection in \`Key G\`, \`Key A\`, and \`Key E\`—leaves headroom for bridge crescendos without vocal strain.
+- **Andrei & Argel**: Comfortable mid-range pocket in \`Key D\` and \`Key E\`; ideal for anchoring unison verses and resonant tenor/baritone harmony.
+- **Roxh & Deanne (Backup Vocals)**: Blend softly on Verse 2, then open up on **3rd-above harmonies** during Chorus 2 and Bridge repeats.
+
+> **Stage Tip:** Keep backup mics slightly behind the lead vocal on Verse 1 so the congregation locks onto the melody first.`
+  }
+
+  // 5. Drums / Bass / Dynamics / Groove
+  if (q.includes("drum") || q.includes("bass") || q.includes("aeron") || q.includes("kyle") || q.includes("lowell") || q.includes("dynamic")) {
+    return `### Drums & Bass Dynamic Cues
+Locking the rhythm section for **Aeron / Kyle (Drums)** and **Lowell (Bass)**:
+
+- **Intro & Verse 1**: Keep kick and bass tight on root notes (\`1\` and \`3\`); avoid busy fills so vocals sit cleanly on top.
+- **Pre-Chorus Build**: Gradual floor-tom and snare crescendo with Lowell driving steady eighth notes into the Chorus.
+- **Bridge Drop-Out**: Drop drums to light ride/cymbal swells (or full drop for voices only), then bring the full band back on the final Chorus.
+
+> **Pocket Check:** Agree on the exact tempo (\`BPM\`) before count-in so Joyful songs don't rush on Chorus 2.`
+  }
+
+  // 6. Guitar / Capo / Morley / Ned
+  if (q.includes("guitar") || q.includes("capo") || q.includes("morley") || q.includes("ned")) {
+    return `### Guitar 1 (Lead) & Guitar 2 (Acoustic) Cues
+Creating clean space between **Morley (Lead)** and **Ned (Acoustic)**:
+
+- **Ned (Acoustic)**: Use Capo shapes (\`Capo 2\` in D shapes for \`Key E\`, or open \`G\` shapes) to provide warm rhythmic strumming in the midrange.
+- **Morley (Electric Lead)**: Stay in the upper register with dotted-eighth delay riffs on Intros and Choruses so you never clash with Acoustic or Keys 1.
+- **Worship Swells**: Use volume-pedal swells with ambient reverb during Verse 1 and prayer moments.
+
+> **Tip:** Open any song's **Chords** sheet and toggle **Guitar Capo** to get instant capo fret suggestions.`
+  }
+
+  // 7. Smart general worship director response for any custom question
+  return `### Worship Director Suggestion
+Here's how I'd approach **"${userPrompt.slice(0, 90)}"** for your Sunday team:
+
+- **Keep the Flow Intentional**: Start with clear tempo and key agreement before rehearsal so every musician (Drums, Keys, Bass, Guitars, Vocals) shares the same roadmap.
+- **Highlight One Focus Point**: Pick the single most important transition or dynamic shift and rehearse it twice at 9:00 AM until it feels automatic.
+- **Confirm Readiness Early**: Have each member update their status on **Practice Hub** by Saturday night so Sunday morning stays calm and focused.
+
+> Want something more specific? Try asking for a **5-song setlist**, **key transition plan**, **vocal harmonies**, or **drums & bass cues**!`
+}
+
 export async function sendChatMessage(
   history: ChatMessage[],
   userPrompt: string,
@@ -76,12 +180,17 @@ export async function sendChatMessage(
     model: "gemini-2.5-flash",
     systemInstruction,
     temperature: 0.4,
+    responseMimeType: "text/plain",
   })
+
+  const finalContent = response.isMock
+    ? buildContextualLocalReply(userPrompt)
+    : response.text
 
   return {
     id: `msg-${Date.now()}`,
     role: "assistant",
-    content: response.text,
+    content: finalContent,
     createdAt: new Date().toISOString(),
     model: response.model,
     isMock: response.isMock,

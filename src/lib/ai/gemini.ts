@@ -59,7 +59,7 @@ export async function generateGeminiContent(
 
   if (!apiKey) {
     // Graceful fallback mock response when API key is not configured
-    return getMockFallbackResponse(prompt, model)
+    return getMockFallbackResponse(prompt, model, options.responseMimeType)
   }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`
@@ -96,7 +96,7 @@ export async function generateGeminiContent(
     if (!res.ok) {
       const errText = await res.text()
       console.warn(`[Gemini API Error ${res.status}]: ${errText}. Falling back to mock.`)
-      return getMockFallbackResponse(prompt, model)
+      return getMockFallbackResponse(prompt, model, options.responseMimeType)
     }
 
     const data = await res.json()
@@ -115,19 +115,36 @@ export async function generateGeminiContent(
     }
   } catch (error) {
     console.warn("[Gemini API Network Exception] Falling back to mock:", error)
-    return getMockFallbackResponse(prompt, model)
+    return getMockFallbackResponse(prompt, model, options.responseMimeType)
   }
 }
 
 /**
  * High quality contextual mock generator for local development without an active API key
  */
-function getMockFallbackResponse(prompt: string, model: GeminiModel): GeminiResponse {
+function getMockFallbackResponse(
+  prompt: string,
+  model: GeminiModel,
+  responseMimeType?: "text/plain" | "application/json"
+): GeminiResponse {
   const pLower = prompt.toLowerCase()
 
   let generatedText = ""
 
-  if (pLower.includes("chord") || pLower.includes("bracket")) {
+  if (responseMimeType === "application/json") {
+    generatedText = JSON.stringify(
+      {
+        recommendedKey: "E",
+        comfortRange: "B2 - E4",
+        energyMatch: "High worship dynamic with warm vocal chest register",
+        alternativeKey: "D",
+        reasoning:
+          "Selected key accommodates vocal sweet spot without straining on the bridge crescendo.",
+      },
+      null,
+      2
+    )
+  } else if (pLower.includes("chord") || pLower.includes("bracket")) {
     generatedText = `[G]       [D]
 The Lord is gracious and [Em]merciful
 [C]Slow to anger and [G]rich in love
@@ -137,25 +154,13 @@ The Lord is gracious and [Em]merciful
 [G]Great is the Lord and [D]worthy of praise
 [Em]The greatness of God is [C]unsearchable
 [G]Let every tongue re[D]joice in Your [G]name`
-  } else if (pLower.includes("key") || pLower.includes("vocal range")) {
-    generatedText = JSON.stringify(
-      {
-        recommendedKey: "E",
-        comfortRange: "B2 - E4",
-        energyMatch: "High worship dynamic with warm vocal chest register",
-        alternativeKey: "D",
-        reasoning: "Selected key accommodates vocal sweet spot without straining on the bridge crescendo.",
-      },
-      null,
-      2
-    )
   } else if (pLower.includes("briefing") || pLower.includes("rehearsal")) {
     generatedText = `### Sunday 9:00 AM Rehearsal Briefing
-- **Key Flow**: Song 1 (G Joyful) → Song 2 (C Joyful) → Song 3 (D Worship) → Song 4 (E Worship)
-- **Transitions**: Smooth pad swell from Song 2 to Song 3 without drum break.
-- **Vocal Cues**: Andrei leads initial verse, backup harmonies enter at Chorus 2.`
+- **Key Flow**: Song 1 (\`Key G\` Joyful) → Song 2 (\`Key D\` Worship) → Song 3 (\`Key A\` Worship)
+- **Transitions**: Smooth pad swell from Song 2 to Song 3 without a hard drum stop.
+- **Vocal Cues**: Lead opens Verse 1 softly; backup harmonies enter on Chorus 2.`
   } else {
-    generatedText = `Generated worship team assistance for prompt: "${prompt.slice(0, 80)}..."`
+    generatedText = `Here is a worship direction note for your team based on your request.`
   }
 
   return {

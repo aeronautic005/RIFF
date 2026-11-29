@@ -76,12 +76,12 @@ const QUICK_DIRECTOR_ACTIONS = [
   },
 ]
 
-/** Renders lightweight **bold** and bullet lines cleanly without raw asterisks */
+/** Renders rich structured markdown (### headings, numbered steps, bullets, `chips`, **bold**, > tips) cleanly */
 function renderFormattedMessage(content: string) {
   const lines = content.split("\n")
 
-  const renderInlineBold = (text: string) => {
-    const parts = text.split(/(\*\*[^*]+\*\*)/g)
+  const renderInline = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
     return parts.map((part, i) => {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
@@ -90,24 +90,81 @@ function renderFormattedMessage(content: string) {
           </strong>
         )
       }
+      if (part.startsWith("`") && part.endsWith("`")) {
+        return (
+          <span
+            key={i}
+            className="inline-flex items-center px-2 py-0.5 mx-0.5 rounded-full bg-secondary border border-border text-[11px] font-bold text-primary align-baseline"
+          >
+            {part.slice(1, -1)}
+          </span>
+        )
+      }
       return <span key={i}>{part}</span>
     })
   }
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       {lines.map((line, idx) => {
         const trimmed = line.trim()
-        if (!trimmed) return <div key={idx} className="h-1.5" />
-        if (trimmed.startsWith("- ") || trimmed.startsWith("• ")) {
+        if (!trimmed) return <div key={idx} className="h-1" />
+
+        // Section Heading (### ...)
+        if (trimmed.startsWith("### ")) {
           return (
-            <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-              <span>{renderInlineBold(trimmed.slice(2))}</span>
+            <div
+              key={idx}
+              className="flex items-center gap-2 pt-1 pb-1.5 border-b border-border/70"
+            >
+              <span className="h-4 w-1 rounded-full bg-primary shrink-0" />
+              <h3 className="text-sm font-extrabold tracking-tight text-primary">
+                {trimmed.slice(4)}
+              </h3>
             </div>
           )
         }
-        return <p key={idx}>{renderInlineBold(line)}</p>
+
+        // Callout / Tip line (> ...)
+        if (trimmed.startsWith("> ")) {
+          return (
+            <div
+              key={idx}
+              className="mt-2 px-3.5 py-2.5 rounded-2xl bg-secondary/60 border border-border text-xs text-foreground leading-relaxed"
+            >
+              {renderInline(trimmed.slice(2))}
+            </div>
+          )
+        }
+
+        // Numbered List Item (1. ...)
+        const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/)
+        if (numMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-2.5 pl-0.5">
+              <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold shrink-0">
+                {numMatch[1]}
+              </span>
+              <span className="flex-1 leading-relaxed">{renderInline(numMatch[2])}</span>
+            </div>
+          )
+        }
+
+        // Bullet List Item (- ... or • ...)
+        if (trimmed.startsWith("- ") || trimmed.startsWith("• ")) {
+          return (
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+              <span className="flex-1 leading-relaxed">{renderInline(trimmed.slice(2))}</span>
+            </div>
+          )
+        }
+
+        return (
+          <p key={idx} className="leading-relaxed">
+            {renderInline(line)}
+          </p>
+        )
       })}
     </div>
   )
@@ -241,7 +298,7 @@ export default function WorshipAiChatPage() {
           </div>
 
           {/* Message Stream */}
-          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+          <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4 bg-secondary/20">
             {messages.map((msg) => {
               const isUser = msg.role === "user"
 
@@ -251,16 +308,16 @@ export default function WorshipAiChatPage() {
                   className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"} animate-in fade-in duration-150`}
                 >
                   {!isUser && (
-                    <div className="w-8 h-8 rounded-full bg-secondary border border-border text-foreground flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                       <Bot className="w-4 h-4" />
                     </div>
                   )}
 
                   <div
-                    className={`group relative max-w-[85%] sm:max-w-[78%] rounded-3xl px-4 py-3.5 text-xs sm:text-[13px] leading-relaxed ${
+                    className={`group relative max-w-[88%] sm:max-w-[82%] rounded-3xl px-5 py-4 text-[13px] sm:text-sm leading-relaxed ${
                       isUser
-                        ? "bg-primary text-primary-foreground font-medium rounded-tr-sm"
-                        : "bg-secondary/35 border border-border/80 text-foreground rounded-tl-sm"
+                        ? "bg-primary text-primary-foreground font-medium rounded-tr-sm shadow-xs"
+                        : "bg-card border border-border text-foreground rounded-tl-sm shadow-xs"
                     }`}
                   >
                     {isUser ? (
