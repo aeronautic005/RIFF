@@ -283,11 +283,12 @@ const LEADER_PROFILES: Record<string, string> = {
   Deanne: "Alto / Soprano",
   Argel: "Tenor",
   Andrei: "Baritone / Tenor",
+  Roxh: "Alto / Mezzo-Soprano",
 }
 
 export async function getLeaderHistoryStats(): Promise<LeaderAnalyticsStat[]> {
   const history = await getSongHistoryEntries()
-  const leaderNames = ["France", "Maegan", "Deanne", "Argel", "Andrei"]
+  const leaderNames = ["France", "Maegan", "Deanne", "Argel", "Andrei", "Roxh"]
 
   const result: LeaderAnalyticsStat[] = leaderNames.map((name) => {
     const entries = history.filter(

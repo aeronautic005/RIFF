@@ -1,18 +1,10 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getLeaderHistoryStats, type LeaderAnalyticsStat } from "@/lib/analytics"
 import { LeaderStatsCard } from "@/components/analytics/leader-stats-card"
-import {
-  BarChart3,
-  Users,
-  Music2,
-  Mic2,
-  Loader2,
-  Sparkles,
-} from "lucide-react"
+import { Mic2, Loader2 } from "lucide-react"
 
 export default function LeaderAnalyticsPage() {
   const [leaders, setLeaders] = useState<LeaderAnalyticsStat[]>([])
@@ -51,61 +43,41 @@ export default function LeaderAnalyticsPage() {
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header & Sub-nav */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-primary" />
-              <span>Worship Analytics</span>
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Vocal rotation insights, comfortable singing keys, and repertoire history per leader.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1.5 p-1 rounded-xl border border-border/70 bg-card text-xs font-semibold">
-            <Link
-              href="/analytics/songs"
-              className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground transition flex items-center gap-1.5"
-            >
-              <Music2 className="w-3.5 h-3.5" />
-              <span>Song Frequency</span>
-            </Link>
-            <Link
-              href="/analytics/leaders"
-              className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground flex items-center gap-1.5"
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Leader Keys</span>
-            </Link>
-          </div>
+      <div className="max-w-4xl mx-auto space-y-6 pb-8">
+        {/* Clean Page Header */}
+        <div className="space-y-1 px-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Leader Keys
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Vocal rotation insights, comfortable singing keys, and repertoire history per song leader.
+          </p>
         </div>
 
-        {/* Team Rotation Summary Banner */}
-        <div className="rounded-2xl border border-primary/25 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
+        {/* Team Rotation Summary Card */}
+        <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs">
               <Mic2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-foreground">
+              <h2 className="text-sm sm:text-base font-bold text-foreground">
                 {teamSummary.leaderCount} Rotating Vocal Song Leaders
               </h2>
-              <p className="text-xs text-muted-foreground">
-                France, Maegan, Deanne, Argel, and Andrei alternate weekly lead &amp; backup harmony duties.
+              <p className="text-xs text-muted-foreground mt-0.5">
+                France, Maegan, Deanne, Argel, Andrei, and Roxh alternate weekly lead &amp; backup duties.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="px-3 py-1.5 rounded-xl bg-card border border-border/70 text-xs">
-              <span className="text-muted-foreground mr-1.5">Top Team Key:</span>
-              <span className="font-mono font-bold text-primary">{teamSummary.topGlobalKey}</span>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="px-4 py-2 rounded-full bg-secondary/60 border border-border text-xs">
+              <span className="text-muted-foreground mr-1.5">Top Team Key</span>
+              <span className="font-extrabold text-primary">{teamSummary.topGlobalKey}</span>
             </div>
-            <div className="px-3 py-1.5 rounded-xl bg-card border border-border/70 text-xs">
-              <span className="text-muted-foreground mr-1.5">Services:</span>
-              <span className="font-mono font-bold text-foreground">{teamSummary.totalServices}</span>
+            <div className="px-4 py-2 rounded-full bg-secondary/60 border border-border text-xs">
+              <span className="text-muted-foreground mr-1.5">Services</span>
+              <span className="font-extrabold text-foreground">{teamSummary.totalServices}</span>
             </div>
           </div>
         </div>
