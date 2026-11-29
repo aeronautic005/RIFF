@@ -126,8 +126,8 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
               className="h-10 pl-8 pr-4 rounded-full border border-border bg-card text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="most_played">Most Played</option>
-              <option value="most_recent">Recently Sung</option>
-              <option value="least_recent">Due for Rotation</option>
+              <option value="most_recent">Hold Off First (Recently Sung)</option>
+              <option value="least_recent">Ready to Pick First</option>
             </select>
           </div>
         </div>

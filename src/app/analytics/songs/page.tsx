@@ -92,7 +92,7 @@ export default function SongAnalyticsPage() {
           <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
             <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Due for Rotation</span>
+              <span>Ready to Pick</span>
             </span>
             <p className="text-2xl font-extrabold tracking-tight text-primary">
               {summary.freshSongs}
