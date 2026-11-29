@@ -11,6 +11,7 @@ import {
   Users,
   ArrowUpDown,
   Music,
+  ArrowUpRight,
 } from "lucide-react"
 
 export interface SongFrequencyTableProps {
@@ -21,6 +22,10 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
   const [search, setSearch] = useState("")
   const [categoryFilter, setCategoryFilter] = useState<"all" | "joyful" | "worship">("all")
   const [sortBy, setSortBy] = useState<"most_played" | "most_recent" | "least_recent">("most_played")
+
+  const maxPlays = useMemo(() => {
+    return Math.max(1, ...stats.map((s) => s.playCount))
+  }, [stats])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -40,7 +45,6 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
           const db = b.daysSincePlayed ?? 9999
           return da - db
         }
-        // least_recent
         const da = a.daysSincePlayed ?? 9999
         const db = b.daysSincePlayed ?? 9999
         return db - da
@@ -50,27 +54,30 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
   const getRecencyBadge = (days: number | null) => {
     if (days === null) {
       return (
-        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
           Never Played
         </span>
       )
     }
     if (days <= 14) {
       return (
-        <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
           Recent · {days}d ago
         </span>
       )
     }
     if (days >= 45) {
       return (
-        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
           Fresh · {days}d ago
         </span>
       )
     }
     return (
-      <span className="px-2.5 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground text-[10px] font-semibold">
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground text-[10px] font-semibold">
         {days}d ago
       </span>
     )
@@ -114,7 +121,9 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
             <select
               aria-label="Sort songs"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as "most_played" | "most_recent" | "least_recent")}
+              onChange={(e) =>
+                setSortBy(e.target.value as "most_played" | "most_recent" | "least_recent")
+              }
               className="h-10 pl-8 pr-4 rounded-full border border-border bg-card text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="most_played">Most Played</option>
@@ -125,72 +134,112 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
         </div>
       </div>
 
-      {/* Song Rows */}
+      {/* Upgraded Song Analytics Cards */}
       {filtered.length === 0 ? (
         <div className="text-center py-12 rounded-3xl border border-dashed border-border bg-card text-xs text-muted-foreground">
           No songs match the selected filters.
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((item) => (
-            <Link
-              key={item.songId + item.title}
-              href={`/songs/${item.songId}`}
-              className="block rounded-3xl border border-border bg-card hover:border-primary/35 p-5 transition shadow-xs"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {item.category === "joyful" ? (
-                      <Sun className="w-3.5 h-3.5 text-foreground shrink-0" />
-                    ) : (
-                      <Feather className="w-3.5 h-3.5 text-foreground shrink-0" />
-                    )}
-                    <h3 className="text-sm font-bold text-foreground">{item.title}</h3>
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground font-semibold">
-                      Orig: {item.originalKey}
-                    </span>
-                    {getRecencyBadge(item.daysSincePlayed)}
+          {filtered.map((item, idx) => {
+            const barPercent = item.playCount > 0 ? Math.max(12, Math.round((item.playCount / maxPlays) * 100)) : 0
+            const isPlayed = item.playCount > 0
+
+            return (
+              <Link
+                key={item.songId + item.title}
+                href={`/songs/${item.songId}`}
+                className="group block rounded-3xl border border-border bg-card hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.06)] p-5 transition-all shadow-xs"
+              >
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  {/* Left: Icon Badge + Title + Artist + Recency */}
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div
+                      className={`relative h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${
+                        isPlayed
+                          ? "bg-primary text-primary-foreground shadow-2xs"
+                          : "bg-secondary text-muted-foreground"
+                      }`}
+                    >
+                      {item.category === "joyful" ? (
+                        <Sun className="w-4 h-4" />
+                      ) : (
+                        <Feather className="w-4 h-4" />
+                      )}
+                      <span className="absolute -top-1.5 -left-1.5 h-5 min-w-5 px-1 rounded-full bg-card border border-border text-[10px] font-extrabold text-foreground flex items-center justify-center shadow-2xs">
+                        {idx + 1}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm sm:text-base font-extrabold text-foreground group-hover:text-primary transition-colors truncate">
+                          {item.title}
+                        </h3>
+                        {getRecencyBadge(item.daysSincePlayed)}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                        <span className="truncate">{item.artist}</span>
+                        <span>·</span>
+                        <span className="font-semibold text-foreground/80">
+                          Orig {item.originalKey}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
-                  <p className="text-xs text-muted-foreground pl-5">{item.artist}</p>
+                  {/* Center: Play Frequency Visual Bar */}
+                  <div className="w-full md:w-44 shrink-0 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-muted-foreground">Rotation Share</span>
+                      <span className="font-extrabold text-foreground">
+                        {item.playCount}× {item.playCount === 1 ? "play" : "plays"}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
+                      <div
+                        style={{ width: `${barPercent}%` }}
+                        className="h-full rounded-full bg-primary transition-all duration-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right: Stat Pill + Hover Arrow */}
+                  <div className="hidden md:flex items-center gap-2 shrink-0">
+                    <span className="h-8 w-8 rounded-full border border-border bg-secondary/50 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex items-center justify-center text-muted-foreground transition-all">
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
                 </div>
 
-                {/* Right stats */}
-                <div className="flex items-center gap-3.5 shrink-0 text-xs pl-5 sm:pl-0">
-                  {item.leadersUsed.length > 0 && (
-                    <div className="hidden md:flex items-center gap-1.5 text-muted-foreground">
-                      <Users className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="font-medium">{item.leadersUsed.join(", ")}</span>
-                    </div>
-                  )}
+                {/* Structured Bottom Meta Strip */}
+                <div className="mt-4 pt-3 border-t border-border/70 flex items-center justify-between gap-3 flex-wrap text-[11px] text-muted-foreground">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                      <span>
+                        {item.lastPlayedDate ? `Last sung ${item.lastPlayedDate}` : "Not sung yet"}
+                      </span>
+                    </span>
+
+                    {item.leadersUsed.length > 0 && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/60 border border-border/80 text-foreground font-semibold">
+                        <Users className="w-3 h-3 text-muted-foreground" />
+                        <span>{item.leadersUsed.join(", ")}</span>
+                      </span>
+                    )}
+                  </div>
 
                   {item.keysUsed.length > 0 && (
-                    <div className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
-                      <Music className="w-3 h-3" />
-                      <span>{item.keysUsed.join(", ")}</span>
-                    </div>
-                  )}
-
-                  <div className="px-3.5 py-1.5 rounded-full bg-secondary border border-border text-foreground font-bold text-xs min-w-[82px] text-center">
-                    {item.playCount}× played
-                  </div>
-                </div>
-              </div>
-
-              {item.lastPlayedDate && (
-                <div className="mt-3 pt-2.5 border-t border-border/70 flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3 h-3" />
-                    <span>Last sung: {item.lastPlayedDate}</span>
-                  </span>
-                  {item.leadersUsed.length > 0 && (
-                    <span className="md:hidden">Led by: {item.leadersUsed.join(", ")}</span>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/60 border border-border/80 text-foreground font-bold">
+                      <Music className="w-3 h-3 text-muted-foreground" />
+                      <span>Keys: {item.keysUsed.join(", ")}</span>
+                    </span>
                   )}
                 </div>
-              )}
-            </Link>
-          ))}
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>
