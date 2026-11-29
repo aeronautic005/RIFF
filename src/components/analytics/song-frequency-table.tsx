@@ -8,9 +8,8 @@ import {
   Sun,
   Feather,
   Calendar,
-  Users,
+  User,
   ArrowUpDown,
-  Music,
   ArrowUpRight,
 } from "lucide-react"
 
@@ -214,27 +213,29 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
 
                 {/* Structured Bottom Meta Strip */}
                 <div className="mt-4 pt-3 border-t border-border/70 flex items-center justify-between gap-3 flex-wrap text-[11px] text-muted-foreground">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 font-medium">
-                      <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span>
-                        {item.lastPlayedDate ? `Last sung ${item.lastPlayedDate}` : "Not sung yet"}
-                      </span>
+                  <span className="inline-flex items-center gap-1.5 font-medium shrink-0">
+                    <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span>
+                      {item.lastPlayedDate ? `Last sung ${item.lastPlayedDate}` : "Not sung yet"}
                     </span>
+                  </span>
 
-                    {item.leadersUsed.length > 0 && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/60 border border-border/80 text-foreground font-semibold">
-                        <Users className="w-3 h-3 text-muted-foreground" />
-                        <span>{item.leadersUsed.join(", ")}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  {item.keysUsed.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary/60 border border-border/80 text-foreground font-bold">
-                      <Music className="w-3 h-3 text-muted-foreground" />
-                      <span>Keys: {item.keysUsed.join(", ")}</span>
-                    </span>
+                  {/* Paired Leader → Key Pills (clearly shows whose key is whose) */}
+                  {item.leaderKeys && item.leaderKeys.length > 0 && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {item.leaderKeys.map((lk, lkIdx) => (
+                        <span
+                          key={`${lk.leader}-${lk.key}-${lkIdx}`}
+                          className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-full bg-secondary/60 border border-border text-foreground font-semibold"
+                        >
+                          <User className="w-3 h-3 text-muted-foreground shrink-0" />
+                          <span>{lk.leader}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-extrabold leading-none">
+                            Key {lk.key}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
               </Link>

@@ -25,6 +25,7 @@ export interface SongPlayStat {
   daysSincePlayed: number | null
   leadersUsed: string[]
   keysUsed: string[]
+  leaderKeys: Array<{ leader: string; key: string }>
 }
 
 export interface LeaderAnalyticsStat {
@@ -227,6 +228,7 @@ export async function getSongPlayStats(): Promise<SongPlayStat[]> {
       daysSincePlayed: null,
       leadersUsed: [],
       keysUsed: [],
+      leaderKeys: [],
     })
   }
 
@@ -246,6 +248,7 @@ export async function getSongPlayStats(): Promise<SongPlayStat[]> {
         daysSincePlayed: null,
         leadersUsed: [],
         keysUsed: [],
+        leaderKeys: [],
       }
       statsMap.set(key, stat)
     }
@@ -260,6 +263,14 @@ export async function getSongPlayStats(): Promise<SongPlayStat[]> {
     }
     if (entry.assigned_key && !stat.keysUsed.includes(entry.assigned_key)) {
       stat.keysUsed.push(entry.assigned_key)
+    }
+    if (entry.leader_name && entry.assigned_key) {
+      const alreadyPaired = stat.leaderKeys.some(
+        (lk) => lk.leader === entry.leader_name && lk.key === entry.assigned_key
+      )
+      if (!alreadyPaired) {
+        stat.leaderKeys.push({ leader: entry.leader_name, key: entry.assigned_key })
+      }
     }
   }
 
