@@ -64,7 +64,20 @@ export function clearChatHistory(): void {
 function buildContextualLocalReply(userPrompt: string): string {
   const q = userPrompt.toLowerCase()
 
-  // 1. Setlist / 5-song / lineup planning
+  // 1. Rehearsal / 9:00 AM / Checklist / Prep (checked first so rehearsal prompts mentioning keys/transitions land here)
+  if (q.includes("rehearsal") || q.includes("9:00") || q.includes("9am") || q.includes("checklist") || q.includes("prep")) {
+    return `### Sunday 9:00 AM Rehearsal Plan
+Keep rehearsal tight so the team finishes fresh before the 2:30 PM service:
+
+1. **9:00 – 9:15 AM · Soundcheck & Line Check**: Verify click/tempo with Aeron/Kyle (Drums), Lowell (Bass), and Keys 1 & 2 pad levels.
+2. **9:15 – 9:45 AM · Song Arrangements & Bridges**: Run the tricky transitions first (especially Bridge drop-outs and Chorus \`x2\` repeats).
+3. **9:45 – 10:10 AM · Vocal Harmonies**: Lock 3rd-above harmonies with your 3 weekly backup vocalists on Chorus 2 and Bridge peaks.
+4. **10:10 – 10:25 AM · Full Flow Run**: Practice the exact Joyful → Worship transition without stopping.
+
+> **Focus Reminder:** Double-check any songs marked **Needs Work** on the Team Readiness dashboard before running the full set.`
+  }
+
+  // 2. Setlist / 5-song / lineup planning
   if (q.includes("setlist") || q.includes("5-song") || q.includes("arc") || q.includes("lineup")) {
     return `### Recommended 5-Song Sunday Worship Arc
 Here is a balanced flow built from your active Song Library:
@@ -78,8 +91,26 @@ Here is a balanced flow built from your active Song Library:
 > **Director Tip:** Have Dave (Keys 1) hold a warm \`D\` pad after Song 2 so the drop from \`120 BPM\` to \`68 BPM\` feels seamless.`
   }
 
-  // 2. Transitions / Keys / Pads
-  if (q.includes("transition") || q.includes("pad") || q.includes("keys") || q.includes("dave") || q.includes("rym")) {
+  // 3. Dedicated Sunday Musical Keys Question ("What keys should we use for this Sunday?")
+  if (
+    q.includes("what key") ||
+    q.includes("which key") ||
+    q.includes("keys should") ||
+    q.includes("use for this sunday") ||
+    q.includes("best key")
+  ) {
+    return `### Recommended Keys for This Sunday
+Here are the best congregation-friendly keys matched to your current Sunday lineup:
+
+1. **Thank God I'm Free** → \`Key G\` — Bright, energetic praise range; easy open chords for Ned (Acoustic) and clean pocket for vocals.
+2. **Jesus Be The Center** → \`Key D\` — Smooth relative step from \`Key G\` (no awkward jump); sits warmly in the middle register for lead and backup harmonies.
+3. **Shout To The Lord** → \`Key A\` — Classic worship key with strong lift on the Chorus (or \`Key G\` if you want to stay in one unified key center).
+
+> **Key Flow Tip:** Keeping songs in adjacent keys (\`G\` → \`D\` → \`A\`) lets Dave & Rym glide between songs with a single sustained pad.`
+  }
+
+  // 4. Transitions / Keys / Pads
+  if (q.includes("transition") || q.includes("pad") || q.includes("dave") || q.includes("rym")) {
     return `### Smooth Keys & Pad Transition Plan
 To bridge from a fast Joyful song (\`Key G\`) into slow Worship (\`Key D\`) without dead air:
 
@@ -88,19 +119,6 @@ To bridge from a fast Joyful song (\`Key G\`) into slow Worship (\`Key D\`) with
 3. **Set the New Tempo**: Ned (Acoustic Guitar) enters lightly on downbeats at \`68–72 BPM\` before the vocals begin Verse 1.
 
 > **Band Cue:** No hard snare hit on the transition—let the vocal leader breathe for 2 bars before singing.`
-  }
-
-  // 3. Rehearsal / 9:00 AM / Checklist
-  if (q.includes("rehearsal") || q.includes("9:00") || q.includes("9am") || q.includes("checklist") || q.includes("prep")) {
-    return `### Sunday 9:00 AM Rehearsal Plan
-Keep rehearsal tight so the team finishes fresh before the 2:30 PM service:
-
-1. **9:00 – 9:15 AM · Soundcheck & Line Check**: Verify click/tempo with Aeron/Kyle (Drums), Lowell (Bass), and Keys 1 & 2 pad levels.
-2. **9:15 – 9:45 AM · Song Arrangements & Bridges**: Run the tricky transitions first (especially Bridge drop-outs and Chorus \`x2\` repeats).
-3. **9:45 – 10:10 AM · Vocal Harmonies**: Lock 3rd-above harmonies with your 3 weekly backup vocalists on Chorus 2 and Bridge peaks.
-4. **10:10 – 10:25 AM · Full Flow Run**: Practice the exact Joyful → Worship transition without stopping.
-
-> **Focus Reminder:** Double-check any songs marked **Needs Work** on the Team Readiness dashboard before running the full set.`
   }
 
   // 4. Vocal Sweet Spots / Harmonies / Singers
