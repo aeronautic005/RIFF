@@ -18,7 +18,6 @@ import {
   Settings,
   User,
   X,
-  ChevronsUpDown,
   LogOut,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -106,25 +105,23 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0F254A] text-white border-r border-[#1B3A6B]">
-      {/* Top Workspace Card */}
-      <div className="p-3.5 border-b border-white/10 shrink-0 flex items-center justify-between gap-2">
+      {/* Top Brand Lockup (Jobgio-style clean horizontal logo + wordmark) */}
+      <div className="px-5 py-5 border-b border-white/10 shrink-0 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="flex-1 flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#163261] border border-white/10 hover:bg-[#1C3D75] transition-colors"
+          className="inline-flex items-center gap-2.5 group"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0F254A] font-extrabold text-xs">
-              WF
-            </div>
-            <div className="min-w-0">
-              <div className="text-[10px] text-blue-200/70 leading-tight">Ministry</div>
-              <div className="text-xs font-bold text-white truncate leading-tight">
-                WorshipFlow
-              </div>
-            </div>
+          <div className="h-10 w-10 flex items-center justify-center overflow-hidden shrink-0">
+            <img
+              src="/images/worshipflow-icon.jpg"
+              alt="WorshipFlow Logo"
+              className="h-10 w-10 object-contain scale-125 mix-blend-screen transition-transform group-hover:scale-[1.3]"
+            />
           </div>
-          <ChevronsUpDown className="w-3.5 h-3.5 text-blue-200/70 shrink-0" />
+          <span className="text-[19px] font-extrabold tracking-tight text-white leading-none">
+            WorshipFlow
+          </span>
         </Link>
 
         {onCloseMobile && (
