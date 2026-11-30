@@ -112,13 +112,11 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
           onClick={onCloseMobile}
           className="inline-flex items-center gap-2.5 group"
         >
-          <div className="h-10 w-10 flex items-center justify-center overflow-hidden shrink-0">
-            <img
-              src="/images/worshipflow-icon.jpg"
-              alt="WorshipFlow Logo"
-              className="h-10 w-10 object-contain scale-125 mix-blend-screen transition-transform group-hover:scale-[1.3]"
-            />
-          </div>
+          <img
+            src="/images/worshipflow-icon.png"
+            alt="WorshipFlow Logo"
+            className="h-9 w-9 object-contain shrink-0 transition-transform group-hover:scale-105"
+          />
           <span className="text-[19px] font-extrabold tracking-tight text-white leading-none">
             WorshipFlow
           </span>
