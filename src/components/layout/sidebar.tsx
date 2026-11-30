@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { signOut } from "@/lib/auth"
 import {
   LayoutDashboard,
   CalendarDays,
@@ -18,6 +19,7 @@ import {
   User,
   X,
   ChevronsUpDown,
+  LogOut,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -75,6 +77,18 @@ export interface SidebarProps {
 
 export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
   const pathname = usePathname()
+  const router = useRouter()
+
+  const handleLogOut = async () => {
+    onCloseMobile?.()
+    try {
+      await signOut()
+    } catch {
+      // ignore if not signed into Supabase Auth yet
+    }
+    router.push("/login")
+    router.refresh()
+  }
 
   const isRouteActive = (href: string) => {
     if (href === "/") return pathname === "/"
@@ -169,28 +183,18 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
         ))}
       </nav>
 
-      {/* Bottom Profile Card */}
+      {/* Bottom Log Out Button */}
       <div className="p-3.5 border-t border-white/10 shrink-0">
-        <Link
-          href="/profile"
-          onClick={onCloseMobile}
-          className="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#163261] border border-white/10 hover:bg-[#1C3D75] transition-colors"
+        <button
+          type="button"
+          onClick={handleLogOut}
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-full bg-[#163261] border border-white/10 text-blue-100/90 hover:bg-red-600 hover:border-red-500 hover:text-white transition-colors text-xs font-semibold cursor-pointer"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-white text-[#0F254A] flex items-center justify-center text-xs font-bold shrink-0">
-              WT
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate leading-tight">
-                Worship Team
-              </div>
-              <div className="text-[10px] text-blue-200/75 truncate leading-tight">
-                Sun 9:00 AM / 2:30 PM
-              </div>
-            </div>
-          </div>
-          <ChevronsUpDown className="w-3.5 h-3.5 text-blue-200/70 shrink-0" />
-        </Link>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10">
+            <LogOut className="w-3.5 h-3.5" />
+          </span>
+          <span>Log Out</span>
+        </button>
       </div>
     </div>
   )

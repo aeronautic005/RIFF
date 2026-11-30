@@ -1,12 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { AppShell } from "@/components/layout/app-shell"
 import { getCurrentUserProfile, updateUserProfile } from "@/lib/users"
-import { signOut } from "@/lib/auth"
 import { INSTRUMENTS, type UserProfile, type InstrumentType } from "@/types/database"
-import { LogOut, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+import { Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 
 const LOCAL_PROFILE_KEY = "worshipflow_user_profile_v1"
 
@@ -40,7 +38,6 @@ function saveLocalProfile(profile: UserProfile) {
 }
 
 export default function ProfilePage() {
-  const router = useRouter()
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_LOCAL_PROFILE)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -122,16 +119,6 @@ export default function ProfilePage() {
     setMessage(null)
   }
 
-  const handleSignOut = async () => {
-    try {
-      await signOut()
-      router.push("/login")
-      router.refresh()
-    } catch (err) {
-      console.error("Sign out failed:", err)
-    }
-  }
-
   if (loading) {
     return (
       <AppShell>
@@ -179,8 +166,8 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
-              {message && (
+            {message && (
+              <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
                 <span
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold animate-in fade-in duration-150 ${
                     message.type === "success"
@@ -195,17 +182,8 @@ export default function ProfilePage() {
                   )}
                   <span>{message.text}</span>
                 </span>
-              )}
-
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Sign Out</span>
-              </button>
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Clean Split-Row Profile Fields */}
