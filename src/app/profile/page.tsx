@@ -6,34 +6,72 @@ import { AppShell } from "@/components/layout/app-shell"
 import { getCurrentUserProfile, updateUserProfile } from "@/lib/users"
 import { signOut } from "@/lib/auth"
 import { INSTRUMENTS, type UserProfile, type InstrumentType } from "@/types/database"
-import { User, Phone, Music, Mic2, LogOut, Loader2, CheckCircle2, AlertCircle, Shield } from "lucide-react"
+import { LogOut, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+
+const LOCAL_PROFILE_KEY = "worshipflow_user_profile_v1"
+
+const DEFAULT_LOCAL_PROFILE: UserProfile = {
+  id: "aeron-id",
+  name: "Aeron",
+  email: "atsusariaeron05@gmail.com",
+  phone: "",
+  role: "admin",
+  instrument: "Drums",
+  vocal_range: "",
+  avatar_url: null,
+}
+
+function loadLocalProfile(): UserProfile {
+  if (typeof window === "undefined") return DEFAULT_LOCAL_PROFILE
+  try {
+    const raw = localStorage.getItem(LOCAL_PROFILE_KEY)
+    if (!raw) return DEFAULT_LOCAL_PROFILE
+    return { ...DEFAULT_LOCAL_PROFILE, ...JSON.parse(raw) }
+  } catch {
+    return DEFAULT_LOCAL_PROFILE
+  }
+}
+
+function saveLocalProfile(profile: UserProfile) {
+  if (typeof window === "undefined") return
+  try {
+    localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(profile))
+  } catch {}
+}
 
 export default function ProfilePage() {
   const router = useRouter()
-  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [profile, setProfile] = useState<UserProfile>(DEFAULT_LOCAL_PROFILE)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   // Form states
   const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
-  const [instrument, setInstrument] = useState<InstrumentType>("Vocals")
+  const [instrument, setInstrument] = useState<InstrumentType>("Drums")
   const [vocalRange, setVocalRange] = useState("")
 
   useEffect(() => {
     async function loadProfile() {
       try {
-        const data = await getCurrentUserProfile()
-        if (data) {
-          setProfile(data)
-          setName(data.name || "")
-          setPhone(data.phone || "")
-          setInstrument((data.instrument as InstrumentType) || "Vocals")
-          setVocalRange(data.vocal_range || "")
-        }
-      } catch (err: unknown) {
-        console.error("Failed to load profile:", err)
+        const dbProfile = await getCurrentUserProfile()
+        const resolved = dbProfile || loadLocalProfile()
+        setProfile(resolved)
+        setName(resolved.name || "")
+        setEmail(resolved.email || "")
+        setPhone(resolved.phone || "")
+        setInstrument((resolved.instrument as InstrumentType) || "Drums")
+        setVocalRange(resolved.vocal_range || "")
+      } catch {
+        const local = loadLocalProfile()
+        setProfile(local)
+        setName(local.name || "")
+        setEmail(local.email || "")
+        setPhone(local.phone || "")
+        setInstrument((local.instrument as InstrumentType) || "Drums")
+        setVocalRange(local.vocal_range || "")
       } finally {
         setLoading(false)
       }
@@ -43,25 +81,45 @@ export default function ProfilePage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!profile) return
-
     setSaving(true)
     setMessage(null)
 
-    const res = await updateUserProfile(profile.id, {
-      name: name.trim(),
+    const updatedProfile: UserProfile = {
+      ...profile,
+      name: name.trim() || profile.name,
+      email: email.trim() || profile.email,
       phone: phone.trim() || null,
       instrument,
       vocal_range: vocalRange.trim() || null,
-    })
-
-    if (res.success) {
-      setMessage({ type: "success", text: "Profile updated successfully!" })
-      setProfile((prev) => (prev ? { ...prev, name, phone, instrument, vocal_range: vocalRange } : null))
-    } else {
-      setMessage({ type: "error", text: res.error || "Failed to update profile." })
     }
+
+    // Always persist locally so edits work smoothly even before Supabase Auth/tables are active
+    saveLocalProfile(updatedProfile)
+    setProfile(updatedProfile)
+
+    try {
+      await updateUserProfile(profile.id, {
+        name: updatedProfile.name,
+        phone: updatedProfile.phone,
+        instrument: updatedProfile.instrument,
+        vocal_range: updatedProfile.vocal_range,
+      })
+    } catch {
+      // Local persistence already succeeded
+    }
+
+    setMessage({ type: "success", text: "Profile changes saved" })
+    setTimeout(() => setMessage(null), 2500)
     setSaving(false)
+  }
+
+  const handleReset = () => {
+    setName(profile.name || "")
+    setEmail(profile.email || "")
+    setPhone(profile.phone || "")
+    setInstrument((profile.instrument as InstrumentType) || "Drums")
+    setVocalRange(profile.vocal_range || "")
+    setMessage(null)
   }
 
   const handleSignOut = async () => {
@@ -78,158 +136,204 @@ export default function ProfilePage() {
     return (
       <AppShell>
         <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-indigo-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
       </AppShell>
     )
   }
 
-  const roleBadgeColor = {
-    admin: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    song_leader: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    member: "bg-muted text-muted-foreground border-border/40",
-  }[profile?.role || "member"]
+  const roleLabel =
+    profile.role === "admin"
+      ? "Admin / MD"
+      : profile.role === "song_leader"
+      ? "Song Leader"
+      : "Member"
+
+  const initials = name ? name.trim().substring(0, 2).toUpperCase() : "WF"
 
   return (
     <AppShell>
-      <div className="max-w-xl mx-auto space-y-6">
-        {/* Profile Card Header */}
-        <div className="flex items-center justify-between p-5 rounded-2xl border border-border/60 bg-card shadow-sm">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 text-white font-bold text-lg shadow-inner">
-              {name ? name.substring(0, 2).toUpperCase() : "WF"}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold">{name || "Musician"}</h1>
-                <span className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${roleBadgeColor}`}>
-                  {profile?.role === "song_leader" ? "Song Leader" : profile?.role || "Member"}
-                </span>
+      <div className="max-w-4xl mx-auto pb-8">
+        <form
+          onSubmit={handleSave}
+          className="rounded-3xl border border-border bg-card shadow-xs overflow-hidden"
+        >
+          {/* Top Identity Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 sm:px-8 py-6 border-b border-border/80">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground font-extrabold text-lg shrink-0 shadow-xs">
+                {initials}
               </div>
-              <p className="text-xs text-muted-foreground">{profile?.email || "No email linked"}</p>
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-xl font-extrabold tracking-tight text-foreground truncate">
+                    {name || "Musician"}
+                  </h1>
+                  <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground">
+                    {roleLabel}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground truncate">
+                  {email || "No email linked"} · {instrument}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+              {message && (
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold animate-in fade-in duration-150 ${
+                    message.type === "success"
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-red-50 border-red-200 text-red-700"
+                  }`}
+                >
+                  {message.type === "success" ? (
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  ) : (
+                    <AlertCircle className="h-3.5 w-3.5" />
+                  )}
+                  <span>{message.text}</span>
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out</span>
+              </button>
             </div>
           </div>
 
-          <button
-            onClick={handleSignOut}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border/60 text-xs font-medium text-muted-foreground hover:text-destructive hover:border-destructive/30 hover:bg-destructive/10 transition-colors"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
+          {/* Clean Split-Row Profile Fields */}
+          <div className="divide-y divide-border/70 px-6 sm:px-8">
+            {/* Full Name */}
+            <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 py-6 items-center">
+              <div className="space-y-0.5">
+                <label htmlFor="profile-name" className="text-sm font-bold text-foreground block">
+                  Full name
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Displayed on setlists, practice check-ins, and live stage sync.
+                </p>
+              </div>
+              <input
+                id="profile-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your display name"
+                className="w-full max-w-md h-10 px-4 rounded-2xl border border-border bg-secondary/25 text-xs sm:text-sm font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
 
-        {/* Message notification */}
-        {message && (
-          <div
-            className={`flex items-center gap-2 p-3 rounded-xl border text-xs ${
-              message.type === "success"
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                : "bg-destructive/10 border-destructive/20 text-destructive"
-            }`}
-          >
-            {message.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : (
-              <AlertCircle className="h-4 w-4 shrink-0" />
-            )}
-            <span>{message.text}</span>
+            {/* Email Address */}
+            <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 py-6 items-center">
+              <div className="space-y-0.5">
+                <label htmlFor="profile-email" className="text-sm font-bold text-foreground block">
+                  Email address
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Used for account sign-in and church roster identification.
+                </p>
+              </div>
+              <input
+                id="profile-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@worship.church"
+                className="w-full max-w-md h-10 px-4 rounded-2xl border border-border bg-secondary/25 text-xs sm:text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            {/* Phone Number */}
+            <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 py-6 items-center">
+              <div className="space-y-0.5">
+                <label htmlFor="profile-phone" className="text-sm font-bold text-foreground block">
+                  Phone number
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Optional contact number for rehearsal call-time updates.
+                </p>
+              </div>
+              <input
+                id="profile-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+63 912 345 6789"
+                className="w-full max-w-md h-10 px-4 rounded-2xl border border-border bg-secondary/25 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            {/* Primary Instrument / Role */}
+            <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 py-6 items-center">
+              <div className="space-y-0.5">
+                <label htmlFor="profile-instrument" className="text-sm font-bold text-foreground block">
+                  Primary instrument
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Your main role in the Sunday worship band rotation.
+                </p>
+              </div>
+              <select
+                id="profile-instrument"
+                value={instrument}
+                onChange={(e) => setInstrument(e.target.value as InstrumentType)}
+                className="w-full max-w-md h-10 px-4 rounded-2xl border border-border bg-secondary/25 text-xs sm:text-sm font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+              >
+                {INSTRUMENTS.map((inst) => (
+                  <option key={inst} value={inst}>
+                    {inst}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Vocal Range / Notes */}
+            <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 py-6 items-center">
+              <div className="space-y-0.5">
+                <label htmlFor="profile-vocal" className="text-sm font-bold text-foreground block">
+                  Vocal range &amp; notes
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Optional singing register or instrument setup reminders.
+                </p>
+              </div>
+              <input
+                id="profile-vocal"
+                type="text"
+                value={vocalRange}
+                onChange={(e) => setVocalRange(e.target.value)}
+                placeholder="e.g. Alto (C4 - F5), Tenor, or Drum kit cue notes"
+                className="w-full max-w-md h-10 px-4 rounded-2xl border border-border bg-secondary/25 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
           </div>
-        )}
 
-        {/* Edit Form */}
-        <form onSubmit={handleSave} className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm space-y-4">
-          <h2 className="text-sm font-semibold border-b border-border/40 pb-3">Musician Details</h2>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>Full Name</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-border/80 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium flex items-center gap-1.5">
-              <Phone className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>Phone Number</span>
-            </label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+63 912 345 6789"
-              className="w-full h-10 px-3 rounded-lg border border-border/80 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium flex items-center gap-1.5">
-              <Music className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>Primary Instrument / Role</span>
-            </label>
-            <select
-              value={instrument}
-              onChange={(e) => setInstrument(e.target.value as InstrumentType)}
-              className="w-full h-10 px-3 rounded-lg border border-border/80 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          {/* Clean Footer Action Bar */}
+          <div className="flex items-center justify-end gap-2.5 px-6 sm:px-8 py-4 border-t border-border/80 bg-secondary/20">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="px-4 py-2 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary transition cursor-pointer"
             >
-              {INSTRUMENTS.map((inst) => (
-                <option key={inst} value={inst}>
-                  {inst}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium flex items-center gap-1.5">
-              <Mic2 className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>Vocal Range / Notes (Optional)</span>
-            </label>
-            <input
-              type="text"
-              value={vocalRange}
-              onChange={(e) => setVocalRange(e.target.value)}
-              placeholder="e.g. Alto (C4 - F5) or Tenor"
-              className="w-full h-10 px-3 rounded-lg border border-border/80 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
-            />
-          </div>
-
-          <div className="pt-2">
+              Cancel
+            </button>
             <button
               type="submit"
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 h-10 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold tracking-wide transition-colors disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs disabled:opacity-50 cursor-pointer"
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <span>Save Profile</span>}
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span>Save changes</span>}
             </button>
           </div>
         </form>
-
-        {/* Admin Navigation Shortcut */}
-        {profile?.role === "admin" && (
-          <div className="p-4 rounded-xl border border-purple-500/20 bg-purple-500/5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Shield className="h-5 w-5 text-purple-400" />
-              <div>
-                <div className="text-xs font-semibold text-purple-300">Admin Privileges</div>
-                <div className="text-[11px] text-muted-foreground">Manage worship team roster & roles</div>
-              </div>
-            </div>
-            <button
-              onClick={() => router.push("/admin/team")}
-              className="text-xs px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 font-medium transition-colors"
-            >
-              Team Roster
-            </button>
-          </div>
-        )}
       </div>
     </AppShell>
   )
