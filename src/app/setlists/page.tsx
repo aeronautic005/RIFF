@@ -7,7 +7,6 @@ import {
   Calendar,
   Plus,
   Search,
-  ChevronRight,
   Copy,
   FileEdit,
   CalendarDays,
@@ -16,6 +15,12 @@ import {
   CheckCircle2,
   PenLine,
   ArrowUpRight,
+  ArrowRight,
+  Sun,
+  Feather,
+  User,
+  Mic2,
+  Music2,
 } from "lucide-react"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSetlists, duplicateSetlist, type FullSetlist } from "@/lib/setlists"
@@ -304,23 +309,23 @@ export default function SetlistsPage() {
           </div>
         </div>
 
-        {/* Clean Filter & Search Toolbar */}
-        <div className="rounded-xl border border-border bg-card p-3 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-          {/* Search Input */}
+        {/* Floating Pill Search & Filter Toolbar */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3 pt-1">
+          {/* Search Pill */}
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search by date, leader, backup, drummer, or song..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-3 text-xs rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full h-10 pl-10 pr-4 text-xs rounded-full border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Time Filter */}
-            <div className="flex items-center rounded-lg border border-border bg-secondary/60 p-0.5 text-xs">
+            {/* Time Filter Pills */}
+            <div className="inline-flex items-center rounded-full border border-border bg-card p-1 text-xs shadow-2xs">
               {(
                 [
                   { id: "all", label: "All Time" },
@@ -332,10 +337,10 @@ export default function SetlistsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setTimeFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
                     timeFilter === tab.id
                       ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-primary"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tab.label}
@@ -343,11 +348,11 @@ export default function SetlistsPage() {
               ))}
             </div>
 
-            {/* Status Filter */}
-            <div className="flex items-center rounded-lg border border-border bg-secondary/60 p-0.5 text-xs">
+            {/* Status Filter Pills */}
+            <div className="inline-flex items-center rounded-full border border-border bg-card p-1 text-xs shadow-2xs">
               {(
                 [
-                  { id: "all", label: "All Status" },
+                  { id: "all", label: "All" },
                   { id: "published", label: "Published" },
                   { id: "draft", label: "Drafts" },
                 ] as const
@@ -356,10 +361,10 @@ export default function SetlistsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1 rounded-full font-semibold transition-colors cursor-pointer ${
                     statusFilter === tab.id
                       ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-primary"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {tab.label}
@@ -369,26 +374,28 @@ export default function SetlistsPage() {
           </div>
         </div>
 
-        {/* Setlists Cards */}
+        {/* 2-Column Sunday Worship Studio Cards */}
         {loading ? (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {[1, 2].map((i) => (
-              <div key={i} className="h-36 rounded-xl border border-border bg-card animate-pulse" />
+              <div key={i} className="h-64 rounded-3xl border border-border bg-card animate-pulse" />
             ))}
           </div>
         ) : filteredSetlists.length === 0 ? (
-          <div className="text-center py-12 rounded-xl border border-dashed border-border bg-card p-8">
-            <Calendar className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
-            <h3 className="font-bold text-sm text-primary">No setlists found</h3>
-            <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
+          <div className="text-center py-14 rounded-3xl border border-dashed border-border bg-card p-8 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-secondary text-muted-foreground flex items-center justify-center mx-auto">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <h3 className="font-bold text-base text-foreground">No setlists found</h3>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
               {searchQuery || statusFilter !== "all" || timeFilter !== "all"
                 ? "Try clearing filters or search terms to see available worship setlists."
                 : "No weekly setlists have been created yet. Get started by building one."}
             </p>
-            <div className="mt-4">
+            <div className="pt-1">
               <Link
-                href="/setlists/new"
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
+                href="/setlists/builder"
+                className="inline-flex items-center gap-1.5 h-9 px-5 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Build First Setlist</span>
@@ -396,19 +403,15 @@ export default function SetlistsPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {filteredSetlists.map((setlist) => {
               const dateObj = new Date(setlist.service_date + "T00:00:00")
               const monthShort = dateObj
                 .toLocaleDateString("en-US", { month: "short" })
                 .toUpperCase()
               const dayNum = dateObj.toLocaleDateString("en-US", { day: "2-digit" })
-              const formattedDate = dateObj.toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })
+              const yearNum = dateObj.getFullYear()
+              const weekday = dateObj.toLocaleDateString("en-US", { weekday: "long" })
 
               const songs = setlist.songs || []
               const joyfulCount = songs.filter((s) => s.category === "joyful").length
@@ -417,111 +420,155 @@ export default function SetlistsPage() {
               return (
                 <div
                   key={setlist.id}
-                  className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/40 transition-colors"
+                  className="group rounded-3xl border border-border bg-card overflow-hidden shadow-xs hover:border-primary/40 hover:shadow-[0_8px_24px_rgba(15,37,74,0.07)] transition-all flex flex-col justify-between"
                 >
-                  {/* Top Card Row */}
-                  <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start sm:items-center gap-4 min-w-0">
-                      {/* Solid Deep Navy Date Block */}
-                      <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex flex-col items-center justify-center shrink-0 leading-none">
-                        <span className="text-[10px] font-semibold tracking-wider opacity-80">
-                          {monthShort}
-                        </span>
-                        <span className="text-lg font-bold font-mono mt-0.5">{dayNum}</span>
+                  <div className="p-5 sm:p-6 space-y-5">
+                    {/* Card Top: Date Badge + Weekday + Compact Icon Actions */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex flex-col items-center justify-center shrink-0 shadow-xs leading-none">
+                          <span className="text-[10px] font-bold tracking-wider opacity-75">
+                            {monthShort}
+                          </span>
+                          <span className="text-xl font-extrabold mt-0.5">{dayNum}</span>
+                        </div>
+
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Link
+                              href={`/setlists/${setlist.id}`}
+                              className="text-base sm:text-lg font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors truncate"
+                            >
+                              {weekday} Worship
+                            </Link>
+                            <SetlistStatusBadge
+                              status={setlist.status}
+                              publishedAt={setlist.published_at}
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground font-medium">
+                            {monthShort} {dayNum}, {yearNum} · 9:00 AM Rehearsal
+                          </p>
+                        </div>
                       </div>
 
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <Link
-                            href={`/setlists/${setlist.id}`}
-                            className="text-base font-bold text-primary hover:underline inline-flex items-center gap-1"
-                          >
-                            <span>{formattedDate}</span>
-                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                          </Link>
-                          <SetlistStatusBadge
-                            status={setlist.status}
-                            publishedAt={setlist.published_at}
-                          />
-                        </div>
+                      {/* Subtle Quick Utility Actions */}
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => handleDuplicate(e, setlist.id, setlist.service_date)}
+                          disabled={duplicatingId === setlist.id}
+                          className="h-8 w-8 inline-flex items-center justify-center rounded-full border border-border bg-card hover:bg-secondary text-muted-foreground hover:text-foreground transition disabled:opacity-50 cursor-pointer"
+                          title="Duplicate for another Sunday"
+                          aria-label="Duplicate setlist"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                          <span>
-                            Lead:{" "}
-                            <strong className="text-foreground font-semibold">
-                              {setlist.song_leader_name || "Unassigned"}
-                            </strong>
-                          </span>
-                          <span>
-                            Backup:{" "}
-                            <strong className="text-foreground font-semibold">
-                              {setlist.backup_singer_name || "None"}
-                            </strong>
-                          </span>
-                          <span>
-                            Drums:{" "}
-                            <strong className="text-foreground font-semibold">
-                              {setlist.drummer_name || "Unassigned"}
-                            </strong>
-                          </span>
-                        </div>
+                        <Link
+                          href={`/setlists/builder?id=${setlist.id}`}
+                          className="h-8 w-8 inline-flex items-center justify-center rounded-full border border-border bg-card hover:bg-secondary text-muted-foreground hover:text-foreground transition"
+                          title="Edit setlist"
+                          aria-label="Edit setlist"
+                        >
+                          <FileEdit className="w-3.5 h-3.5" />
+                        </Link>
                       </div>
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => handleDuplicate(e, setlist.id, setlist.service_date)}
-                        disabled={duplicatingId === setlist.id}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground transition-colors disabled:opacity-50 cursor-pointer"
-                        title="Duplicate for another Sunday"
-                      >
-                        <Copy className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span>{duplicatingId === setlist.id ? "Copying..." : "Duplicate"}</span>
-                      </button>
+                    {/* Team Rotation Pill Strip */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="px-3 py-2 rounded-2xl bg-secondary/45 border border-border/70 min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                          <User className="w-3 h-3 shrink-0" />
+                          <span>Lead</span>
+                        </span>
+                        <p className="text-xs font-bold text-foreground truncate mt-0.5">
+                          {setlist.song_leader_name || "Unassigned"}
+                        </p>
+                      </div>
 
-                      <Link
-                        href={`/setlists/builder?id=${setlist.id}`}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium text-foreground transition-colors"
-                      >
-                        <FileEdit className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span>Edit</span>
-                      </Link>
+                      <div className="px-3 py-2 rounded-2xl bg-secondary/45 border border-border/70 min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                          <Mic2 className="w-3 h-3 shrink-0" />
+                          <span>Backup</span>
+                        </span>
+                        <p className="text-xs font-bold text-foreground truncate mt-0.5">
+                          {setlist.backup_singer_name || "Solo"}
+                        </p>
+                      </div>
 
-                      <Link
-                        href={`/setlists/${setlist.id}`}
-                        className="inline-flex items-center justify-center h-8 px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
-                      >
-                        View
-                      </Link>
+                      <div className="px-3 py-2 rounded-2xl bg-secondary/45 border border-border/70 min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                          <Music2 className="w-3 h-3 shrink-0" />
+                          <span>Drums</span>
+                        </span>
+                        <p className="text-xs font-bold text-foreground truncate mt-0.5">
+                          {setlist.drummer_name || "Unassigned"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Tracklist Flow Preview */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold uppercase tracking-wider text-muted-foreground">
+                          Setlist Flow
+                        </span>
+                        <span className="font-semibold text-muted-foreground">
+                          {joyfulCount} Joyful · {worshipCount} Worship
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {songs.map((song, idx) => {
+                          const isJoyful = song.category === "joyful"
+                          return (
+                            <Link
+                              key={song.id || idx}
+                              href={`/songs/${song.song_id}`}
+                              className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-secondary/30 hover:bg-secondary/70 border border-border/60 transition text-xs"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-[11px] font-bold text-muted-foreground w-4 shrink-0">
+                                  {idx + 1}.
+                                </span>
+                                {isJoyful ? (
+                                  <Sun className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                ) : (
+                                  <Feather className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                )}
+                                <span className="font-semibold text-foreground truncate">
+                                  {song.title}
+                                </span>
+                              </div>
+                              <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-extrabold shrink-0">
+                                Key {song.assigned_key}
+                              </span>
+                            </Link>
+                          )
+                        })}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Bottom Song Lineup Strip */}
-                  <div className="px-5 py-3.5 bg-secondary/40 border-t border-border space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      <span>
-                        {songs.length} {songs.length === 1 ? "Song" : "Songs"} ({joyfulCount}{" "}
-                        Joyful, {worshipCount} Worship)
-                      </span>
-                    </div>
+                  {/* Card Footer Action Strip */}
+                  <div className="px-5 py-3.5 bg-secondary/25 border-t border-border/70 flex items-center justify-between gap-2">
+                    <Link
+                      href={`/perform/${setlist.id}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:border-red-300 hover:bg-red-50 text-xs font-semibold text-foreground hover:text-red-700 transition"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+                      <span>Go Live</span>
+                    </Link>
 
-                    <div className="flex flex-wrap gap-2">
-                      {songs.map((song, idx) => (
-                        <Link
-                          key={song.id || idx}
-                          href={`/songs/${song.song_id}`}
-                          className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-lg border border-border bg-card hover:border-primary/40 text-xs transition-colors"
-                        >
-                          <span className="font-mono text-muted-foreground">{idx + 1}.</span>
-                          <span className="font-semibold text-foreground">{song.title}</span>
-                          <span className="px-2 py-0.5 rounded bg-primary text-primary-foreground font-mono text-[11px] font-bold">
-                            {song.assigned_key}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
+                    <Link
+                      href={`/setlists/${setlist.id}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-2xs"
+                    >
+                      <span>Open Setlist</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
               )
