@@ -11,6 +11,11 @@ import {
   Copy,
   FileEdit,
   CalendarDays,
+  Layers,
+  Clock,
+  CheckCircle2,
+  PenLine,
+  ArrowUpRight,
 } from "lucide-react"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSetlists, duplicateSetlist, type FullSetlist } from "@/lib/setlists"
@@ -106,88 +111,196 @@ export default function SetlistsPage() {
     [setlists]
   )
   const draftsCount = setlists.length - publishedCount
+  const latestSetlist = setlists[0] || null
 
   return (
     <AppShell>
       <div className="space-y-5">
-        {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">
-              Setlist Archive &amp; Schedules
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Weekly worship lineups, vocal keys, assigned drum rotation, and past archives.
-            </p>
+        {/* Creative Asymmetric Hero + Interactive 2x2 Bento Stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch">
+          {/* Left: Deep Navy Signature Command Hero */}
+          <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
+            {/* Subtle Architectural Rings */}
+            <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full border border-white/10" />
+            <div className="pointer-events-none absolute -top-6 -right-6 h-36 w-36 rounded-full border border-white/10" />
+
+            <div className="relative space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
+                <Calendar className="w-3 h-3" />
+                <span>Weekly Worship Lineups</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  Setlist Archive &amp; Schedules
+                </h1>
+                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
+                  Organize Sunday song flows, vocal keys, and alternating drum rotations in one workspace.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                <Link
+                  href="/setlists/builder"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-white text-[#0F254A] text-xs font-bold hover:bg-blue-50 transition shadow-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Build Setlist</span>
+                </Link>
+
+                <Link
+                  href="/setlists/calendar"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-semibold text-white transition"
+                >
+                  <CalendarDays className="w-3.5 h-3.5" />
+                  <span>Calendar View</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Latest Scheduled Service Strip */}
+            {latestSetlist && (
+              <Link
+                href={`/setlists/${latestSetlist.id}`}
+                className="relative group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/8 border border-white/12 hover:bg-white/14 transition"
+              >
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200/70 block">
+                    Latest Lineup
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold text-white truncate block">
+                    {latestSetlist.service_date} · {latestSetlist.song_leader_name || "Leader"} ·{" "}
+                    {latestSetlist.songs?.length || 0} songs
+                  </span>
+                </div>
+                <span className="h-8 w-8 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#0F254A] flex items-center justify-center text-white transition shrink-0">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </Link>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/setlists/calendar"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-semibold text-primary transition-colors"
+          {/* Right: Interactive 2x2 Clickable Stat Bento Grid */}
+          <div className="grid grid-cols-2 gap-3.5">
+            {/* Tile 1: Total Setlists */}
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter("all")
+                setTimeFilter("all")
+              }}
+              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                statusFilter === "all" && timeFilter === "all"
+                  ? "border-primary bg-card ring-2 ring-primary/10"
+                  : "border-border bg-card hover:border-primary/40"
+              }`}
             >
-              <CalendarDays className="w-3.5 h-3.5" />
-              <span>Calendar</span>
-            </Link>
+              <div className="flex items-center justify-between">
+                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
+                  <Layers className="w-4 h-4" />
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  All
+                </span>
+              </div>
+              <div>
+                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
+                  {setlists.length}
+                </div>
+                <div className="text-xs font-bold text-foreground mt-1.5">Total Setlists</div>
+                <div className="text-[11px] text-muted-foreground">All recorded Sundays</div>
+              </div>
+            </button>
 
-            <Link
-              href="/setlists/builder"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
+            {/* Tile 2: Upcoming */}
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter("all")
+                setTimeFilter("upcoming")
+              }}
+              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                timeFilter === "upcoming"
+                  ? "border-primary bg-card ring-2 ring-primary/10"
+                  : "border-border bg-card hover:border-primary/40"
+              }`}
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Build Setlist</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* 4 Clean White + Deep Navy KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Total Setlists
+              <div className="flex items-center justify-between">
+                <span className="h-9 w-9 rounded-2xl bg-secondary text-primary flex items-center justify-center">
+                  <Clock className="w-4 h-4" />
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Ahead
+                </span>
               </div>
-              <div className="text-2xl font-bold font-mono text-primary">{setlists.length}</div>
-            </div>
-            <div className="px-4 py-2 bg-secondary/60 border-t border-border text-[11px] text-muted-foreground">
-              All recorded Sundays
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Upcoming
+              <div>
+                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
+                  {upcomingCount}
+                </div>
+                <div className="text-xs font-bold text-foreground mt-1.5">Upcoming</div>
+                <div className="text-[11px] text-muted-foreground">Scheduled ahead</div>
               </div>
-              <div className="text-2xl font-bold font-mono text-primary">{upcomingCount}</div>
-            </div>
-            <div className="px-4 py-2 bg-secondary/60 border-t border-border text-[11px] text-muted-foreground">
-              Scheduled ahead
-            </div>
-          </div>
+            </button>
 
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Published
+            {/* Tile 3: Published */}
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter("published")
+                setTimeFilter("all")
+              }}
+              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                statusFilter === "published"
+                  ? "border-primary bg-card ring-2 ring-primary/10"
+                  : "border-border bg-card hover:border-primary/40"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="h-9 w-9 rounded-2xl bg-secondary text-primary flex items-center justify-center">
+                  <CheckCircle2 className="w-4 h-4" />
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Live
+                </span>
               </div>
-              <div className="text-2xl font-bold font-mono text-primary">{publishedCount}</div>
-            </div>
-            <div className="px-4 py-2 bg-secondary/60 border-t border-border text-[11px] text-muted-foreground">
-              Shared with team
-            </div>
-          </div>
+              <div>
+                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
+                  {publishedCount}
+                </div>
+                <div className="text-xs font-bold text-foreground mt-1.5">Published</div>
+                <div className="text-[11px] text-muted-foreground">Shared with team</div>
+              </div>
+            </button>
 
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
-            <div className="p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Drafts
+            {/* Tile 4: Drafts */}
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter("draft")
+                setTimeFilter("all")
+              }}
+              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                statusFilter === "draft"
+                  ? "border-primary bg-card ring-2 ring-primary/10"
+                  : "border-border bg-card hover:border-primary/40"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="h-9 w-9 rounded-2xl bg-secondary text-primary flex items-center justify-center">
+                  <PenLine className="w-4 h-4" />
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  WIP
+                </span>
               </div>
-              <div className="text-2xl font-bold font-mono text-primary">{draftsCount}</div>
-            </div>
-            <div className="px-4 py-2 bg-secondary/60 border-t border-border text-[11px] text-muted-foreground">
-              In preparation
-            </div>
+              <div>
+                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
+                  {draftsCount}
+                </div>
+                <div className="text-xs font-bold text-foreground mt-1.5">Drafts</div>
+                <div className="text-[11px] text-muted-foreground">In preparation</div>
+              </div>
+            </button>
           </div>
         </div>
 
