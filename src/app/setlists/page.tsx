@@ -226,7 +226,7 @@ export default function SetlistsPage() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-secondary text-primary flex items-center justify-center">
+                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
                   <Clock className="w-4 h-4" />
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -256,7 +256,7 @@ export default function SetlistsPage() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-secondary text-primary flex items-center justify-center">
+                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
                   <CheckCircle2 className="w-4 h-4" />
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -286,7 +286,7 @@ export default function SetlistsPage() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-secondary text-primary flex items-center justify-center">
+                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
                   <PenLine className="w-4 h-4" />
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
