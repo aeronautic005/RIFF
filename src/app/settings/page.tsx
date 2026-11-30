@@ -1,20 +1,18 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { applyThemePreference } from "@/components/layout/theme-toggle"
 import { TeamFeedbackCard } from "@/components/feedback/team-feedback-card"
 import {
-  Settings,
   Sun,
   Moon,
   Bell,
   Radio,
   CheckCircle2,
-  ArrowLeft,
-  Save,
+  Check,
   Smartphone,
+  Type,
 } from "lucide-react"
 
 interface AppSettingsState {
@@ -28,7 +26,7 @@ interface AppSettingsState {
 }
 
 const DEFAULT_SETTINGS: AppSettingsState = {
-  theme: "dark",
+  theme: "light",
   practiceReminders: true,
   setlistPublishedAlerts: true,
   saturdayCheckAlerts: true,
@@ -39,6 +37,35 @@ const DEFAULT_SETTINGS: AppSettingsState = {
 
 const SETTINGS_STORAGE_KEY = "worshipflow_settings_v1"
 const THEME_STORAGE_KEY = "worshipflow_theme_v1"
+
+function PillToggle({
+  checked,
+  onToggle,
+  label,
+}: {
+  checked: boolean
+  onToggle: () => void
+  label: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onToggle}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+        checked ? "bg-primary" : "bg-muted-foreground/30"
+      }`}
+    >
+      <span
+        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+          checked ? "translate-x-4.5" : "translate-x-1"
+        }`}
+      />
+    </button>
+  )
+}
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<AppSettingsState>(DEFAULT_SETTINGS)
@@ -85,185 +112,235 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="max-w-2xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-2"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Home</span>
-            </Link>
-            <h1 className="text-2xl font-extrabold tracking-tight flex items-center gap-2">
-              <Settings className="w-6 h-6 text-primary" />
-              <span>App Settings</span>
+      <div className="max-w-3xl mx-auto space-y-6 pb-8">
+        {/* Clean Standalone Header */}
+        <div className="flex items-end justify-between gap-3 px-1">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              System Settings
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Customize appearance, weekly practice reminders, and live stage preferences.
             </p>
           </div>
 
           {savedToast && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold animate-in fade-in duration-150">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold animate-in fade-in duration-150 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Saved</span>
             </div>
           )}
         </div>
 
-        {/* Appearance Section */}
-        <section className="rounded-2xl border border-border/70 bg-card/80 p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-border/40 pb-3">
-            <Sun className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-bold">Theme &amp; Appearance</h2>
+        {/* Theme & Appearance */}
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-3 pb-3.5 border-b border-border/70">
+            <div className="p-2 rounded-2xl bg-secondary text-foreground">
+              <Sun className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-foreground">Theme &amp; Appearance</h2>
+              <p className="text-xs text-muted-foreground">
+                Choose the default look for rehearsal prep and daylight reading.
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => updateSetting("theme", "dark")}
-              className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`flex items-center justify-between gap-3 p-4 rounded-2xl border text-left transition cursor-pointer ${
                 settings.theme === "dark"
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-border/70 bg-background/60 text-muted-foreground hover:text-foreground"
+                  ? "border-primary bg-primary/5 text-foreground"
+                  : "border-border bg-secondary/25 text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               }`}
             >
-              <Moon className="w-4 h-4 text-indigo-400 shrink-0" />
-              <div>
-                <div className="text-xs font-bold">Dark Stage Theme</div>
-                <div className="text-[11px] opacity-75">Low-light sanctuary friendly</div>
+              <div className="flex items-center gap-3">
+                <div
+                  className={`p-2 rounded-xl ${
+                    settings.theme === "dark"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card border border-border text-muted-foreground"
+                  }`}
+                >
+                  <Moon className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-foreground">Dark Stage Theme</div>
+                  <div className="text-[11px] text-muted-foreground">Low-light sanctuary friendly</div>
+                </div>
               </div>
+              {settings.theme === "dark" && (
+                <span className="h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                  <Check className="w-3 h-3" />
+                </span>
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => updateSetting("theme", "light")}
-              className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer ${
+              className={`flex items-center justify-between gap-3 p-4 rounded-2xl border text-left transition cursor-pointer ${
                 settings.theme === "light"
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-border/70 bg-background/60 text-muted-foreground hover:text-foreground"
+                  ? "border-primary bg-primary/5 text-foreground"
+                  : "border-border bg-secondary/25 text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               }`}
             >
-              <Sun className="w-4 h-4 text-amber-400 shrink-0" />
-              <div>
-                <div className="text-xs font-bold">Light Theme</div>
-                <div className="text-[11px] opacity-75">Bright daylight readability</div>
+              <div className="flex items-center gap-3">
+                <div
+                  className={`p-2 rounded-xl ${
+                    settings.theme === "light"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-card border border-border text-muted-foreground"
+                  }`}
+                >
+                  <Sun className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-foreground">Light Theme</div>
+                  <div className="text-[11px] text-muted-foreground">Bright daylight readability</div>
+                </div>
               </div>
+              {settings.theme === "light" && (
+                <span className="h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                  <Check className="w-3 h-3" />
+                </span>
+              )}
             </button>
           </div>
         </section>
 
-        {/* Notifications Section */}
-        <section className="rounded-2xl border border-border/70 bg-card/80 p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-border/40 pb-3">
-            <Bell className="w-4 h-4 text-blue-400" />
-            <h2 className="text-sm font-bold">Practice &amp; Setlist Notifications</h2>
+        {/* Practice & Setlist Notifications */}
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-3 pb-3.5 border-b border-border/70">
+            <div className="p-2 rounded-2xl bg-secondary text-foreground">
+              <Bell className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-foreground">Practice &amp; Setlist Notifications</h2>
+              <p className="text-xs text-muted-foreground">
+                Control which weekly worship reminders appear on this device.
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-3">
-            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/50 bg-background/50 cursor-pointer">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-secondary/25">
               <div>
-                <div className="text-xs font-semibold">Mid-week Practice Reminders</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-xs font-bold text-foreground">Mid-week Practice Reminders</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   Friendly nudges on Wednesday &amp; Friday before Sunday 9:00 AM rehearsal
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <PillToggle
                 checked={settings.practiceReminders}
-                onChange={(e) => updateSetting("practiceReminders", e.target.checked)}
-                className="w-4 h-4 rounded accent-primary"
+                onToggle={() => updateSetting("practiceReminders", !settings.practiceReminders)}
+                label="Mid-week Practice Reminders"
               />
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/50 bg-background/50 cursor-pointer">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-secondary/25">
               <div>
-                <div className="text-xs font-semibold">New Setlist Published Alerts</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-xs font-bold text-foreground">New Setlist Published Alerts</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   Notify when the weekly Song Leader publishes Sunday&apos;s lineup
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <PillToggle
                 checked={settings.setlistPublishedAlerts}
-                onChange={(e) => updateSetting("setlistPublishedAlerts", e.target.checked)}
-                className="w-4 h-4 rounded accent-primary"
+                onToggle={() =>
+                  updateSetting("setlistPublishedAlerts", !settings.setlistPublishedAlerts)
+                }
+                label="New Setlist Published Alerts"
               />
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/50 bg-background/50 cursor-pointer">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-secondary/25">
               <div>
-                <div className="text-xs font-semibold">Saturday Night Readiness Check</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-xs font-bold text-foreground">Saturday Night Readiness Check</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   Final reminder to mark practice status before Sunday morning
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <PillToggle
                 checked={settings.saturdayCheckAlerts}
-                onChange={(e) => updateSetting("saturdayCheckAlerts", e.target.checked)}
-                className="w-4 h-4 rounded accent-primary"
+                onToggle={() => updateSetting("saturdayCheckAlerts", !settings.saturdayCheckAlerts)}
+                label="Saturday Night Readiness Check"
               />
-            </label>
+            </div>
           </div>
         </section>
 
-        {/* Live Performance Mode Defaults */}
-        <section className="rounded-2xl border border-border/70 bg-card/80 p-5 space-y-4">
-          <div className="flex items-center gap-2 border-b border-border/40 pb-3">
-            <Radio className="w-4 h-4 text-red-400" />
-            <h2 className="text-sm font-bold">Live Performance &amp; Display</h2>
+        {/* Live Performance & Display */}
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-4">
+          <div className="flex items-center gap-3 pb-3.5 border-b border-border/70">
+            <div className="p-2 rounded-2xl bg-secondary text-foreground">
+              <Radio className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-foreground">Live Performance &amp; Display</h2>
+              <p className="text-xs text-muted-foreground">
+                Default stage behavior when you open Live Mode on Sunday.
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-3">
-            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/50 bg-background/50 cursor-pointer">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-secondary/25">
               <div>
-                <div className="text-xs font-semibold flex items-center gap-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <Smartphone className="w-3.5 h-3.5 text-muted-foreground" />
                   <span>Keep Screen Awake in Live Mode</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   Prevent phone/tablet screen dimming during the 2:30 PM service
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <PillToggle
                 checked={settings.keepScreenAwakeDefault}
-                onChange={(e) => updateSetting("keepScreenAwakeDefault", e.target.checked)}
-                className="w-4 h-4 rounded accent-primary"
+                onToggle={() =>
+                  updateSetting("keepScreenAwakeDefault", !settings.keepScreenAwakeDefault)
+                }
+                label="Keep Screen Awake in Live Mode"
               />
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/50 bg-background/50 cursor-pointer">
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-secondary/25">
               <div>
-                <div className="text-xs font-semibold">Show Arrangement Cues Automatically</div>
-                <div className="text-[11px] text-muted-foreground">
-                  Display section dynamic notes (&quot;Drums build&quot;, &quot;Pad only&quot;) under active section
+                <div className="text-xs font-bold text-foreground">
+                  Show Arrangement Cues Automatically
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
+                  Display section dynamic notes (&quot;Drums build&quot;, &quot;Pad only&quot;) under the active section
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <PillToggle
                 checked={settings.showStageNotesByDefault}
-                onChange={(e) => updateSetting("showStageNotesByDefault", e.target.checked)}
-                className="w-4 h-4 rounded accent-primary"
+                onToggle={() =>
+                  updateSetting("showStageNotesByDefault", !settings.showStageNotesByDefault)
+                }
+                label="Show Arrangement Cues Automatically"
               />
-            </label>
+            </div>
 
-            <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/50 bg-background/50">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-border bg-secondary/25">
               <div>
-                <div className="text-xs font-semibold">Chord Chart Font Size</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                  <Type className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>Chord Chart Font Size</span>
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
                   Adjust readability for music stands or tablets
                 </div>
               </div>
               <select
+                aria-label="Chord chart font size"
                 value={settings.chordFontSize}
                 onChange={(e) =>
                   updateSetting("chordFontSize", e.target.value as "standard" | "large")
                 }
-                className="h-8 px-2.5 rounded-lg border border-border bg-card text-xs font-semibold"
+                className="h-9 px-3.5 rounded-full border border-border bg-card text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
               >
                 <option value="standard">Standard</option>
                 <option value="large">Large (Stage Stand)</option>
