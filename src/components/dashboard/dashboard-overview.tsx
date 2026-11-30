@@ -378,7 +378,7 @@ export function DashboardOverview() {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-secondary text-primary flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
                     <Mic2 className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -395,7 +395,7 @@ export function DashboardOverview() {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-secondary text-primary flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
                     <Users className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
