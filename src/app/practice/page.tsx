@@ -142,51 +142,19 @@ export default function IndividualPracticeHubPage() {
   return (
     <AppShell>
       <div className="max-w-6xl mx-auto space-y-5 pb-8">
-        {/* Clean Editorial Top Bar (Flush edges with cards below) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-primary" />
-              <span>
-                {isViewingSelf
-                  ? `Sunday Rehearsal Prep${setlist ? ` · ${setlist.service_date}` : ""}`
-                  : `Teammate Progress · ${viewedMember.role}`}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              {isViewingSelf ? "Practice Hub" : `${viewedMember.name}'s Progress`}
-            </h1>
+        {/* Clean Editorial Title */}
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <span className="h-2 w-2 rounded-full bg-primary" />
+            <span>
+              {isViewingSelf
+                ? `Sunday Rehearsal Prep${setlist ? ` · ${setlist.service_date}` : ""}`
+                : `Teammate Progress · ${viewedMember.role}`}
+            </span>
           </div>
-
-          {/* Right Controls: Role Switcher + Team Readiness Link (flush right) */}
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="inline-flex items-center gap-2 bg-card border border-border px-3.5 h-10 rounded-full shadow-2xs">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
-                {isViewingSelf ? "My Role" : "Viewing"}
-              </span>
-              <select
-                aria-label="Select team member role"
-                value={viewingMemberId}
-                onChange={(e) => setViewingMemberId(e.target.value)}
-                className="text-xs font-bold bg-transparent text-foreground focus:outline-none cursor-pointer"
-              >
-                {PRACTICE_TEAM_ROSTER.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.label}
-                    {member.id === currentUser.id ? " (Me)" : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <Link
-              href="/practice/readiness"
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition shadow-2xs"
-            >
-              <Users className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Team Readiness</span>
-            </Link>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            {isViewingSelf ? "Practice Hub" : `${viewedMember.name}'s Progress`}
+          </h1>
         </div>
 
         {/* Read-Only Teammate Banner (when inspecting someone else) */}
@@ -212,8 +180,8 @@ export default function IndividualPracticeHubPage() {
           </div>
         )}
 
-        {/* Full-Width Filter Toolbar (Positioned ABOVE the 2-column grid so left & right cards align straight across!) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Unified Single Toolbar Row: Pacing Tabs (Left) + My Role & Team Readiness (Right, aligned!) */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="inline-flex items-center rounded-full border border-border bg-card p-1 text-xs shadow-2xs self-start">
             <button
               type="button"
@@ -252,17 +220,34 @@ export default function IndividualPracticeHubPage() {
             </button>
           </div>
 
-          {setlist && (
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-border bg-card text-xs text-muted-foreground shadow-2xs self-start sm:self-auto">
-              <span>
-                Lead: <strong className="text-foreground">{setlist.song_leader_name}</strong>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="inline-flex items-center gap-2 bg-card border border-border px-3.5 h-10 rounded-full shadow-2xs">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
+                {isViewingSelf ? "My Role" : "Viewing"}
               </span>
-              <span className="h-3 w-px bg-border" />
-              <span>
-                Drums: <strong className="text-foreground">{setlist.drummer_name}</strong>
-              </span>
+              <select
+                aria-label="Select team member role"
+                value={viewingMemberId}
+                onChange={(e) => setViewingMemberId(e.target.value)}
+                className="text-xs font-bold bg-transparent text-foreground focus:outline-none cursor-pointer"
+              >
+                {PRACTICE_TEAM_ROSTER.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.label}
+                    {member.id === currentUser.id ? " (Me)" : ""}
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
+
+            <Link
+              href="/practice/readiness"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition shadow-2xs"
+            >
+              <Users className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>Team Readiness</span>
+            </Link>
+          </div>
         </div>
 
         {/* 2-Column Rehearsal Studio Workspace (Both columns start flush at the exact same top edge) */}
@@ -437,8 +422,8 @@ export default function IndividualPracticeHubPage() {
             )}
           </div>
 
-          {/* RIGHT STICKY RAIL: Circular Readiness Ring + Compact Reminders */}
-          <div className="space-y-4 lg:sticky lg:top-20">
+          {/* RIGHT STEADY RAIL: Circular Readiness Ring + Reminders + Sunday Duty */}
+          <div className="space-y-4">
             {/* Radial Readiness Gauge Card */}
             <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-5">
               <div className="flex items-center justify-between">
@@ -536,6 +521,42 @@ export default function IndividualPracticeHubPage() {
             {/* Compact Reminders Widget (only shown for own hub) */}
             {isViewingSelf && (
               <PracticeReminderCard serviceDate={setlist?.service_date} compact />
+            )}
+
+            {/* Sunday Duty Roster Strip (balances right column height cleanly) */}
+            {setlist && (
+              <div className="rounded-3xl border border-border bg-card p-5 shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Sunday Duty
+                  </h3>
+                  <span className="text-[11px] font-semibold text-foreground">
+                    {setlist.service_date}
+                  </span>
+                </div>
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-secondary/40 border border-border/70">
+                    <span className="text-muted-foreground font-medium">Lead</span>
+                    <span className="font-bold text-foreground">
+                      {setlist.song_leader_name || "Unassigned"}
+                    </span>
+                  </div>
+                  {setlist.backup_singer_name && (
+                    <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-secondary/40 border border-border/70">
+                      <span className="text-muted-foreground font-medium">Backup</span>
+                      <span className="font-bold text-foreground">
+                        {setlist.backup_singer_name}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between px-3.5 py-2 rounded-2xl bg-secondary/40 border border-border/70">
+                    <span className="text-muted-foreground font-medium">Drums</span>
+                    <span className="font-bold text-foreground">
+                      {setlist.drummer_name || "Unassigned"}
+                    </span>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         </div>
