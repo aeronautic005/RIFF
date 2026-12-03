@@ -10,7 +10,13 @@ import {
 
 const SETTINGS_KEY = "worshipflow_reminder_preferences_v1"
 
-export function PracticeReminderCard({ serviceDate = "2026-11-22" }: { serviceDate?: string }) {
+export function PracticeReminderCard({
+  serviceDate = "2026-11-22",
+  compact = false,
+}: {
+  serviceDate?: string
+  compact?: boolean
+}) {
   const [saturdayAlert, setSaturdayAlert] = useState(true)
   const [sundayAlert, setSundayAlert] = useState(true)
   const [permission, setPermission] = useState<NotificationPermission>("default")
@@ -56,17 +62,25 @@ export function PracticeReminderCard({ serviceDate = "2026-11-22" }: { serviceDa
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-5">
+    <div
+      className={`rounded-3xl border border-border bg-card shadow-xs ${
+        compact ? "p-5 space-y-4" : "p-6 space-y-5"
+      }`}
+    >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/70">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-secondary text-foreground">
-            <Bell className="w-4 h-4" />
+      <div
+        className={`flex justify-between gap-3 pb-3.5 border-b border-border/70 ${
+          compact ? "flex-col items-start" : "flex-col sm:flex-row sm:items-center"
+        }`}
+      >
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-2xl bg-primary text-primary-foreground shrink-0">
+            <Bell className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-foreground">Practice &amp; Rehearsal Reminders</h3>
-            <p className="text-xs text-muted-foreground">
-              Automatic alerts for home practice and Sunday morning rehearsal
+            <h3 className="font-bold text-sm text-foreground leading-tight">Rehearsal Reminders</h3>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              {compact ? "Weekly device alerts" : "Automatic alerts for home practice and Sunday morning rehearsal"}
             </p>
           </div>
         </div>
@@ -75,33 +89,33 @@ export function PracticeReminderCard({ serviceDate = "2026-11-22" }: { serviceDa
           <button
             type="button"
             onClick={handleEnablePush}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs shrink-0 cursor-pointer"
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>Enable Push Alerts</span>
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
-            <Check className="w-3.5 h-3.5" />
-            <span>Notifications Active</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
+            <Check className="w-3 h-3" />
+            <span>Alerts Active</span>
           </span>
         )}
       </div>
 
       {/* Reminder Schedule Items */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div className={`grid gap-2.5 text-xs ${compact ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"}`}>
         {/* Saturday Evening */}
         <button
           type="button"
           onClick={() => saveSettings(!saturdayAlert, sundayAlert)}
-          className="flex items-center justify-between p-4 rounded-2xl border border-border bg-secondary/35 hover:bg-secondary/60 transition text-left cursor-pointer"
+          className="flex items-center justify-between gap-2 p-3.5 rounded-2xl border border-border bg-secondary/35 hover:bg-secondary/60 transition text-left cursor-pointer"
         >
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-1.5 font-semibold text-foreground">
-              <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Saturday Practice Alert</span>
+              <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="truncate">Saturday Practice</span>
             </div>
-            <p className="text-[11px] text-muted-foreground">7:00 PM · Readiness check-in</p>
+            <p className="text-[11px] text-muted-foreground">7:00 PM · Readiness check</p>
           </div>
           <span
             role="switch"
@@ -122,14 +136,14 @@ export function PracticeReminderCard({ serviceDate = "2026-11-22" }: { serviceDa
         <button
           type="button"
           onClick={() => saveSettings(saturdayAlert, !sundayAlert)}
-          className="flex items-center justify-between p-4 rounded-2xl border border-border bg-secondary/35 hover:bg-secondary/60 transition text-left cursor-pointer"
+          className="flex items-center justify-between gap-2 p-3.5 rounded-2xl border border-border bg-secondary/35 hover:bg-secondary/60 transition text-left cursor-pointer"
         >
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-1.5 font-semibold text-foreground">
-              <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Sunday Rehearsal Alert</span>
+              <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="truncate">Sunday Rehearsal</span>
             </div>
-            <p className="text-[11px] text-muted-foreground">7:30 AM · Call time at 9:00 AM</p>
+            <p className="text-[11px] text-muted-foreground">7:30 AM · 9:00 AM call time</p>
           </div>
           <span
             role="switch"
@@ -148,15 +162,15 @@ export function PracticeReminderCard({ serviceDate = "2026-11-22" }: { serviceDa
       </div>
 
       {/* Test notification action */}
-      <div className="flex items-center justify-between pt-3 border-t border-border/70 text-xs">
-        <span className="text-xs text-muted-foreground">
-          Want to verify alerts on your device?
+      <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/70 text-xs">
+        <span className="text-[11px] text-muted-foreground">
+          {compact ? "Verify device alerts" : "Want to verify alerts on your device?"}
         </span>
         <button
           type="button"
           onClick={handleSendTest}
           disabled={testSent}
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-border bg-card text-xs font-semibold hover:bg-secondary transition text-foreground cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-card text-xs font-semibold hover:bg-secondary transition text-foreground cursor-pointer disabled:opacity-60 shrink-0"
         >
           {testSent ? (
             <>
@@ -166,7 +180,7 @@ export function PracticeReminderCard({ serviceDate = "2026-11-22" }: { serviceDa
           ) : (
             <>
               <Send className="w-3 h-3 text-muted-foreground" />
-              <span>Send Test Alert</span>
+              <span>Test Alert</span>
             </>
           )}
         </button>
