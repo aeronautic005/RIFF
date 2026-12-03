@@ -141,9 +141,9 @@ export default function IndividualPracticeHubPage() {
 
   return (
     <AppShell>
-      <div className="max-w-6xl mx-auto space-y-6 pb-8">
-        {/* Clean Editorial Top Bar (No Heavy Hero Box — Distinct from Setlists & Song Library) */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 px-1">
+      <div className="max-w-6xl mx-auto space-y-5 pb-8">
+        {/* Clean Editorial Top Bar (Flush edges with cards below) */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-primary" />
@@ -158,7 +158,7 @@ export default function IndividualPracticeHubPage() {
             </h1>
           </div>
 
-          {/* Right Controls: Role Switcher + Team Readiness Link */}
+          {/* Right Controls: Role Switcher + Team Readiness Link (flush right) */}
           <div className="flex items-center gap-2.5 flex-wrap">
             <div className="inline-flex items-center gap-2 bg-card border border-border px-3.5 h-10 rounded-full shadow-2xs">
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
@@ -212,58 +212,63 @@ export default function IndividualPracticeHubPage() {
           </div>
         )}
 
-        {/* 2-Column Rehearsal Studio Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+        {/* Full-Width Filter Toolbar (Positioned ABOVE the 2-column grid so left & right cards align straight across!) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center rounded-full border border-border bg-card p-1 text-xs shadow-2xs self-start">
+            <button
+              type="button"
+              onClick={() => setCategoryTab("all")}
+              className={`px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                categoryTab === "all"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              All Songs ({songs.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setCategoryTab("joyful")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                categoryTab === "joyful"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              <span>Joyful ({joyfulCount})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCategoryTab("worship")}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                categoryTab === "worship"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Feather className="w-3.5 h-3.5" />
+              <span>Worship ({worshipCount})</span>
+            </button>
+          </div>
+
+          {setlist && (
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-border bg-card text-xs text-muted-foreground shadow-2xs self-start sm:self-auto">
+              <span>
+                Lead: <strong className="text-foreground">{setlist.song_leader_name}</strong>
+              </span>
+              <span className="h-3 w-px bg-border" />
+              <span>
+                Drums: <strong className="text-foreground">{setlist.drummer_name}</strong>
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 2-Column Rehearsal Studio Workspace (Both columns start flush at the exact same top edge) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start">
           {/* LEFT COLUMN: Active Rehearsal Song Deck */}
           <div className="space-y-4">
-            {/* Segmented Pacing Tabs */}
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="inline-flex items-center rounded-full border border-border bg-card p-1 text-xs shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setCategoryTab("all")}
-                  className={`px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
-                    categoryTab === "all"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  All Songs ({songs.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCategoryTab("joyful")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
-                    categoryTab === "joyful"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Sun className="w-3.5 h-3.5" />
-                  <span>Joyful ({joyfulCount})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCategoryTab("worship")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
-                    categoryTab === "worship"
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Feather className="w-3.5 h-3.5" />
-                  <span>Worship ({worshipCount})</span>
-                </button>
-              </div>
-
-              {setlist && (
-                <span className="text-xs text-muted-foreground font-medium px-1">
-                  Lead: <strong className="text-foreground">{setlist.song_leader_name}</strong> · Drums:{" "}
-                  <strong className="text-foreground">{setlist.drummer_name}</strong>
-                </span>
-              )}
-            </div>
-
             {/* Song Rehearsal Cards */}
             {loading ? (
               <div className="space-y-4">
@@ -354,14 +359,14 @@ export default function IndividualPracticeHubPage() {
                               </div>
                             </div>
 
-                            {/* Key + BPM Stat Pill */}
+                            {/* Key + BPM Stat Pill (Identical heights & clean right alignment) */}
                             <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
                               {song.bpm && (
-                                <span className="px-3 py-1.5 rounded-full bg-secondary/70 border border-border text-xs font-semibold text-foreground">
+                                <span className="inline-flex items-center justify-center h-8 px-3 rounded-full bg-secondary/70 border border-border text-xs font-semibold text-foreground">
                                   {song.bpm} BPM
                                 </span>
                               )}
-                              <span className="px-3.5 py-1.5 rounded-full bg-primary text-primary-foreground text-xs font-extrabold shadow-2xs">
+                              <span className="inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-primary text-primary-foreground text-xs font-extrabold shadow-2xs min-w-[64px]">
                                 Key {song.assigned_key}
                               </span>
                             </div>
@@ -386,28 +391,28 @@ export default function IndividualPracticeHubPage() {
                         </div>
 
                         {/* Bottom Studio Action & Check-in Strip */}
-                        <div className="px-5 sm:px-6 py-3.5 bg-secondary/25 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="px-5 sm:px-6 py-3 bg-secondary/25 border-t border-border/70 flex flex-wrap items-center justify-between gap-2.5">
                           {/* Quick Practice Tools */}
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-2">
                             {song.reference_url && (
                               <a
                                 href={song.reference_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-card text-foreground hover:bg-secondary text-xs font-semibold transition"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-border bg-card text-foreground hover:bg-secondary text-xs font-semibold transition"
                               >
                                 <Headphones className="w-3.5 h-3.5 text-muted-foreground" />
-                                <span>Practice Video</span>
+                                <span>Video</span>
                                 <ExternalLink className="w-3 h-3 text-muted-foreground" />
                               </a>
                             )}
 
                             <Link
                               href={`/songs/${song.song_id}`}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-card text-xs font-semibold hover:bg-secondary transition text-foreground"
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-border bg-card text-xs font-semibold hover:bg-secondary transition text-foreground"
                             >
                               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
-                              <span>Chords &amp; Key</span>
+                              <span>Chords</span>
                             </Link>
                           </div>
 
@@ -420,7 +425,7 @@ export default function IndividualPracticeHubPage() {
                             userId={currentUser.id}
                             userName={currentUser.name}
                             instrument={currentUser.role}
-                            size="md"
+                            size="sm"
                             onStatusChange={() => setStatuses(getLocalPracticeStatuses())}
                           />
                         </div>
@@ -487,25 +492,34 @@ export default function IndividualPracticeHubPage() {
                 </div>
               </div>
 
-              {/* 3-State Mini Counter Strip */}
+              {/* 3-State Mini Counter Strip (Harmonized monochrome numbers + crisp status dots) */}
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 rounded-2xl bg-secondary/40 border border-border/70">
-                  <div className="text-base font-extrabold text-emerald-700 leading-none">
+                <div className="px-2 py-2.5 rounded-2xl bg-secondary/40 border border-border/70 space-y-1">
+                  <div className="text-base font-extrabold text-foreground leading-none">
                     {readinessBreakdown.ready}
                   </div>
-                  <div className="text-[10px] font-semibold text-muted-foreground mt-1">Ready</div>
+                  <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
+                    <span>Ready</span>
+                  </div>
                 </div>
-                <div className="p-2.5 rounded-2xl bg-secondary/40 border border-border/70">
-                  <div className="text-base font-extrabold text-amber-600 leading-none">
+                <div className="px-2 py-2.5 rounded-2xl bg-secondary/40 border border-border/70 space-y-1">
+                  <div className="text-base font-extrabold text-foreground leading-none">
                     {readinessBreakdown.needsWork}
                   </div>
-                  <div className="text-[10px] font-semibold text-muted-foreground mt-1">Work</div>
+                  <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                    <span>Work</span>
+                  </div>
                 </div>
-                <div className="p-2.5 rounded-2xl bg-secondary/40 border border-border/70">
-                  <div className="text-base font-extrabold text-red-600 leading-none">
+                <div className="px-2 py-2.5 rounded-2xl bg-secondary/40 border border-border/70 space-y-1">
+                  <div className="text-base font-extrabold text-foreground leading-none">
                     {readinessBreakdown.notStarted}
                   </div>
-                  <div className="text-[10px] font-semibold text-muted-foreground mt-1">Unstarted</div>
+                  <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-600 shrink-0" />
+                    <span>Pending</span>
+                  </div>
                 </div>
               </div>
 
