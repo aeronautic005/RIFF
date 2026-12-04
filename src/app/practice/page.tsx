@@ -31,6 +31,7 @@ import {
   Music,
   Sparkles,
   X,
+  ArrowUpRight,
 } from "lucide-react"
 
 // Active logged-in member (defaults to Aeron — Drums until Auth login is enabled)
@@ -212,26 +213,24 @@ export default function IndividualPracticeHubPage() {
               </div>
             </div>
 
-            {/* Integrated Readiness Progress Strip inside Hero */}
-            <div className="relative px-4 py-3.5 rounded-2xl bg-white/8 border border-white/12 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-blue-100/90 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-blue-200/80 shrink-0" />
-                  <span>Rehearsal 9:00 AM · Live Service 2:30 PM</span>
-                </span>
-                <span className="font-bold text-white">
-                  {readinessBreakdown.ready} of {songs.length} Ready ({readinessBreakdown.percent}%)
-                </span>
+            {/* Integrated Sunday Schedule & Quick Live Stage Strip inside Hero */}
+            <Link
+              href={setlist ? `/perform/${setlist.id}` : "/setlists"}
+              className="group relative px-4 py-3 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/12 transition flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/75">
+                  <Clock className="w-3 h-3 shrink-0" />
+                  <span>Sunday Schedule · Live Stage</span>
+                </div>
+                <div className="text-xs sm:text-sm font-bold text-white truncate">
+                  Rehearsal 9:00 AM · Live Service 2:30 PM
+                </div>
               </div>
-              <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
-                <div
-                  style={{ width: `${readinessBreakdown.percent}%` }}
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    readinessBreakdown.percent === 100 ? "bg-emerald-400" : "bg-white"
-                  }`}
-                />
-              </div>
-            </div>
+              <span className="h-9 w-9 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#0F254A] text-white flex items-center justify-center shrink-0 transition">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </Link>
           </div>
 
           {/* Right: Interactive 2x2 Clickable Readiness Bento Grid */}
