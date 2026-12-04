@@ -40,8 +40,8 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Dashboard", href: "/", icon: LayoutDashboard },
       { label: "Setlists", href: "/setlists", icon: CalendarDays },
       { label: "Song Library", href: "/songs", icon: Music },
-      { label: "Live Stage Mode", href: "/perform", icon: Radio },
       { label: "Practice Hub", href: "/practice", icon: CheckCircle2 },
+      { label: "Live Stage Mode", href: "/perform", icon: Radio },
     ],
   },
   {
