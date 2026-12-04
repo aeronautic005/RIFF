@@ -9,7 +9,6 @@ import { SetlistStatusBadge } from "@/components/setlist/setlist-status-badge"
 import {
   Calendar,
   User,
-  Music2,
   Play,
   AlertTriangle,
   ArrowRight,
@@ -317,14 +316,6 @@ export default function PerformEntryPage() {
                     })}
                   </div>
                 )}
-              </div>
-
-              {/* Quiet Sync Footer */}
-              <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <Music2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>Advancing a song or section syncs live across every connected device.</span>
-                </span>
               </div>
             </div>
           </div>
