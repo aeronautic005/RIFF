@@ -21,7 +21,6 @@ import {
   Smartphone,
   Moon,
   ExternalLink,
-  CheckCircle2,
 } from "lucide-react"
 
 export default function PerformEntryPage() {
@@ -131,8 +130,8 @@ export default function PerformEntryPage() {
               <HeroAccent />
 
               <div className="relative space-y-6">
-                {/* Top Eyebrow + Status */}
-                <div className="flex items-center justify-between gap-2 flex-wrap">
+                {/* Top Eyebrow */}
+                <div className="flex items-center">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
                     <Radio className="w-3 h-3" />
                     <span>
@@ -140,16 +139,6 @@ export default function PerformEntryPage() {
                         ? "Up Next · On Deck"
                         : "Selected Service"}
                     </span>
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                      activeSetlist.status === "published"
-                        ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/25"
-                        : "bg-amber-500/20 text-amber-200 border border-amber-400/25"
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3 h-3" />
-                    <span className="capitalize">{activeSetlist.status}</span>
                   </span>
                 </div>
 
