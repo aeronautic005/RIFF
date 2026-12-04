@@ -13,6 +13,7 @@ import type { PracticeStatusType } from "@/types/database"
 import { StructureMap } from "@/components/structure/structure-map"
 import { PracticeCheckinBadge } from "@/components/practice/practice-checkin-badge"
 import { PracticeReminderCard } from "@/components/practice/practice-reminder-card"
+import { LiquidReadinessGauge } from "@/components/practice/liquid-readiness-gauge"
 import {
   CalendarDays,
   Clock,
@@ -27,7 +28,7 @@ import {
   AlertCircle,
   XCircle,
   BookOpen,
-  Gauge,
+  Music,
   Sparkles,
   X,
 } from "lucide-react"
@@ -235,7 +236,7 @@ export default function IndividualPracticeHubPage() {
 
           {/* Right: Interactive 2x2 Clickable Readiness Bento Grid */}
           <div className="grid grid-cols-2 gap-3.5">
-            {/* Tile 1: Overall Progress */}
+            {/* Tile 1: Sunday Lineup Total */}
             <button
               type="button"
               onClick={() => {
@@ -250,18 +251,20 @@ export default function IndividualPracticeHubPage() {
             >
               <div className="flex items-center justify-between">
                 <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Gauge className="w-4 h-4" />
+                  <Music className="w-4 h-4" />
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Overall
+                  Lineup
                 </span>
               </div>
               <div>
                 <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {readinessBreakdown.percent}%
+                  {songs.length}
                 </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Prepared</div>
-                <div className="text-[11px] text-muted-foreground">All {songs.length} Sunday songs</div>
+                <div className="text-xs font-bold text-foreground mt-1.5">All Songs</div>
+                <div className="text-[11px] text-muted-foreground">
+                  {joyfulCount} Joyful · {worshipCount} Worship
+                </div>
               </div>
             </button>
 
@@ -461,11 +464,7 @@ export default function IndividualPracticeHubPage() {
         </div>
 
         {/* Bottom Workspace: Rehearsal Song Deck + Steady Companion Rail */}
-        <div
-          className={`grid grid-cols-1 gap-5 items-start ${
-            isViewingSelf ? "lg:grid-cols-[1fr_300px]" : ""
-          }`}
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start">
           {/* LEFT: Status-Spined Rehearsal Cards */}
           <div className="space-y-4">
             {loading ? (
@@ -643,12 +642,22 @@ export default function IndividualPracticeHubPage() {
             )}
           </div>
 
-          {/* RIGHT STEADY RAIL: Rehearsal Reminders (only shown for own hub) */}
-          {isViewingSelf && (
-            <div className="space-y-4">
+          {/* RIGHT STEADY RAIL: Sculpted Liquid-Fill Preparedness + Rehearsal Reminders */}
+          <div className="space-y-4">
+            <LiquidReadinessGauge
+              percent={readinessBreakdown.percent}
+              readyCount={readinessBreakdown.ready}
+              needsWorkCount={readinessBreakdown.needsWork}
+              notStartedCount={readinessBreakdown.notStarted}
+              totalCount={songs.length}
+              memberName={viewedMember.name}
+              memberRole={viewedMember.role}
+              isViewingSelf={isViewingSelf}
+            />
+            {isViewingSelf && (
               <PracticeReminderCard serviceDate={setlist?.service_date} compact />
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </AppShell>
