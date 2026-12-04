@@ -40,28 +40,31 @@ export default function PerformEntryPage() {
     load()
   }, [])
 
-  // Upcoming published services first (nearest date), then the rest
-  const ordered = useMemo(() => {
-    const upcoming = setlists
+  // Upcoming services only (today or future), sorted nearest first
+  const upcomingSetlists = useMemo(() => {
+    if (!todayStr) return []
+    return setlists
       .filter((s) => s.service_date >= todayStr)
       .sort((a, b) => a.service_date.localeCompare(b.service_date))
-    const past = setlists
-      .filter((s) => s.service_date < todayStr)
-      .sort((a, b) => b.service_date.localeCompare(a.service_date))
-    return [...upcoming, ...past]
   }, [setlists, todayStr])
 
-  const defaultFeatured = useMemo(
-    () => ordered.find((s) => s.status === "published") || ordered[0] || null,
-    [ordered]
-  )
+  // Prefer nearest upcoming published service; fallback to latest setlist if none are scheduled ahead
+  const defaultFeatured = useMemo(() => {
+    if (upcomingSetlists.length > 0) {
+      return upcomingSetlists.find((s) => s.status === "published") || upcomingSetlists[0]
+    }
+    const sortedLatest = [...setlists].sort((a, b) =>
+      b.service_date.localeCompare(a.service_date)
+    )
+    return sortedLatest.find((s) => s.status === "published") || sortedLatest[0] || null
+  }, [upcomingSetlists, setlists])
 
   const activeSetlist = useMemo(() => {
     if (selectedId) {
-      return ordered.find((s) => s.id === selectedId) || defaultFeatured
+      return upcomingSetlists.find((s) => s.id === selectedId) || defaultFeatured
     }
     return defaultFeatured
-  }, [ordered, selectedId, defaultFeatured])
+  }, [upcomingSetlists, selectedId, defaultFeatured])
 
   const activeDateObj = activeSetlist
     ? new Date(activeSetlist.service_date + "T00:00:00")
@@ -351,23 +354,22 @@ export default function PerformEntryPage() {
           </div>
         )}
 
-        {/* Bottom Section: Interactive Service Switcher Deck */}
-        {ordered.length > 1 && (
+        {/* Bottom Section: Upcoming Service Switcher (only shown when multiple future services exist) */}
+        {upcomingSetlists.length > 1 && (
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between gap-2 px-1">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <Calendar className="h-3.5 w-3.5 text-primary" />
-                <span>Switch Service Lineup</span>
+                <span>Upcoming Services</span>
               </h3>
               <span className="text-[11px] text-muted-foreground">
-                Click any Sunday to preview in the console above
+                Click any upcoming Sunday to preview in the console above
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {ordered.map((s) => {
+              {upcomingSetlists.map((s) => {
                 const isSelected = activeSetlist?.id === s.id
-                const isPast = !!todayStr && s.service_date < todayStr
                 const dObj = new Date(s.service_date + "T00:00:00")
                 const m = dObj.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
                 const d = dObj.toLocaleDateString("en-US", { day: "2-digit" })
@@ -414,11 +416,6 @@ export default function PerformEntryPage() {
                             })}
                           </span>
                           <SetlistStatusBadge status={s.status} />
-                          {isPast && (
-                            <span className="text-[10px] font-semibold text-muted-foreground">
-                              Past
-                            </span>
-                          )}
                         </div>
                         <p className="text-xs text-muted-foreground truncate mt-0.5 flex items-center gap-1.5">
                           <User className="w-3 h-3 shrink-0" />
