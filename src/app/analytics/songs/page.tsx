@@ -5,16 +5,15 @@ import { AppShell } from "@/components/layout/app-shell"
 import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
 import { SongFrequencyTable } from "@/components/analytics/song-frequency-table"
 import {
-  Music2,
-  Clock,
-  TrendingUp,
-  Award,
-  Loader2,
-} from "lucide-react"
+  SongAnalyticsCharts,
+  type FreshnessBucket,
+} from "@/components/analytics/song-analytics-charts"
+import { Music2, TrendingUp, Clock, Loader2 } from "lucide-react"
 
 export default function SongAnalyticsPage() {
   const [stats, setStats] = useState<SongPlayStat[]>([])
   const [loading, setLoading] = useState(true)
+  const [freshnessFilter, setFreshnessFilter] = useState<FreshnessBucket>("all")
 
   useEffect(() => {
     async function load() {
@@ -32,81 +31,82 @@ export default function SongAnalyticsPage() {
 
   const summary = useMemo(() => {
     const totalPlays = stats.reduce((acc, s) => acc + s.playCount, 0)
-    const topSong = stats[0] || null
     const freshSongs = stats.filter(
       (s) => s.daysSincePlayed === null || s.daysSincePlayed >= 45
     ).length
     return {
       totalTracked: stats.length,
       totalPlays,
-      topSong,
       freshSongs,
     }
   }, [stats])
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-6 pb-8">
-        {/* Header */}
-        <div className="space-y-1 px-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            Worship Analytics
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Track song rotation frequency, recency, and avoid repeating songs too closely.
-          </p>
-        </div>
-
-        {/* Summary KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-              <Music2 className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Songs Tracked</span>
-            </span>
-            <p className="text-2xl font-extrabold tracking-tight text-foreground">
-              {summary.totalTracked}
+      <div className="max-w-6xl mx-auto space-y-6 pb-8">
+        {/* Clean Editorial Header + Quiet Inline KPI Strip */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              Worship Analytics
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Visualize song rotation health, frequency trends, pacing balance, and most-sung musical keys.
             </p>
           </div>
 
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
+          {/* Compact Inline Metrics Pill */}
+          <div className="inline-flex items-center gap-4 px-5 py-2.5 rounded-full border border-border bg-card shadow-2xs text-xs self-start lg:self-auto flex-wrap">
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <Music2 className="w-3.5 h-3.5 text-primary" />
+              <strong className="text-foreground font-extrabold">{summary.totalTracked}</strong>
+              <span>Songs</span>
+            </span>
+            <span className="h-3.5 w-px bg-border" />
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <TrendingUp className="w-3.5 h-3.5 text-primary" />
+              <strong className="text-foreground font-extrabold">{summary.totalPlays}</strong>
               <span>Total Plays</span>
             </span>
-            <p className="text-2xl font-extrabold tracking-tight text-foreground">
-              {summary.totalPlays}
-            </p>
-          </div>
-
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Most Played</span>
-            </span>
-            <p className="text-sm sm:text-base font-extrabold text-foreground truncate pt-0.5">
-              {summary.topSong ? summary.topSong.title : "—"}
-            </p>
-          </div>
-
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="h-3.5 w-px bg-border" />
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <Clock className="w-3.5 h-3.5 text-primary" />
+              <strong className="text-primary font-extrabold">{summary.freshSongs}</strong>
               <span>Ready to Pick</span>
             </span>
-            <p className="text-2xl font-extrabold tracking-tight text-primary">
-              {summary.freshSongs}
-            </p>
           </div>
         </div>
 
-        {/* Table */}
+        {/* Interactive Chart Deck + Song Rotation Ledger */}
         {loading ? (
-          <div className="flex h-48 items-center justify-center">
+          <div className="flex h-64 items-center justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : (
-          <SongFrequencyTable stats={stats} />
+          <>
+            <SongAnalyticsCharts
+              stats={stats}
+              freshnessFilter={freshnessFilter}
+              onSelectFreshness={setFreshnessFilter}
+            />
+
+            <div className="space-y-3 pt-1">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Repertoire Rotation Breakdown
+                </h2>
+                <span className="text-[11px] text-muted-foreground">
+                  {stats.length} catalog songs tracked
+                </span>
+              </div>
+
+              <SongFrequencyTable
+                stats={stats}
+                freshnessFilter={freshnessFilter}
+                onClearFreshness={() => setFreshnessFilter("all")}
+              />
+            </div>
+          </>
         )}
       </div>
     </AppShell>

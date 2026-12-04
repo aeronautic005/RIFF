@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import type { SongPlayStat } from "@/lib/analytics"
+import type { FreshnessBucket } from "@/components/analytics/song-analytics-charts"
 import {
   Search,
   Sun,
@@ -11,13 +12,20 @@ import {
   User,
   ArrowUpDown,
   ArrowUpRight,
+  X,
 } from "lucide-react"
 
 export interface SongFrequencyTableProps {
   stats: SongPlayStat[]
+  freshnessFilter?: FreshnessBucket
+  onClearFreshness?: () => void
 }
 
-export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
+export function SongFrequencyTable({
+  stats,
+  freshnessFilter = "all",
+  onClearFreshness,
+}: SongFrequencyTableProps) {
   const [search, setSearch] = useState("")
   const [categoryFilter, setCategoryFilter] = useState<"all" | "joyful" | "worship">("all")
   const [sortBy, setSortBy] = useState<"most_played" | "most_recent" | "least_recent">("most_played")
@@ -32,6 +40,14 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
     return stats
       .filter((s) => {
         if (categoryFilter !== "all" && s.category !== categoryFilter) return false
+        if (freshnessFilter !== "all") {
+          const isReady = s.daysSincePlayed === null || s.daysSincePlayed >= 45
+          const isHoldOff = s.daysSincePlayed !== null && s.daysSincePlayed <= 14
+          const isOkay = !isReady && !isHoldOff
+          if (freshnessFilter === "ready" && !isReady) return false
+          if (freshnessFilter === "hold_off" && !isHoldOff) return false
+          if (freshnessFilter === "okay" && !isOkay) return false
+        }
         if (q && !s.title.toLowerCase().includes(q) && !s.artist.toLowerCase().includes(q)) {
           return false
         }
@@ -48,7 +64,7 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
         const db = b.daysSincePlayed ?? 9999
         return db - da
       })
-  }, [stats, search, categoryFilter, sortBy])
+  }, [stats, search, categoryFilter, freshnessFilter, sortBy])
 
   const getRecencyBadge = (days: number | null) => {
     if (days === null) {
@@ -98,6 +114,23 @@ export function SongFrequencyTable({ stats }: SongFrequencyTableProps) {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          {freshnessFilter !== "all" && onClearFreshness && (
+            <button
+              type="button"
+              onClick={onClearFreshness}
+              className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-primary/40 bg-card text-xs font-semibold text-foreground hover:bg-secondary transition cursor-pointer"
+            >
+              <span>
+                {freshnessFilter === "ready"
+                  ? "Ready to Pick"
+                  : freshnessFilter === "hold_off"
+                  ? "Hold Off"
+                  : "Okay to Sing"}
+              </span>
+              <X className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
+          )}
+
           <div className="inline-flex rounded-full border border-border bg-card p-1 text-xs">
             {(["all", "joyful", "worship"] as const).map((cat) => (
               <button
