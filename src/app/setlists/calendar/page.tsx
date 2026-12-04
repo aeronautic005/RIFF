@@ -104,38 +104,20 @@ export default function SetlistsCalendarPage() {
     <AppShell>
       <div className="max-w-6xl mx-auto space-y-6 pb-8">
         {/* Clean Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <Link href="/setlists" className="hover:text-foreground transition-colors">
-                Setlists
-              </Link>
-              <span>/</span>
-              <span className="text-foreground">Calendar</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Sunday Rotation Calendar
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Visual monthly schedule of song leaders, alternating drummers, and Sunday lineups.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/setlists"
-              className="inline-flex items-center px-4 py-2 text-xs font-semibold rounded-full border border-border bg-card hover:bg-secondary transition text-foreground"
-            >
-              List View
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Link href="/setlists" className="hover:text-foreground transition-colors">
+              Setlists
             </Link>
-            <Link
-              href="/setlists/builder"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Build Setlist</span>
-            </Link>
+            <span>/</span>
+            <span className="text-foreground">Calendar</span>
           </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            Sunday Rotation Calendar
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Visual monthly schedule of song leaders, alternating drummers, and Sunday lineups.
+          </p>
         </div>
 
         {/* 2-Column Reconcept: Interactive Mini-Month Calendar (Left) + Connected Sunday Timeline (Right) */}
