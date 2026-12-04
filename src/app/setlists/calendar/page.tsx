@@ -331,16 +331,14 @@ export default function SetlistsCalendarPage() {
                 </div>
               </div>
             ) : (
-              <div className="relative space-y-5">
-                {/* Vertical Connecting Spine behind date nodes (visible on sm+) */}
-                {displayedSetlists.length > 1 && (
-                  <div className="hidden sm:block absolute left-6 top-10 bottom-10 w-px bg-border" />
-                )}
-
-                {displayedSetlists.map((setlist) => {
+              <div className="relative space-y-6">
+                {displayedSetlists.map((setlist, idx) => {
                   const dateObj = new Date(setlist.service_date + "T00:00:00")
                   const monthShort = dateObj
                     .toLocaleDateString("en-US", { month: "short" })
+                    .toUpperCase()
+                  const weekdayShort = dateObj
+                    .toLocaleDateString("en-US", { weekday: "short" })
                     .toUpperCase()
                   const dayNum = dateObj.getDate()
                   const weekday = dateObj.toLocaleDateString("en-US", { weekday: "long" })
@@ -348,21 +346,82 @@ export default function SetlistsCalendarPage() {
                   const joyfulCount = songs.filter((s) => s.category === "joyful").length
                   const worshipCount = songs.filter((s) => s.category === "worship").length
 
+                  const nextSetlist = displayedSetlists[idx + 1] || null
+                  const daysToNext = nextSetlist
+                    ? Math.round(
+                        (new Date(nextSetlist.service_date + "T00:00:00").getTime() -
+                          dateObj.getTime()) /
+                          (1000 * 60 * 60 * 24)
+                      )
+                    : null
+                  const intervalLabel =
+                    daysToNext !== null
+                      ? daysToNext % 7 === 0
+                        ? `${daysToNext / 7}w`
+                        : `${daysToNext}d`
+                      : null
+
                   return (
                     <div
                       key={setlist.id}
-                      className="relative flex items-start gap-4"
+                      className="group relative flex items-stretch gap-0 sm:gap-0"
                     >
-                      {/* Timeline Date Node */}
-                      <div className="hidden sm:flex flex-col items-center justify-center w-12 h-12 rounded-2xl bg-primary text-primary-foreground font-bold shrink-0 shadow-xs z-10 mt-1">
-                        <span className="text-[10px] uppercase leading-none font-semibold opacity-80">
-                          {monthShort}
-                        </span>
-                        <span className="text-lg font-extrabold leading-none mt-1">{dayNum}</span>
+                      {/* LEFT SIGNATURE RAIL: Sculpted Flip-Calendar Node + Rhythmic Cadence Spine (sm+) */}
+                      <div className="hidden sm:flex flex-col items-center w-[76px] shrink-0 relative">
+                        {/* Tactile Split-Flap Studio Calendar Tile */}
+                        <div className="relative z-10 mt-1.5 w-[60px] rounded-2xl bg-card border border-border/90 shadow-[0_4px_0_0_rgba(15,37,74,0.08),0_6px_14px_rgba(15,37,74,0.06)] group-hover:border-primary/60 group-hover:-translate-y-0.5 transition-all duration-200 overflow-hidden select-none">
+                          {/* Top Deep Navy Binding Strip with dual eyelets */}
+                          <div className="bg-[#0F254A] px-2 pt-1.5 pb-1 flex flex-col items-center gap-0.5">
+                            <div className="w-full flex items-center justify-between px-0.5">
+                              <span className="h-1 w-1 rounded-full bg-white/40" />
+                              <span className="text-[9px] font-extrabold tracking-[0.14em] text-blue-100 leading-none">
+                                {monthShort}
+                              </span>
+                              <span className="h-1 w-1 rounded-full bg-white/40" />
+                            </div>
+                          </div>
+
+                          {/* White Split-Flap Numeral Face */}
+                          <div className="relative bg-card pt-1.5 pb-1.5 flex flex-col items-center justify-center">
+                            {/* Subtle split-flap center crease */}
+                            <div className="pointer-events-none absolute inset-x-0 top-[44%] h-px bg-border/60" />
+                            <span className="relative text-[22px] font-black tracking-tight text-[#0F254A] leading-none">
+                              {dayNum}
+                            </span>
+                            <span className="text-[8px] font-bold uppercase tracking-[0.16em] text-muted-foreground mt-1 leading-none">
+                              {weekdayShort}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Horizontal Connector Arm into the Service Card */}
+                        <div className="pointer-events-none absolute top-[38px] left-[68px] w-[14px] flex items-center z-10">
+                          <span className="h-px flex-1 bg-primary/30 group-hover:bg-primary/60 transition-colors" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 -ml-0.5" />
+                        </div>
+
+                        {/* Rhythmic Cadence Spine connecting to the next Sunday (stops cleanly at last card) */}
+                        {nextSetlist && (
+                          <div className="relative flex-1 w-full flex flex-col items-center -mb-6 pt-2">
+                            {/* Dual-layer dashed + gradient track */}
+                            <div className="w-px flex-1 bg-gradient-to-b from-primary/35 via-border to-primary/35 relative flex flex-col items-center justify-evenly py-3">
+                              <span className="h-px w-2 bg-primary/25 rounded-full" />
+                              <span className="h-px w-3 bg-primary/35 rounded-full" />
+                              {/* Dynamic Interval Pill (+1w / +14d) */}
+                              {intervalLabel && (
+                                <span className="my-1 px-2 py-0.5 rounded-full bg-card border border-border text-[9px] font-extrabold tracking-wider text-primary shadow-2xs whitespace-nowrap">
+                                  +{intervalLabel}
+                                </span>
+                              )}
+                              <span className="h-px w-3 bg-primary/35 rounded-full" />
+                              <span className="h-px w-2 bg-primary/25 rounded-full" />
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Service Card */}
-                      <div className="flex-1 rounded-3xl border border-border bg-card shadow-xs hover:border-primary/35 transition overflow-hidden">
+                      <div className="flex-1 sm:ml-2 rounded-3xl border border-border bg-card shadow-xs group-hover:border-primary/35 transition overflow-hidden">
                         {/* Card Header */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 border-b border-border/70 gap-3">
                           <div className="flex items-center gap-3">
