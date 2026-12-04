@@ -2,18 +2,16 @@
 
 /**
  * Shared decorative corner accent for the unified Deep Navy hero cards.
- * Currently testing Option 4: Architectural Dot Matrix Fade.
+ * Currently testing Option 5: Pure Atmospheric Corner Glow.
  */
 export function HeroAccent() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none absolute top-0 right-0 w-72 sm:w-80 h-44"
+      className="pointer-events-none select-none absolute -top-20 -right-20 w-80 h-80 sm:w-96 sm:h-96 rounded-full"
       style={{
-        backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.22) 1.25px, transparent 1.25px)",
-        backgroundSize: "16px 16px",
-        maskImage: "radial-gradient(ellipse at 92% 8%, black 18%, transparent 72%)",
-        WebkitMaskImage: "radial-gradient(ellipse at 92% 8%, black 18%, transparent 72%)",
+        background:
+          "radial-gradient(circle at center, rgba(59, 130, 246, 0.24) 0%, rgba(37, 99, 235, 0.12) 40%, rgba(15, 37, 74, 0) 72%)",
       }}
     />
   )
