@@ -2,24 +2,19 @@
 
 /**
  * Shared decorative corner accent for the unified Deep Navy hero cards.
- * Currently testing Option 3: Subtle Brand Watermark.
+ * Currently testing Option 4: Architectural Dot Matrix Fade.
  */
 export function HeroAccent() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none absolute -top-8 -right-8 w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center"
+      className="pointer-events-none select-none absolute top-0 right-0 w-72 sm:w-80 h-44"
       style={{
-        maskImage: "radial-gradient(circle at 65% 35%, black 35%, transparent 82%)",
-        WebkitMaskImage: "radial-gradient(circle at 65% 35%, black 35%, transparent 82%)",
+        backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.22) 1.25px, transparent 1.25px)",
+        backgroundSize: "16px 16px",
+        maskImage: "radial-gradient(ellipse at 92% 8%, black 18%, transparent 72%)",
+        WebkitMaskImage: "radial-gradient(ellipse at 92% 8%, black 18%, transparent 72%)",
       }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/worshipflow-icon.png"
-        alt=""
-        className="w-full h-full object-contain opacity-[0.09] brightness-0 invert -rotate-6"
-      />
-    </div>
+    />
   )
 }
