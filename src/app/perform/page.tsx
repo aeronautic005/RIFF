@@ -3,14 +3,32 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
+import { HeroAccent } from "@/components/layout/hero-accent"
 import { getSetlists, type FullSetlist } from "@/lib/setlists"
 import { SetlistStatusBadge } from "@/components/setlist/setlist-status-badge"
-import { Calendar, User, Music2, Play, AlertTriangle, ArrowRight } from "lucide-react"
+import {
+  Calendar,
+  User,
+  Music2,
+  Play,
+  AlertTriangle,
+  ArrowRight,
+  Radio,
+  Sun,
+  Feather,
+  Clock,
+  Wifi,
+  Smartphone,
+  Moon,
+  ExternalLink,
+  CheckCircle2,
+} from "lucide-react"
 
 export default function PerformEntryPage() {
   const [setlists, setSetlists] = useState<FullSetlist[]>([])
   const [loading, setLoading] = useState(true)
   const [todayStr, setTodayStr] = useState("")
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   useEffect(() => {
     setTodayStr(new Date().toISOString().split("T")[0])
@@ -33,176 +51,398 @@ export default function PerformEntryPage() {
     return [...upcoming, ...past]
   }, [setlists, todayStr])
 
-  const featured = ordered.find((s) => s.status === "published") || ordered[0] || null
+  const defaultFeatured = useMemo(
+    () => ordered.find((s) => s.status === "published") || ordered[0] || null,
+    [ordered]
+  )
 
-  const featuredDateObj = featured ? new Date(featured.service_date + "T00:00:00") : null
-  const featuredMonth = featuredDateObj
-    ? featuredDateObj.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
+  const activeSetlist = useMemo(() => {
+    if (selectedId) {
+      return ordered.find((s) => s.id === selectedId) || defaultFeatured
+    }
+    return defaultFeatured
+  }, [ordered, selectedId, defaultFeatured])
+
+  const activeDateObj = activeSetlist
+    ? new Date(activeSetlist.service_date + "T00:00:00")
+    : null
+  const activeMonth = activeDateObj
+    ? activeDateObj.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
     : ""
-  const featuredDay = featuredDateObj
-    ? featuredDateObj.toLocaleDateString("en-US", { day: "2-digit" })
+  const activeDay = activeDateObj
+    ? activeDateObj.toLocaleDateString("en-US", { day: "2-digit" })
     : ""
+  const activeYear = activeDateObj ? activeDateObj.getFullYear() : ""
+
+  const activeSongs = activeSetlist?.songs || []
+  const joyfulCount = activeSongs.filter((s) => s.category === "joyful").length
+  const worshipCount = activeSongs.filter((s) => s.category === "worship").length
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-5">
-        {/* Clean White + Deep Navy Header Card */}
-        <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-[0_2px_12px_rgba(15,37,74,0.04)] space-y-2.5">
-          <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary border border-border">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DC2626] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#DC2626]" />
-            </span>
-            <span>Live Performance Mode</span>
+      <div className="space-y-6 pb-8">
+        {/* Editorial Minimal Top Bar (Distinct from the 3 Hero+Bento pages) */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary border border-border shadow-2xs">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-600 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600" />
+              </span>
+              <span>Live Stage Console</span>
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+                Live Stage Mode
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mt-1 leading-relaxed">
+                Preview the Sunday run-of-show and launch real-time synced cues so the entire band stays locked on every song and section.
+              </p>
+            </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary">
-            Start Sunday Service
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            Choose the service setlist. The whole team follows the same song and section in real time,
-            so no one skips the bridge or comes in early on the chorus.
-          </p>
+
+          {/* Clean Pre-Stage Readiness Badges */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground shadow-2xs">
+              <Wifi className="w-3.5 h-3.5 text-primary" />
+              <span>Realtime Band Sync</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground shadow-2xs">
+              <Smartphone className="w-3.5 h-3.5 text-primary" />
+              <span>Screen Wake Lock</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground shadow-2xs">
+              <Moon className="w-3.5 h-3.5 text-primary" />
+              <span>Stage Dark Mode</span>
+            </span>
+          </div>
         </div>
 
-        {/* Featured Next Service Card */}
+        {/* Centerpiece: Split Stage Cue Console (Dark Stage Deck + White Run-of-Show) */}
         {loading ? (
-          <div className="h-44 rounded-3xl border border-border/70 bg-card animate-pulse" />
-        ) : featured ? (
-          <div className="rounded-3xl border border-border/70 bg-card overflow-hidden shadow-[0_2px_12px_rgba(15,37,74,0.04)]">
-            <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start sm:items-center gap-4 min-w-0">
-                {/* Deep Navy Date Block */}
-                <div className="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex flex-col items-center justify-center shrink-0 leading-none">
-                  <span className="text-[10px] font-semibold tracking-wider opacity-80">
-                    {featuredMonth}
+          <div className="h-[400px] rounded-3xl border border-border bg-card animate-pulse" />
+        ) : activeSetlist ? (
+          <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-[0.95fr_1.25fr]">
+            {/* LEFT PANEL: Deep Stage Launch Deck */}
+            <div className="relative overflow-hidden bg-[#0F254A] text-white p-6 sm:p-8 flex flex-col justify-between gap-7">
+              <HeroAccent />
+
+              <div className="relative space-y-6">
+                {/* Top Eyebrow + Status */}
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
+                    <Radio className="w-3 h-3" />
+                    <span>
+                      {activeSetlist.id === defaultFeatured?.id
+                        ? "Up Next · On Deck"
+                        : "Selected Service"}
+                    </span>
                   </span>
-                  <span className="text-xl font-extrabold mt-0.5">{featuredDay}</span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                      activeSetlist.status === "published"
+                        ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/25"
+                        : "bg-amber-500/20 text-amber-200 border border-amber-400/25"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span className="capitalize">{activeSetlist.status}</span>
+                  </span>
                 </div>
 
-                <div className="space-y-1 min-w-0">
-                  <p className="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">
-                    Next Service
-                  </p>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <h2 className="text-lg font-bold text-primary">
-                      {featuredDateObj?.toLocaleDateString("en-US", {
+                {/* Sculptural Date Block + Title */}
+                <div className="flex items-center gap-4">
+                  <div className="h-16 w-16 rounded-2xl bg-white text-[#0F254A] flex flex-col items-center justify-center shrink-0 leading-none shadow-sm">
+                    <span className="text-[10px] font-extrabold tracking-widest opacity-65">
+                      {activeMonth}
+                    </span>
+                    <span className="text-2xl font-black mt-0.5">{activeDay}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200/75">
+                      Sunday Worship · {activeYear}
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white truncate">
+                      {activeDateObj?.toLocaleDateString("en-US", {
                         weekday: "long",
                         month: "long",
                         day: "numeric",
                       })}
                     </h2>
-                    <SetlistStatusBadge status={featured.status} />
+                    <div className="inline-flex items-center gap-1.5 text-xs text-blue-100/80 mt-1">
+                      <Clock className="w-3.5 h-3.5 text-blue-200/70" />
+                      <span>Rehearsal 9:00 AM · Live 2:30 PM</span>
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-0.5">
-                    <span className="inline-flex items-center gap-1">
-                      <User className="h-3.5 w-3.5 text-primary" />
-                      Lead:{" "}
-                      <strong className="text-foreground font-semibold">
-                        {featured.song_leader_name || "TBA"}
-                      </strong>
-                    </span>
-                    <span>
-                      Drums:{" "}
-                      <strong className="text-foreground font-semibold">
-                        {featured.drummer_name || "TBA"}
-                      </strong>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Music2 className="h-3.5 w-3.5 text-primary" />
-                      {featured.songs?.length || 0} songs
-                    </span>
-                  </p>
                 </div>
+
+                {/* Stage Crew Mini-Grid */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-2xl bg-white/8 border border-white/12 px-4 py-3">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-blue-200/70">
+                      Song Leader
+                    </div>
+                    <div className="text-sm font-bold text-white mt-0.5 truncate">
+                      {activeSetlist.song_leader_name || "TBA"}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/8 border border-white/12 px-4 py-3">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-blue-200/70">
+                      Drums Rotation
+                    </div>
+                    <div className="text-sm font-bold text-white mt-0.5 truncate">
+                      {activeSetlist.drummer_name || "TBA"}
+                    </div>
+                  </div>
+                  {activeSetlist.backup_singer_name && (
+                    <div className="col-span-2 rounded-2xl bg-white/8 border border-white/12 px-4 py-2.5 flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200/70">
+                        Backup Vocals
+                      </span>
+                      <span className="text-xs font-bold text-white truncate">
+                        {activeSetlist.backup_singer_name}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Draft Warning if not published */}
+                {activeSetlist.status !== "published" && (
+                  <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/25 text-xs text-amber-100 leading-relaxed">
+                    <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                    <span>
+                      This setlist is still a draft. Publish it first so arrangements stay locked on stage.
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Preserved Go Live Button */}
-              <Link
-                href={`/perform/${featured.id}`}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-md transition shrink-0"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                Go Live
-              </Link>
+              {/* Stage Launch Actions */}
+              <div className="relative space-y-2.5 pt-2">
+                <Link
+                  href={`/perform/${activeSetlist.id}`}
+                  className="group w-full inline-flex items-center justify-center gap-2.5 h-12 px-6 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold shadow-lg shadow-red-950/30 transition"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>Go Live on Stage</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+
+                <Link
+                  href={`/setlists/${activeSetlist.id}`}
+                  className="w-full inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-white/10 hover:bg-white/16 border border-white/15 text-xs font-semibold text-blue-50 transition"
+                >
+                  <span>Review Full Setlist &amp; Notes</span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </Link>
+              </div>
             </div>
 
-            {featured.status !== "published" && (
-              <div className="mx-6 mb-4 flex items-center gap-2 p-3 rounded-xl bg-secondary border border-border text-xs text-foreground">
-                <AlertTriangle className="h-4 w-4 text-primary shrink-0" />
-                <span>
-                  This setlist is still a draft. Publish it so the arrangement is locked before going live.
+            {/* RIGHT PANEL: Clean White Live Run-of-Show */}
+            <div className="p-6 sm:p-8 flex flex-col justify-between gap-5 bg-card">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border/70 pb-4">
+                  <div>
+                    <h3 className="text-base font-extrabold tracking-tight text-foreground">
+                      Stage Run-of-Show
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {activeSongs.length} {activeSongs.length === 1 ? "song" : "songs"} queued in service order
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary text-foreground">
+                      <Sun className="w-3 h-3 text-primary" />
+                      <span>{joyfulCount} Joyful</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary text-foreground">
+                      <Feather className="w-3 h-3 text-primary" />
+                      <span>{worshipCount} Worship</span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Connected Vertical Cue Track */}
+                {activeSongs.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-muted-foreground border border-dashed border-border rounded-2xl">
+                    No songs added to this service yet.
+                  </div>
+                ) : (
+                  <div className="relative space-y-2.5">
+                    {activeSongs.map((song, idx) => {
+                      const isJoyful = song.category === "joyful"
+                      const structure = song.custom_structure || song.default_structure || []
+                      const sectionPreview =
+                        structure.length > 0
+                          ? structure
+                              .slice(0, 5)
+                              .map((sec) => sec.name)
+                              .join(" → ") + (structure.length > 5 ? " → …" : "")
+                          : null
+
+                      return (
+                        <Link
+                          key={song.id || idx}
+                          href={`/perform/${activeSetlist.id}`}
+                          className="group flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-border/80 bg-secondary/20 hover:bg-secondary/50 hover:border-primary/35 transition"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <span className="h-9 w-9 rounded-xl bg-primary text-primary-foreground text-xs font-extrabold flex items-center justify-center shrink-0 shadow-2xs">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-sm text-foreground truncate group-hover:text-primary transition-colors">
+                                  {song.title}
+                                </span>
+                                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground shrink-0">
+                                  {isJoyful ? (
+                                    <Sun className="w-2.5 h-2.5" />
+                                  ) : (
+                                    <Feather className="w-2.5 h-2.5" />
+                                  )}
+                                  <span>{isJoyful ? "Joyful" : "Worship"}</span>
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                                {sectionPreview || song.artist}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            {song.bpm && (
+                              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-semibold text-muted-foreground">
+                                {song.bpm} BPM
+                              </span>
+                            )}
+                            <span className="inline-flex items-center justify-center min-w-[54px] px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-extrabold shadow-2xs">
+                              Key {song.assigned_key}
+                            </span>
+                          </div>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Quiet Sync Footer */}
+              <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <Music2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>Advancing a song or section syncs live across every connected device.</span>
                 </span>
               </div>
-            )}
-
-            {/* Clean Lineup Footer Strip */}
-            <div className="px-6 py-4 bg-secondary/40 border-t border-border/70 flex flex-wrap gap-2">
-              {(featured.songs || []).map((s, i) => (
-                <span
-                  key={s.id || i}
-                  className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-full border border-border bg-card text-xs"
-                >
-                  <span className="text-muted-foreground font-semibold">{i + 1}.</span>
-                  <span className="font-semibold text-foreground">{s.title}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[11px] font-bold">
-                    {s.assigned_key}
-                  </span>
-                </span>
-              ))}
             </div>
           </div>
         ) : (
-          <div className="text-center py-12 rounded-3xl border border-dashed border-border bg-card text-sm text-muted-foreground">
-            No setlists yet.{" "}
-            <Link href="/setlists/builder" className="text-primary font-semibold hover:underline">
-              Build one first
+          <div className="text-center py-14 rounded-3xl border border-dashed border-border bg-card text-sm text-muted-foreground space-y-2">
+            <p className="font-bold text-foreground">No service setlists available</p>
+            <p className="text-xs">
+              Create a Sunday lineup first before launching Live Stage Mode.
+            </p>
+            <Link
+              href="/setlists/builder"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-bold mt-2"
+            >
+              Build Setlist
             </Link>
           </div>
         )}
 
-        {/* Other Services */}
+        {/* Bottom Section: Interactive Service Switcher Deck */}
         {ordered.length > 1 && (
-          <div className="space-y-2.5 pt-1">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2 px-1">
-              <Calendar className="h-3.5 w-3.5 text-primary" />
-              <span>Other Services</span>
-            </h3>
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                <Calendar className="h-3.5 w-3.5 text-primary" />
+                <span>Switch Service Lineup</span>
+              </h3>
+              <span className="text-[11px] text-muted-foreground">
+                Click any Sunday to preview in the console above
+              </span>
+            </div>
 
-            <div className="space-y-2">
-              {ordered
-                .filter((s) => s.id !== featured?.id)
-                .map((s) => (
-                  <Link
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {ordered.map((s) => {
+                const isSelected = activeSetlist?.id === s.id
+                const isPast = !!todayStr && s.service_date < todayStr
+                const dObj = new Date(s.service_date + "T00:00:00")
+                const m = dObj.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
+                const d = dObj.toLocaleDateString("en-US", { day: "2-digit" })
+
+                return (
+                  <div
                     key={s.id}
-                    href={`/perform/${s.id}`}
-                    className="group flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border border-border/70 bg-card hover:border-primary/40 shadow-[0_2px_8px_rgba(15,37,74,0.03)] transition-all text-sm"
+                    onClick={() => setSelectedId(s.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        setSelectedId(s.id)
+                      }
+                    }}
+                    className={`text-left rounded-3xl border p-4 transition cursor-pointer flex items-center justify-between gap-3 shadow-xs ${
+                      isSelected
+                        ? "border-primary bg-card ring-2 ring-primary/10"
+                        : "border-border bg-card hover:border-primary/40"
+                    }`}
                   >
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-bold text-primary">
-                        {new Date(s.service_date + "T00:00:00").toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <SetlistStatusBadge status={s.status} />
-                      {todayStr && s.service_date < todayStr && (
-                        <span className="text-[11px] text-muted-foreground font-medium">
-                          Past
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className={`h-12 w-12 rounded-2xl flex flex-col items-center justify-center shrink-0 leading-none ${
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-secondary text-foreground"
+                        }`}
+                      >
+                        <span className="text-[9px] font-bold tracking-wider opacity-75">
+                          {m}
                         </span>
-                      )}
+                        <span className="text-base font-extrabold mt-0.5">{d}</span>
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-bold text-foreground truncate">
+                            {dObj.toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })}
+                          </span>
+                          <SetlistStatusBadge status={s.status} />
+                          {isPast && (
+                            <span className="text-[10px] font-semibold text-muted-foreground">
+                              Past
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate mt-0.5 flex items-center gap-1.5">
+                          <User className="w-3 h-3 shrink-0" />
+                          <span>
+                            <strong className="text-foreground font-semibold">
+                              {s.song_leader_name || "TBA"}
+                            </strong>{" "}
+                            · {s.songs?.length || 0} songs
+                          </span>
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                      <span>
-                        <strong className="text-foreground font-semibold">
-                          {s.song_leader_name}
-                        </strong>{" "}
-                        · {s.songs?.length || 0} songs
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                    </div>
-                  </Link>
-                ))}
+                    <Link
+                      href={`/perform/${s.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`Launch Live Stage for ${s.service_date}`}
+                      className="h-9 w-9 rounded-full border border-border bg-secondary/50 hover:bg-primary hover:text-primary-foreground hover:border-primary text-foreground flex items-center justify-center shrink-0 transition"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                )
+              })}
             </div>
           </div>
         )}
