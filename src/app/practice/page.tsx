@@ -141,12 +141,6 @@ export default function IndividualPracticeHubPage() {
     )
   }
 
-  const getStatusAccentBar = (status: PracticeStatusType) => {
-    if (status === "ready") return "bg-emerald-600"
-    if (status === "needs_work") return "bg-amber-500"
-    return "bg-red-600"
-  }
-
   return (
     <AppShell>
       <div className="space-y-5 pb-8">
@@ -502,10 +496,9 @@ export default function IndividualPracticeHubPage() {
                     return (
                       <div
                         key={song.id}
-                        className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs flex items-stretch"
+                        className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs"
                       >
-                        <div className={`w-1.5 shrink-0 ${getStatusAccentBar(memberStatus)}`} />
-                        <div className="flex-1 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-3.5 min-w-0">
                             <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-extrabold text-xs shrink-0">
                               {String(songOrder).padStart(2, "0")}
@@ -538,11 +531,8 @@ export default function IndividualPracticeHubPage() {
                   return (
                     <div
                       key={song.id}
-                      className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs hover:border-primary/35 transition flex items-stretch"
+                      className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs hover:border-primary/35 transition flex flex-col"
                     >
-                      {/* Live Left Readiness Accent Spine */}
-                      <div className={`w-1.5 shrink-0 transition-colors ${getStatusAccentBar(memberStatus)}`} />
-
                       <div className="flex-1 flex flex-col">
                         <div className="p-5 sm:p-6 space-y-4">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
