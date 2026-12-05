@@ -31,16 +31,17 @@ function getInitials(name: string) {
 
 interface ChannelConfig {
   id: Exclude<StageZoneId, "all">
+  tag: string
   label: string
   short: string
 }
 
 const CHANNELS: ChannelConfig[] = [
-  { id: "vocals", label: "Vocals", short: "Lead & BV" },
-  { id: "drums", label: "Drums", short: "Rhythm" },
-  { id: "keys", label: "Keys", short: "Keys 1 & 2" },
-  { id: "guitars", label: "Guitars", short: "Lead & Ac." },
-  { id: "bass", label: "Bass", short: "Low End" },
+  { id: "vocals", tag: "Rotating", label: "Vocals", short: "Leaders & BVs" },
+  { id: "drums", tag: "Alternating", label: "Drums", short: "Weekly Rotation" },
+  { id: "keys", tag: "Dual Keys", label: "Keys", short: "Keys 1 & 2" },
+  { id: "guitars", tag: "Strings", label: "Guitars", short: "Lead & Acoustic" },
+  { id: "bass", tag: "Core", label: "Bass", short: "Low-End Anchor" },
 ]
 
 export function InteractiveStagePlot({
@@ -62,7 +63,6 @@ export function InteractiveStagePlot({
     return map
   }, [members])
 
-  const totalMembers = Math.max(1, members.length)
   const maxCount = useMemo(() => {
     return Math.max(1, ...Object.values(grouped).map((arr) => arr.length))
   }, [grouped])
@@ -72,7 +72,6 @@ export function InteractiveStagePlot({
       {CHANNELS.map((ch) => {
         const list = grouped[ch.id]
         const count = list.length
-        const sharePct = Math.round((count / totalMembers) * 100)
         const isSelected = selectedZone === ch.id
         const isDimmed = selectedZone !== "all" && !isSelected
 
@@ -90,17 +89,17 @@ export function InteractiveStagePlot({
                 : "bg-card border-border text-foreground hover:border-primary/45"
             } ${isDimmed ? "opacity-45 hover:opacity-85" : "opacity-100"}`}
           >
-            {/* Top: Live Team Share Pill + Sculptural Count */}
+            {/* Top: Natural Rotation Tag Pill + Sculptural Count */}
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
                   isSelected
                     ? "bg-white/12 border-white/20 text-blue-100"
                     : "bg-secondary/70 border-border/80 text-muted-foreground group-hover:text-foreground"
                 }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                     count === 0
                       ? "bg-muted-foreground/40"
                       : isSelected
@@ -108,7 +107,7 @@ export function InteractiveStagePlot({
                       : "bg-[#0F254A]"
                   }`}
                 />
-                <span>{sharePct}%</span>
+                <span>{ch.tag}</span>
               </span>
 
               <span
