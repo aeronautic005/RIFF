@@ -2,7 +2,6 @@
 
 import { useMemo } from "react"
 import type { UserProfile } from "@/types/database"
-import { Mic2, Drum, Piano, Guitar, Radio } from "lucide-react"
 
 export type StageZoneId = "all" | "vocals" | "drums" | "keys" | "bass" | "guitars"
 
@@ -32,17 +31,17 @@ function getInitials(name: string) {
 
 interface ChannelConfig {
   id: Exclude<StageZoneId, "all">
+  code: string
   label: string
   short: string
-  icon: React.ComponentType<{ className?: string }>
 }
 
 const CHANNELS: ChannelConfig[] = [
-  { id: "vocals", label: "Vocals", short: "Lead & BV", icon: Mic2 },
-  { id: "drums", label: "Drums", short: "Rhythm", icon: Drum },
-  { id: "keys", label: "Keys", short: "Keys 1 & 2", icon: Piano },
-  { id: "guitars", label: "Guitars", short: "Lead & Ac.", icon: Guitar },
-  { id: "bass", label: "Bass", short: "Low End", icon: Radio },
+  { id: "vocals", code: "CH 01", label: "Vocals", short: "Lead & BV" },
+  { id: "drums", code: "CH 02", label: "Drums", short: "Rhythm" },
+  { id: "keys", code: "CH 03", label: "Keys", short: "Keys 1 & 2" },
+  { id: "guitars", code: "CH 04", label: "Guitars", short: "Lead & Ac." },
+  { id: "bass", code: "CH 05", label: "Bass", short: "Low End" },
 ]
 
 export function InteractiveStagePlot({
@@ -64,6 +63,7 @@ export function InteractiveStagePlot({
     return map
   }, [members])
 
+  const totalMembers = Math.max(1, members.length)
   const maxCount = useMemo(() => {
     return Math.max(1, ...Object.values(grouped).map((arr) => arr.length))
   }, [grouped])
@@ -71,9 +71,9 @@ export function InteractiveStagePlot({
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
       {CHANNELS.map((ch) => {
-        const Icon = ch.icon
         const list = grouped[ch.id]
         const count = list.length
+        const sharePct = Math.round((count / totalMembers) * 100)
         const isSelected = selectedZone === ch.id
         const isDimmed = selectedZone !== "all" && !isSelected
 
@@ -91,28 +91,46 @@ export function InteractiveStagePlot({
                 : "bg-card border-border text-foreground hover:border-primary/45"
             } ${isDimmed ? "opacity-45 hover:opacity-85" : "opacity-100"}`}
           >
-            {/* Top: Icon + Count */}
+            {/* Top: Typographic Studio Channel Tag + Sculptural Count */}
             <div className="flex items-start justify-between gap-2">
               <span
-                className={`h-9 w-9 rounded-2xl flex items-center justify-center shrink-0 transition-colors shadow-2xs ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold font-mono tracking-wider border transition-colors ${
                   isSelected
-                    ? "bg-white text-[#0F254A]"
-                    : "bg-primary text-primary-foreground"
+                    ? "bg-white/12 border-white/20 text-blue-100"
+                    : "bg-secondary/70 border-border/80 text-muted-foreground group-hover:text-foreground"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    count === 0
+                      ? "bg-muted-foreground/40"
+                      : isSelected
+                      ? "bg-emerald-400"
+                      : "bg-[#0F254A]"
+                  }`}
+                />
+                <span>{ch.code}</span>
               </span>
 
-              <span
-                className={`text-2xl font-black tracking-tight leading-none ${
-                  isSelected ? "text-white" : "text-foreground"
-                }`}
-              >
-                {count}
-              </span>
+              <div className="text-right leading-none">
+                <span
+                  className={`text-2xl font-black tracking-tight ${
+                    isSelected ? "text-white" : "text-foreground"
+                  }`}
+                >
+                  {count}
+                </span>
+                <div
+                  className={`text-[10px] font-bold mt-1 ${
+                    isSelected ? "text-blue-200/75" : "text-muted-foreground"
+                  }`}
+                >
+                  {sharePct}%
+                </div>
+              </div>
             </div>
 
-            {/* Middle: Tactile Studio Fader Bar + Section Label */}
+            {/* Middle: Section Label + Precision Horizontal Studio Fader Track */}
             <div className="space-y-2.5">
               <div>
                 <div className="text-sm font-extrabold tracking-tight leading-none">
@@ -127,7 +145,6 @@ export function InteractiveStagePlot({
                 </div>
               </div>
 
-              {/* Precision Horizontal Studio Fader Track */}
               <div className="relative h-2 w-full rounded-full flex items-center">
                 <div
                   className={`absolute inset-0 rounded-full ${
