@@ -31,17 +31,16 @@ function getInitials(name: string) {
 
 interface ChannelConfig {
   id: Exclude<StageZoneId, "all">
-  code: string
   label: string
   short: string
 }
 
 const CHANNELS: ChannelConfig[] = [
-  { id: "vocals", code: "CH 01", label: "Vocals", short: "Lead & BV" },
-  { id: "drums", code: "CH 02", label: "Drums", short: "Rhythm" },
-  { id: "keys", code: "CH 03", label: "Keys", short: "Keys 1 & 2" },
-  { id: "guitars", code: "CH 04", label: "Guitars", short: "Lead & Ac." },
-  { id: "bass", code: "CH 05", label: "Bass", short: "Low End" },
+  { id: "vocals", label: "Vocals", short: "Lead & BV" },
+  { id: "drums", label: "Drums", short: "Rhythm" },
+  { id: "keys", label: "Keys", short: "Keys 1 & 2" },
+  { id: "guitars", label: "Guitars", short: "Lead & Ac." },
+  { id: "bass", label: "Bass", short: "Low End" },
 ]
 
 export function InteractiveStagePlot({
@@ -91,10 +90,10 @@ export function InteractiveStagePlot({
                 : "bg-card border-border text-foreground hover:border-primary/45"
             } ${isDimmed ? "opacity-45 hover:opacity-85" : "opacity-100"}`}
           >
-            {/* Top: Typographic Studio Channel Tag + Sculptural Count */}
-            <div className="flex items-start justify-between gap-2">
+            {/* Top: Live Team Share Pill + Sculptural Count */}
+            <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold font-mono tracking-wider border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
                   isSelected
                     ? "bg-white/12 border-white/20 text-blue-100"
                     : "bg-secondary/70 border-border/80 text-muted-foreground group-hover:text-foreground"
@@ -109,25 +108,16 @@ export function InteractiveStagePlot({
                       : "bg-[#0F254A]"
                   }`}
                 />
-                <span>{ch.code}</span>
+                <span>{sharePct}%</span>
               </span>
 
-              <div className="text-right leading-none">
-                <span
-                  className={`text-2xl font-black tracking-tight ${
-                    isSelected ? "text-white" : "text-foreground"
-                  }`}
-                >
-                  {count}
-                </span>
-                <div
-                  className={`text-[10px] font-bold mt-1 ${
-                    isSelected ? "text-blue-200/75" : "text-muted-foreground"
-                  }`}
-                >
-                  {sharePct}%
-                </div>
-              </div>
+              <span
+                className={`text-2xl font-black tracking-tight leading-none ${
+                  isSelected ? "text-white" : "text-foreground"
+                }`}
+              >
+                {count}
+              </span>
             </div>
 
             {/* Middle: Section Label + Precision Horizontal Studio Fader Track */}
