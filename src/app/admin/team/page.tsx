@@ -143,7 +143,7 @@ export default function AdminTeamPage() {
     })
 
     await updateUserProfile(memberId, { instrument: newInstrument })
-    showToast("Primary instrument updated on stage plot.")
+    showToast("Primary instrument updated.")
     setUpdatingId(null)
   }
 
