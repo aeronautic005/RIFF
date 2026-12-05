@@ -4,11 +4,18 @@ import { useState, useEffect, useMemo } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { getAllTeamMembers, updateUserProfile } from "@/lib/users"
 import { getSavedInviteCode, generateInviteCode, saveInviteCode } from "@/lib/onboarding"
-import { INSTRUMENTS, type UserProfile, type UserRole, type InstrumentType } from "@/types/database"
 import {
-  Users,
-  Mic2,
-  Music,
+  INSTRUMENTS,
+  type UserProfile,
+  type UserRole,
+  type InstrumentType,
+} from "@/types/database"
+import {
+  InteractiveStagePlot,
+  getMemberStageZone,
+  type StageZoneId,
+} from "@/components/team/interactive-stage-plot"
+import {
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -16,6 +23,7 @@ import {
   Check,
   RefreshCw,
   Search,
+  X,
 } from "lucide-react"
 
 const LOCAL_ROSTER_KEY = "worshipflow_team_roster_v1"
@@ -65,6 +73,7 @@ export default function AdminTeamPage() {
   const [copiedInvite, setCopiedInvite] = useState(false)
   const [search, setSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState<"all" | "vocals" | "band" | "admins">("all")
+  const [selectedZone, setSelectedZone] = useState<StageZoneId>("all")
 
   useEffect(() => {
     setInviteCode(getSavedInviteCode())
@@ -134,13 +143,16 @@ export default function AdminTeamPage() {
     })
 
     await updateUserProfile(memberId, { instrument: newInstrument })
-    showToast("Primary instrument updated.")
+    showToast("Primary instrument updated on stage plot.")
     setUpdatingId(null)
   }
 
   const filteredMembers = useMemo(() => {
     const q = search.trim().toLowerCase()
     return members.filter((m) => {
+      if (selectedZone !== "all" && getMemberStageZone(m.instrument) !== selectedZone) {
+        return false
+      }
       if (roleFilter === "vocals" && m.instrument !== "Vocals") return false
       if (roleFilter === "band" && m.instrument === "Vocals") return false
       if (roleFilter === "admins" && m.role !== "admin") return false
@@ -153,10 +165,7 @@ export default function AdminTeamPage() {
       }
       return true
     })
-  }, [members, search, roleFilter])
-
-  const songLeadersCount = members.filter((m) => m.role === "song_leader").length
-  const bandPlayersCount = members.filter((m) => m.instrument !== "Vocals").length
+  }, [members, search, roleFilter, selectedZone])
 
   if (loading) {
     return (
@@ -170,15 +179,15 @@ export default function AdminTeamPage() {
 
   return (
     <AppShell>
-      <div className="max-w-4xl mx-auto space-y-6 pb-8">
-        {/* Clean Standalone Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
+      <div className="max-w-6xl mx-auto space-y-6 pb-8">
+        {/* Clean Minimal Header + Invite Controls */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Worship Team Roster
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Manage team member roles, permissions, and primary instrument assignments.
+              Visualize stage positions, manage permissions, and update primary instrument assignments.
             </p>
           </div>
 
@@ -187,17 +196,17 @@ export default function AdminTeamPage() {
             <button
               type="button"
               onClick={handleRotateCode}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary transition cursor-pointer shadow-2xs"
               title="Click to generate a new invite code"
             >
-              <RefreshCw className="w-3 h-3" />
+              <RefreshCw className="w-3.5 h-3.5" />
               <span>{inviteCode}</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-xs cursor-pointer"
             >
               {copiedInvite ? (
                 <>
@@ -214,38 +223,15 @@ export default function AdminTeamPage() {
           </div>
         </div>
 
-        {/* Summary KPI Strip */}
-        <div className="grid grid-cols-3 gap-3.5">
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold">
-              <Users className="h-3.5 w-3.5" />
-              <span>Total Team</span>
-            </div>
-            <div className="text-2xl font-extrabold tracking-tight text-foreground">
-              {members.length}
-            </div>
-          </div>
-
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold">
-              <Mic2 className="h-3.5 w-3.5" />
-              <span>Song Leaders</span>
-            </div>
-            <div className="text-2xl font-extrabold tracking-tight text-foreground">
-              {songLeadersCount}
-            </div>
-          </div>
-
-          <div className="p-5 rounded-3xl border border-border bg-card shadow-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold">
-              <Music className="h-3.5 w-3.5" />
-              <span>Band Players</span>
-            </div>
-            <div className="text-2xl font-extrabold tracking-tight text-foreground">
-              {bandPlayersCount}
-            </div>
-          </div>
-        </div>
+        {/* SIGNATURE ELEMENT: Interactive Worship Stage Plot */}
+        <InteractiveStagePlot
+          members={members}
+          selectedZone={selectedZone}
+          onSelectZone={(z) => {
+            setSelectedZone(z)
+            if (z !== "all") setRoleFilter("all")
+          }}
+        />
 
         {/* Feedback Toast */}
         {statusMsg && (
@@ -266,7 +252,7 @@ export default function AdminTeamPage() {
         )}
 
         {/* Search & Role Filter Bar */}
-        <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
           <div className="relative flex-1">
             <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -274,49 +260,65 @@ export default function AdminTeamPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search team member by name, email, or instrument..."
-              className="w-full h-10 pl-9 pr-4 rounded-full border border-border bg-card text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full h-10 pl-9 pr-4 rounded-full border border-border bg-card text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
             />
           </div>
 
-          <div className="inline-flex rounded-full border border-border bg-card p-1 text-xs self-start">
-            {(
-              [
-                { id: "all", label: "All" },
-                { id: "vocals", label: "Vocals" },
-                { id: "band", label: "Band" },
-                { id: "admins", label: "Admins" },
-              ] as const
-            ).map((tab) => (
+          <div className="flex items-center gap-2 flex-wrap">
+            {selectedZone !== "all" && (
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setRoleFilter(tab.id)}
-                className={`px-3.5 py-1 rounded-full font-semibold transition cursor-pointer ${
-                  roleFilter === tab.id
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                onClick={() => setSelectedZone("all")}
+                className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-primary/40 bg-card text-xs font-semibold text-foreground hover:bg-secondary transition cursor-pointer"
               >
-                {tab.label}
+                <span className="capitalize">{selectedZone}</span>
+                <X className="w-3.5 h-3.5 text-muted-foreground" />
               </button>
-            ))}
+            )}
+
+            <div className="inline-flex rounded-full border border-border bg-card p-1 text-xs shadow-2xs">
+              {(
+                [
+                  { id: "all", label: `All (${members.length})` },
+                  { id: "vocals", label: "Vocals" },
+                  { id: "band", label: "Band" },
+                  { id: "admins", label: "Admins" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setRoleFilter(tab.id)
+                    if (tab.id !== "all") setSelectedZone("all")
+                  }}
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition cursor-pointer ${
+                    roleFilter === tab.id && selectedZone === "all"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Members Roster Card */}
+        {/* Clean Roster Directory Card */}
         <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs">
-          <div className="px-6 py-4 border-b border-border/70 flex items-center justify-between">
-            <span className="font-bold text-sm text-foreground">
-              Team Members ({filteredMembers.length})
+          <div className="px-6 py-4 border-b border-border/70 flex items-center justify-between gap-2">
+            <span className="font-extrabold text-sm text-foreground">
+              Team Directory ({filteredMembers.length})
             </span>
             <span className="text-[11px] font-medium text-muted-foreground">
-              Changes save automatically
+              Instrument &amp; role changes save automatically
             </span>
           </div>
 
           {filteredMembers.length === 0 ? (
             <div className="py-12 text-center text-xs text-muted-foreground">
-              No team members match your search.
+              No team members match your current filter.
             </div>
           ) : (
             <div className="divide-y divide-border/70">
@@ -326,7 +328,7 @@ export default function AdminTeamPage() {
                   className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-secondary/25 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold text-xs shrink-0 shadow-2xs">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-extrabold text-xs shrink-0 shadow-2xs">
                       {member.name.substring(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -335,12 +337,19 @@ export default function AdminTeamPage() {
                           {member.name}
                         </span>
                         {member.role === "admin" && (
-                          <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground">
+                          <span className="text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground">
                             Admin / MD
                           </span>
                         )}
+                        {member.role === "song_leader" && (
+                          <span className="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-secondary border border-border text-foreground">
+                            Song Leader
+                          </span>
+                        )}
                       </div>
-                      <div className="text-xs text-muted-foreground truncate">{member.email}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {member.email}
+                      </div>
                     </div>
                   </div>
 
@@ -353,7 +362,7 @@ export default function AdminTeamPage() {
                       onChange={(e) =>
                         handleInstrumentChange(member.id, e.target.value as InstrumentType)
                       }
-                      className="h-9 w-[154px] px-3.5 rounded-full border border-border bg-secondary/40 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                      className="h-9 w-[158px] px-3.5 rounded-full border border-border bg-secondary/40 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                     >
                       {INSTRUMENTS.map((inst) => (
                         <option key={inst} value={inst}>
