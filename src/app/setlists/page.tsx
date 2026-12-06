@@ -418,10 +418,10 @@ export default function SetlistsPage() {
               return (
                 <div
                   key={setlist.id}
-                  className="group relative rounded-3xl border border-border bg-card shadow-xs hover:border-primary/45 hover:shadow-[0_10px_28px_rgba(15,37,74,0.08)] transition-all flex flex-col sm:flex-row overflow-hidden"
+                  className="group relative rounded-3xl border border-border bg-card shadow-xs hover:border-primary/45 hover:shadow-[0_10px_28px_rgba(15,37,74,0.08)] transition-all flex flex-col sm:flex-row"
                 >
-                  {/* LEFT TICKET STUB: Deep Navy Editorial Date & Harmonic Flow */}
-                  <div className="relative bg-[#0F254A] text-white sm:w-[132px] shrink-0 p-5 flex sm:flex-col items-center sm:items-start justify-between gap-4">
+                  {/* LEFT TICKET STUB: Deep Navy Editorial Date & Schedule */}
+                  <div className="relative bg-[#0F254A] text-white sm:w-[132px] shrink-0 p-5 flex sm:flex-col items-center sm:items-start justify-between gap-4 rounded-t-[23px] sm:rounded-t-none sm:rounded-l-[23px]">
                     {/* Top: Weekday + Song Count */}
                     <div className="flex sm:w-full items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold tracking-[0.18em] text-blue-200/80">
@@ -466,15 +466,25 @@ export default function SetlistsPage() {
                     </div>
                   </div>
 
-                  {/* PERFORATED SEAM WITH SEMICIRCLE TICKET NOTCHES (sm+) */}
-                  <div className="hidden sm:flex relative w-0 items-center justify-center z-10">
-                    <div className="absolute -top-2.5 -left-2.5 h-5 w-5 rounded-full bg-background border border-border" />
+                  {/* PERFORATED SEAM WITH OPEN PUNCHED TICKET NOTCHES (sm+) */}
+                  <div className="hidden sm:flex relative w-0 items-center justify-center z-20">
+                    {/* Top Open Cutout Notch */}
+                    <div className="pointer-events-none absolute -top-[11px] -left-[10px] h-5 w-5">
+                      <div className="h-5 w-5 rounded-full bg-background border border-border group-hover:border-primary/45 transition-colors" />
+                      <div className="absolute -top-[2px] -left-[2px] w-6 h-[12px] bg-background" />
+                    </div>
+
                     <div className="h-[calc(100%-24px)] border-l border-dashed border-border/90" />
-                    <div className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full bg-background border border-border" />
+
+                    {/* Bottom Open Cutout Notch */}
+                    <div className="pointer-events-none absolute -bottom-[11px] -left-[10px] h-5 w-5">
+                      <div className="h-5 w-5 rounded-full bg-background border border-border group-hover:border-primary/45 transition-colors" />
+                      <div className="absolute -bottom-[2px] -left-[2px] w-6 h-[12px] bg-background" />
+                    </div>
                   </div>
 
                   {/* RIGHT CUE SHEET: Clean Roster Credits + Connected Tracklist + Actions */}
-                  <div className="flex-1 flex flex-col justify-between min-w-0">
+                  <div className="flex-1 flex flex-col justify-between min-w-0 rounded-b-[23px] sm:rounded-b-none sm:rounded-r-[23px] overflow-hidden">
                     <div className="p-5 sm:p-6 space-y-4">
                       {/* Header Row: Swiss-Editorial Roster Credits (Zero Icons) + Utility Buttons */}
                       <div className="flex items-start justify-between gap-3 pb-4 border-b border-border/70">
