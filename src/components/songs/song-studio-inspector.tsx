@@ -181,7 +181,7 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
   const pointerY = cy + Math.sin(activeAngleRad) * (dialRadius - 22)
 
   return (
-    <div className="rounded-3xl bg-[#0B1B36] text-white border border-[#1A335C] shadow-[0_18px_40px_rgba(11,27,54,0.18)] overflow-hidden flex flex-col">
+    <div className="rounded-3xl bg-[#0F254A] text-white border border-[#1B3766] shadow-sm overflow-hidden flex flex-col">
       {/* TOP CONSOLE DECK: Interactive 12-Note Radial Chromatic Dial + Telemetry */}
       <div className="p-6 space-y-6">
         <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -225,7 +225,7 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                 strokeLinecap="round"
               />
               {/* Center hub */}
-              <circle cx={cx} cy={cy} r="36" fill="#0F254A" stroke="rgba(255,255,255,0.12)" />
+              <circle cx={cx} cy={cy} r="36" fill="#15315E" stroke="rgba(255,255,255,0.14)" />
             </svg>
 
             {/* Center Sculpted Key Readout */}
@@ -259,10 +259,10 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                   title={`Transpose to ${note}${isMinor ? "m" : ""}`}
                   className={`absolute -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full text-[9px] font-extrabold flex items-center justify-center transition-all duration-150 cursor-pointer ${
                     isSelected
-                      ? "bg-white text-[#0B1B36] scale-115 shadow-[0_0_12px_rgba(255,255,255,0.5)] z-10"
+                      ? "bg-white text-[#0F254A] scale-115 shadow-[0_0_12px_rgba(255,255,255,0.45)] z-10"
                       : isOriginal
                       ? "bg-blue-500/30 text-blue-100 border border-blue-300/50 hover:bg-white/25"
-                      : "bg-[#12274A] text-blue-200/70 border border-white/10 hover:text-white hover:border-white/35"
+                      : "bg-[#15315E] text-blue-200/75 border border-white/12 hover:text-white hover:border-white/35"
                   }`}
                 >
                   {note}
@@ -313,7 +313,7 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                 <span
                   className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition ${
                     isPulsingBpm
-                      ? "bg-white text-[#0B1B36]"
+                      ? "bg-white text-[#0F254A]"
                       : "bg-white/10 hover:bg-white/20 text-white"
                   }`}
                 >
@@ -418,7 +418,7 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                     onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
                     className={`group/sec shrink-0 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                       isFocused
-                        ? "bg-white text-[#0B1B36] border-white"
+                        ? "bg-white text-[#0F254A] border-white"
                         : "bg-white/[0.06] text-white border-white/10 hover:bg-white/[0.12]"
                     }`}
                   >
@@ -430,7 +430,7 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                         <span
                           className={`text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none ${
                             isFocused
-                              ? "bg-[#0B1B36] text-white"
+                              ? "bg-[#0F254A] text-white"
                               : "bg-white/15 text-blue-100"
                           }`}
                         >
