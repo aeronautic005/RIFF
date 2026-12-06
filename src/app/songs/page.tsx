@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSongs } from "@/lib/songs"
-import { StructureMap } from "@/components/structure/structure-map"
+import { SongStudioInspector } from "@/components/songs/song-studio-inspector"
 import type { Song, SongCategory } from "@/types/database"
 import {
   Music,
@@ -12,36 +12,11 @@ import {
   Search,
   Sun,
   Feather,
-  ArrowUpRight,
   X,
   Loader2,
   BarChart3,
   Disc3,
-  Minus,
-  RotateCcw,
-  ExternalLink,
-  Sliders,
 } from "lucide-react"
-
-const CHROMATIC_KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
-
-function transposeKeyName(baseKey: string, semitones: number): string {
-  const cleaned = baseKey.trim()
-  const isMinor = cleaned.endsWith("m")
-  const root = isMinor ? cleaned.slice(0, -1) : cleaned
-  const alias: Record<string, string> = {
-    "C#": "Db",
-    "D#": "Eb",
-    Gb: "F#",
-    "G#": "Ab",
-    "A#": "Bb",
-  }
-  const normalized = alias[root] || root
-  const idx = CHROMATIC_KEYS.indexOf(normalized)
-  if (idx === -1) return baseKey
-  const nextIdx = (idx + semitones + 120) % 12
-  return CHROMATIC_KEYS[nextIdx] + (isMinor ? "m" : "")
-}
 
 export default function SongsPage() {
   const [songs, setSongs] = useState<Song[]>([])
@@ -52,7 +27,6 @@ export default function SongsPage() {
   const [selectedCategory, setSelectedCategory] = useState<SongCategory | "all">("all")
   const [selectedKey, setSelectedKey] = useState<string>("all")
   const [activeSongId, setActiveSongId] = useState<string | null>(null)
-  const [transposeOffset, setTransposeOffset] = useState<number>(0)
 
   useEffect(() => {
     async function load() {
@@ -109,19 +83,6 @@ export default function SongsPage() {
     }
     return filteredSongs[0]
   }, [filteredSongs, activeSongId])
-
-  const previewKey = activeSong
-    ? transposeKeyName(activeSong.original_key, transposeOffset)
-    : ""
-
-  const chordSnippetLines = useMemo(() => {
-    if (!activeSong?.lyrics) return []
-    return activeSong.lyrics
-      .split("\n")
-      .map((line: string) => line.trimEnd())
-      .filter((line: string) => line.trim().length > 0)
-      .slice(0, 6)
-  }, [activeSong])
 
   return (
     <AppShell>
@@ -390,10 +351,7 @@ export default function SongsPage() {
                     <button
                       key={song.id}
                       type="button"
-                      onClick={() => {
-                        setActiveSongId(song.id)
-                        setTransposeOffset(0)
-                      }}
+                      onClick={() => setActiveSongId(song.id)}
                       className={`w-full text-left px-5 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer relative ${
                         isSelected
                           ? "bg-[#0F254A]/[0.06]"
@@ -453,145 +411,8 @@ export default function SongsPage() {
               </div>
             </div>
 
-            {/* RIGHT: Live Song Quick-Inspector & Instant Key Transposer Studio */}
-            {activeSong && (
-              <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs flex flex-col">
-                {/* Top Deep Navy Song Stage Header + Live Key Transposer */}
-                <div className="bg-[#0F254A] text-white p-6 space-y-5">
-                  <div className="min-w-0 space-y-1">
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
-                      {activeSong.language} ·{" "}
-                      {activeSong.category === "joyful" ? "Joyful Praise" : "Worship Flow"}
-                      {activeSong.bpm ? ` · ${activeSong.bpm} BPM` : ""}
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
-                      {activeSong.title}
-                    </h2>
-                    <p className="text-xs text-blue-100/80">{activeSong.artist}</p>
-                  </div>
-
-                  {/* Interactive Instant Key Transposer Strip */}
-                  <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
-                    <div className="leading-tight">
-                      <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
-                        {transposeOffset === 0
-                          ? "Original Key"
-                          : `Transposed (${transposeOffset > 0 ? `+${transposeOffset}` : transposeOffset})`}
-                      </div>
-                      <div className="text-lg font-black tracking-tight text-white mt-0.5">
-                        Key {previewKey}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setTransposeOffset((v) => v - 1)}
-                        aria-label="Transpose down half step"
-                        className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTransposeOffset((v) => v + 1)}
-                        aria-label="Transpose up half step"
-                        className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
-                      {transposeOffset !== 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setTransposeOffset(0)}
-                          aria-label="Reset to original key"
-                          title="Reset to original key"
-                          className="h-8 px-2.5 rounded-full bg-white text-[#0F254A] text-[10px] font-extrabold inline-flex items-center gap-1 hover:bg-blue-50 transition cursor-pointer ml-1"
-                        >
-                          <RotateCcw className="w-3 h-3" />
-                          <span>Orig</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Middle: Arrangement Blueprint + Chord Sheet Snippet */}
-                <div className="p-6 space-y-5">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-                        Arrangement Blueprint
-                      </span>
-                      <span className="text-[11px] font-semibold text-muted-foreground">
-                        {(activeSong.default_structure || []).length} sections
-                      </span>
-                    </div>
-
-                    {activeSong.default_structure && activeSong.default_structure.length > 0 ? (
-                      <StructureMap
-                        sections={activeSong.default_structure}
-                        size="sm"
-                        bpm={activeSong.bpm}
-                      />
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        No arrangement blueprint configured yet.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Quick Chord / Lyric Preview */}
-                  <div className="space-y-2 pt-4 border-t border-border/70">
-                    <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-                      Chord Sheet Preview
-                    </span>
-                    {chordSnippetLines.length > 0 ? (
-                      <pre className="p-3.5 rounded-2xl bg-secondary/45 border border-border/70 text-[11px] font-mono text-foreground leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                        {chordSnippetLines.join("\n")}
-                      </pre>
-                    ) : (
-                      <div className="p-3.5 rounded-2xl bg-secondary/35 border border-dashed border-border text-xs text-muted-foreground">
-                        Open the song sheet to view or add chords and lyrics.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Bottom Direct Studio Actions */}
-                <div className="px-6 py-4 bg-secondary/20 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/songs/${activeSong.id}/structure`}
-                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-                    >
-                      <Sliders className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span>Blueprint</span>
-                    </Link>
-
-                    {activeSong.reference_url && (
-                      <a
-                        href={activeSong.reference_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-                      >
-                        <span>Video</span>
-                        <ExternalLink className="w-3 h-3 text-muted-foreground" />
-                      </a>
-                    )}
-                  </div>
-
-                  <Link
-                    href={`/songs/${activeSong.id}`}
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-2xs"
-                  >
-                    <span>Open Chord Sheet</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
+            {/* RIGHT: Sculptural Turntable Key Disc & Live Tempo Studio Inspector */}
+            {activeSong && <SongStudioInspector song={activeSong} />}
           </div>
         )}
       </div>
