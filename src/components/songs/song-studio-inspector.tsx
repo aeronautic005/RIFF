@@ -394,53 +394,96 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
           </div>
         </div>
 
-        {/* MODULE 2: DAW-Style Interactive Arrangement Timeline */}
-        <div className="space-y-2.5 pt-4 border-t border-white/10">
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em]">
-            <span className="text-blue-200/70">Arrangement Track</span>
-            <span className="text-blue-200/80">
+        {/* MODULE 2: Zero-Scroll Sequencer Arrangement Track */}
+        <div className="space-y-3 pt-4 border-t border-white/10">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.16em]">
+            <span className="text-blue-200/70 shrink-0">Arrangement Track</span>
+            <span className="text-blue-100/90 truncate text-right">
               {focusedSection
-                ? `${focusedSection.name}${focusedSection.repeats && focusedSection.repeats > 1 ? ` ×${focusedSection.repeats}` : ""}${focusedSection.notes ? ` · ${focusedSection.notes}` : ""}`
+                ? `${String((activeSectionIdx ?? 0) + 1).padStart(2, "0")} ${focusedSection.name}${
+                    focusedSection.repeats && focusedSection.repeats > 1
+                      ? ` ×${focusedSection.repeats}`
+                      : ""
+                  }${focusedSection.notes ? ` · ${focusedSection.notes}` : ""}`
                 : `${sections.length} Sections`}
             </span>
           </div>
 
           {sections.length > 0 ? (
-            <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
-              {sections.map((sec, idx) => {
-                const isFocused = activeSectionIdx === idx
-                return (
-                  <button
-                    key={sec.id || idx}
-                    type="button"
-                    onMouseEnter={() => setActiveSectionIdx(idx)}
-                    onMouseLeave={() => setActiveSectionIdx(null)}
-                    onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
-                    className={`group/sec shrink-0 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
-                      isFocused
-                        ? "bg-white text-[#0F254A] border-white"
-                        : "bg-white/[0.06] text-white border-white/10 hover:bg-white/[0.12]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-extrabold leading-none">
-                        {sec.name}
-                      </span>
-                      {sec.repeats && sec.repeats > 1 && (
+            <div className="space-y-3">
+              {/* Sleek DAW Proportional Segment Bar (Zero Scrollbar) */}
+              <div className="flex items-center gap-1 h-1.5 w-full">
+                {sections.map((sec, idx) => {
+                  const isFocused = activeSectionIdx === idx
+                  const weight = sec.repeats && sec.repeats > 1 ? sec.repeats : 1
+                  return (
+                    <button
+                      key={`bar-${sec.id || idx}`}
+                      type="button"
+                      aria-label={`Highlight ${sec.name}`}
+                      style={{ flexGrow: weight }}
+                      onMouseEnter={() => setActiveSectionIdx(idx)}
+                      onMouseLeave={() => setActiveSectionIdx(null)}
+                      onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
+                      className={`h-full rounded-full transition-all duration-150 cursor-pointer ${
+                        isFocused
+                          ? "bg-white scale-y-125"
+                          : activeSectionIdx !== null
+                          ? "bg-white/15 hover:bg-white/40"
+                          : "bg-white/25 hover:bg-white/60"
+                      }`}
+                    />
+                  )
+                })}
+              </div>
+
+              {/* Wrapping Numbered Sequencer Chips (Clean, Zero Overflow) */}
+              <div className="flex items-center flex-wrap gap-1.5">
+                {sections.map((sec, idx) => {
+                  const isFocused = activeSectionIdx === idx
+                  return (
+                    <div key={sec.id || idx} className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onMouseEnter={() => setActiveSectionIdx(idx)}
+                        onMouseLeave={() => setActiveSectionIdx(null)}
+                        onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
+                          isFocused
+                            ? "bg-white text-[#0F254A] border-white shadow-xs"
+                            : "bg-white/[0.06] text-white border-white/12 hover:bg-white/[0.14]"
+                        }`}
+                      >
                         <span
-                          className={`text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none ${
-                            isFocused
-                              ? "bg-[#0F254A] text-white"
-                              : "bg-white/15 text-blue-100"
+                          className={`text-[9px] font-bold leading-none ${
+                            isFocused ? "text-[#0F254A]/60" : "text-blue-200/55"
                           }`}
                         >
-                          ×{sec.repeats}
+                          {String(idx + 1).padStart(2, "0")}
                         </span>
+                        <span className="text-[11px] font-extrabold leading-none">
+                          {sec.name}
+                        </span>
+                        {sec.repeats && sec.repeats > 1 && (
+                          <span
+                            className={`text-[9px] font-black px-1 py-0.5 rounded-md leading-none ${
+                              isFocused
+                                ? "bg-[#0F254A] text-white"
+                                : "bg-white/15 text-blue-100"
+                            }`}
+                          >
+                            ×{sec.repeats}
+                          </span>
+                        )}
+                      </button>
+
+                      {idx < sections.length - 1 && (
+                        <span className="text-[10px] text-white/25 select-none">→</span>
                       )}
                     </div>
-                  </button>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
           ) : (
             <p className="text-xs text-blue-200/60">No arrangement track configured yet.</p>
