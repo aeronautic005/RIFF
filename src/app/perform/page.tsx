@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
-import { HeroAccent } from "@/components/layout/hero-accent"
 import { getSetlists, type FullSetlist } from "@/lib/setlists"
 import { SetlistStatusBadge } from "@/components/setlist/setlist-status-badge"
 import {
@@ -126,8 +125,6 @@ export default function PerformEntryPage() {
           <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-[0.95fr_1.25fr]">
             {/* LEFT PANEL: Deep Stage Launch Deck */}
             <div className="relative overflow-hidden bg-[#0F254A] text-white p-6 sm:p-8 flex flex-col justify-between gap-7">
-              <HeroAccent />
-
               <div className="relative space-y-6">
                 {/* Top Eyebrow */}
                 <div className="flex items-center">

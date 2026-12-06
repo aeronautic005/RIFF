@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { HeroAccent } from "@/components/layout/hero-accent"
 import {
   Calendar,
   Plus,
@@ -126,8 +125,6 @@ export default function SetlistsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch">
           {/* Left: Deep Navy Signature Command Hero */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
-            <HeroAccent />
-
             <div className="relative space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
                 <Calendar className="w-3 h-3" />
