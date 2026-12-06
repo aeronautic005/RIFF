@@ -356,84 +356,94 @@ export default function SongsPage() {
             </button>
           </div>
         ) : viewMode === "grid" ? (
-          /* Minimalist Vinyl-Sleeve & Tempo-Ruler Folio Cards (3-Column Catalog) */
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          /* Die-Cut Sheet-Music Folder Catalog (3-Column Architectural Binder Grid) */
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 pt-1">
             {filteredSongs.map((song, idx) => {
               const isJoyful = song.category === "joyful"
               const bpmValue = song.bpm || 90
-              // Map BPM (55–145) cleanly onto a 10%–92% visual tempo ruler position
               const tempoPct = Math.max(
                 10,
                 Math.min(92, Math.round(((bpmValue - 55) / (145 - 55)) * 82 + 10))
               )
-              const sectionNames = (song.default_structure || [])
-                .slice(0, 4)
-                .map((s) => s.name)
-                .join(" · ")
+              const structure = song.default_structure || []
+              const visibleSections = structure.slice(0, 3)
+              const extraSections = Math.max(0, structure.length - visibleSections.length)
 
               return (
                 <Link
                   key={song.id}
                   href={`/songs/${song.id}`}
-                  className="group relative rounded-3xl border border-border bg-card hover:border-primary/45 hover:shadow-[0_10px_28px_rgba(15,37,74,0.08)] p-5 sm:p-6 transition-all shadow-xs flex flex-col justify-between gap-5"
+                  className="group flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
                 >
-                  {/* Top Row: Sculptural Vinyl Key Disc + Catalog Index & Hover Arrow */}
-                  <div className="flex items-start justify-between gap-3">
-                    {/* Tactile Vinyl Key Monogram Disc */}
-                    <div className="relative flex items-center">
-                      <div className="relative h-12 w-12 rounded-full bg-[#0F254A] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
-                        {/* Subtle vinyl groove ring */}
-                        <span className="pointer-events-none absolute inset-1.5 rounded-full border border-white/15" />
-                        <span className="relative text-sm font-black tracking-tight">
-                          {song.original_key}
-                        </span>
-                      </div>
+                  {/* Raised Die-Cut Folder Tab Row */}
+                  <div className="flex items-end justify-between gap-2 pr-2">
+                    <div className="inline-flex items-center gap-2 h-8 px-4 rounded-t-2xl bg-[#0F254A] text-white shadow-2xs">
+                      <span className="text-[11px] font-black tracking-wide">
+                        Key {song.original_key}
+                      </span>
+                      <span className="h-3 w-px bg-white/20" />
+                      <span className="text-[10px] font-bold tracking-wider text-blue-200/80">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                        {String(idx + 1).padStart(2, "0")} · {isJoyful ? "Joyful" : "Worship"}
-                      </span>
+                    <span className="pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground truncate">
+                      {song.language} · {isJoyful ? "Joyful" : "Worship"}
+                    </span>
+                  </div>
+
+                  {/* Seamless White Sheet-Music Folder Body */}
+                  <div className="flex-1 rounded-b-3xl rounded-tr-3xl rounded-tl-none border border-border bg-card group-hover:border-primary/50 group-hover:shadow-[0_12px_28px_rgba(15,37,74,0.08)] p-5 sm:p-6 shadow-xs transition-all flex flex-col justify-between gap-5">
+                    {/* Title, Artist & Action Arrow */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-1">
+                        <h2 className="font-extrabold text-base sm:text-lg tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
+                          {song.title}
+                        </h2>
+                        <p className="text-xs font-medium text-muted-foreground truncate">
+                          {song.artist}
+                        </p>
+                      </div>
+
                       <span className="h-8 w-8 rounded-full border border-border bg-secondary/40 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex items-center justify-center text-muted-foreground transition-all shrink-0">
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
-                  </div>
 
-                  {/* Center: Generous Editorial Song Title, Artist & Blueprint Hint */}
-                  <div className="space-y-1.5 min-w-0">
-                    <h2 className="font-extrabold text-base sm:text-lg tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
-                      {song.title}
-                    </h2>
-                    <p className="text-xs font-medium text-muted-foreground truncate">
-                      {song.artist}
-                    </p>
-                    {sectionNames && (
-                      <p className="text-[10px] font-semibold text-muted-foreground/75 truncate pt-1">
-                        {sectionNames}
-                      </p>
+                    {/* Arrangement Micro-Blueprint Strip */}
+                    {visibleSections.length > 0 && (
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {visibleSections.map((sec, sIdx) => (
+                          <span
+                            key={sec.id || sIdx}
+                            className="px-2.5 py-0.5 rounded-full bg-secondary/70 border border-border/70 text-[10px] font-semibold text-foreground"
+                          >
+                            {sec.name}
+                          </span>
+                        ))}
+                        {extraSections > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-muted-foreground">
+                            +{extraSections}
+                          </span>
+                        )}
+                      </div>
                     )}
-                  </div>
 
-                  {/* Bottom: Precision Visual Tempo Ruler + Language */}
-                  <div className="pt-3.5 border-t border-border/70 space-y-2">
-                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
-                      <span className="text-muted-foreground">{song.language}</span>
-                      <span className="text-foreground font-extrabold">
-                        {song.bpm ? `${song.bpm} BPM` : "Free Tempo"}
+                    {/* Bottom Precision Tempo Ruler */}
+                    <div className="pt-3.5 border-t border-border/70 flex items-center gap-3">
+                      <div className="relative h-1.5 flex-1 rounded-full bg-secondary flex items-center">
+                        <div
+                          style={{ width: `${tempoPct}%` }}
+                          className="h-full rounded-full bg-[#0F254A]/20 group-hover:bg-[#0F254A]/35 transition-colors"
+                        />
+                        <span
+                          style={{ left: `calc(${tempoPct}% - 4px)` }}
+                          className="absolute h-2.5 w-2.5 rounded-full bg-[#0F254A] ring-2 ring-card shadow-2xs"
+                        />
+                      </div>
+                      <span className="text-[11px] font-extrabold text-foreground shrink-0">
+                        {song.bpm ? `${song.bpm} BPM` : "Free"}
                       </span>
-                    </div>
-
-                    {/* Minimalist Tempo Position Bar */}
-                    <div className="relative h-1.5 w-full rounded-full bg-secondary flex items-center">
-                      <div
-                        style={{ width: `${tempoPct}%` }}
-                        className="h-full rounded-full bg-[#0F254A]/20 group-hover:bg-[#0F254A]/35 transition-colors"
-                      />
-                      <span
-                        style={{ left: `calc(${tempoPct}% - 4px)` }}
-                        className="absolute h-2.5 w-2.5 rounded-full bg-[#0F254A] ring-2 ring-card shadow-2xs transition-transform group-hover:scale-125"
-                      />
                     </div>
                   </div>
                 </Link>
