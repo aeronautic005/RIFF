@@ -356,86 +356,111 @@ export default function SongsPage() {
             </button>
           </div>
         ) : viewMode === "grid" ? (
-          /* Creative 2-Column Song Studio Cards */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredSongs.map((song) => {
+          /* Minimalist Vinyl-Sleeve & Tempo-Ruler Folio Cards (3-Column Catalog) */
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredSongs.map((song, idx) => {
               const isJoyful = song.category === "joyful"
+              const bpmValue = song.bpm || 90
+              // Map BPM (55–145) cleanly onto a 10%–92% visual tempo ruler position
+              const tempoPct = Math.max(
+                10,
+                Math.min(92, Math.round(((bpmValue - 55) / (145 - 55)) * 82 + 10))
+              )
+              const sectionNames = (song.default_structure || [])
+                .slice(0, 4)
+                .map((s) => s.name)
+                .join(" · ")
+
               return (
                 <Link
                   key={song.id}
                   href={`/songs/${song.id}`}
-                  className="group rounded-3xl border border-border bg-card hover:border-primary/40 hover:shadow-[0_8px_22px_rgba(15,37,74,0.07)] p-5 transition-all shadow-xs flex flex-col justify-between gap-4"
+                  className="group relative rounded-3xl border border-border bg-card hover:border-primary/45 hover:shadow-[0_10px_28px_rgba(15,37,74,0.08)] p-5 sm:p-6 transition-all shadow-xs flex flex-col justify-between gap-5"
                 >
-                  {/* Top Row */}
+                  {/* Top Row: Sculptural Vinyl Key Disc + Catalog Index & Hover Arrow */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="h-11 w-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-2xs">
-                        {isJoyful ? (
-                          <Sun className="h-4.5 w-4.5" />
-                        ) : (
-                          <Feather className="h-4.5 w-4.5" />
-                        )}
-                      </div>
-
-                      <div className="min-w-0 space-y-0.5">
-                        <h2 className="font-extrabold text-sm sm:text-base text-foreground group-hover:text-primary transition-colors truncate">
-                          {song.title}
-                        </h2>
-                        <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
+                    {/* Tactile Vinyl Key Monogram Disc */}
+                    <div className="relative flex items-center">
+                      <div className="relative h-12 w-12 rounded-full bg-[#0F254A] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
+                        {/* Subtle vinyl groove ring */}
+                        <span className="pointer-events-none absolute inset-1.5 rounded-full border border-white/15" />
+                        <span className="relative text-sm font-black tracking-tight">
+                          {song.original_key}
+                        </span>
                       </div>
                     </div>
 
-                    <span className="h-8 w-8 rounded-full border border-border bg-secondary/50 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex items-center justify-center text-muted-foreground transition-all shrink-0">
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                        {String(idx + 1).padStart(2, "0")} · {isJoyful ? "Joyful" : "Worship"}
+                      </span>
+                      <span className="h-8 w-8 rounded-full border border-border bg-secondary/40 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex items-center justify-center text-muted-foreground transition-all shrink-0">
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Bottom Metadata Strip */}
-                  <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-full bg-secondary/70 border border-border/80 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                        {song.language}
+                  {/* Center: Generous Editorial Song Title, Artist & Blueprint Hint */}
+                  <div className="space-y-1.5 min-w-0">
+                    <h2 className="font-extrabold text-base sm:text-lg tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
+                      {song.title}
+                    </h2>
+                    <p className="text-xs font-medium text-muted-foreground truncate">
+                      {song.artist}
+                    </p>
+                    {sectionNames && (
+                      <p className="text-[10px] font-semibold text-muted-foreground/75 truncate pt-1">
+                        {sectionNames}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Bottom: Precision Visual Tempo Ruler + Language */}
+                  <div className="pt-3.5 border-t border-border/70 space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+                      <span className="text-muted-foreground">{song.language}</span>
+                      <span className="text-foreground font-extrabold">
+                        {song.bpm ? `${song.bpm} BPM` : "Free Tempo"}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-secondary/70 border border-border/80 text-[10px] font-semibold text-foreground">
-                        {isJoyful ? "Joyful" : "Worship"}
-                      </span>
-                      {song.bpm && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary/70 border border-border/80 text-[10px] font-semibold text-muted-foreground">
-                          <Clock className="w-2.5 h-2.5" />
-                          <span>{song.bpm} BPM</span>
-                        </span>
-                      )}
                     </div>
 
-                    <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-extrabold min-w-[54px] text-center">
-                      Key {song.original_key}
-                    </span>
+                    {/* Minimalist Tempo Position Bar */}
+                    <div className="relative h-1.5 w-full rounded-full bg-secondary flex items-center">
+                      <div
+                        style={{ width: `${tempoPct}%` }}
+                        className="h-full rounded-full bg-[#0F254A]/20 group-hover:bg-[#0F254A]/35 transition-colors"
+                      />
+                      <span
+                        style={{ left: `calc(${tempoPct}% - 4px)` }}
+                        className="absolute h-2.5 w-2.5 rounded-full bg-[#0F254A] ring-2 ring-card shadow-2xs transition-transform group-hover:scale-125"
+                      />
+                    </div>
                   </div>
                 </Link>
               )
             })}
           </div>
         ) : (
-          /* Clean Compact List View */
+          /* Clean Studio Master Sheet List View (Zero Icon Clutter) */
           <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs divide-y divide-border/70">
-            {filteredSongs.map((song) => {
+            {filteredSongs.map((song, idx) => {
               const isJoyful = song.category === "joyful"
               return (
                 <Link
                   key={song.id}
                   href={`/songs/${song.id}`}
-                  className="group flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-secondary/30 transition-colors"
+                  className="group flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-secondary/30 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-                      {isJoyful ? <Sun className="h-4 w-4" /> : <Feather className="h-4 w-4" />}
-                    </div>
+                    <span className="text-[11px] font-extrabold text-muted-foreground w-6 shrink-0">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">
                           {song.title}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground uppercase font-semibold">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
                           {song.language}
                         </span>
                       </div>
@@ -443,13 +468,16 @@ export default function SongsPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      {isJoyful ? "Joyful" : "Worship"}
+                    </span>
                     {song.bpm && (
-                      <span className="hidden sm:inline-block text-xs text-muted-foreground font-medium">
+                      <span className="hidden sm:inline-block text-xs text-muted-foreground font-semibold min-w-[60px] text-right">
                         {song.bpm} BPM
                       </span>
                     )}
-                    <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-extrabold min-w-[44px] text-center">
+                    <span className="h-8 w-8 rounded-full bg-primary text-primary-foreground text-xs font-extrabold flex items-center justify-center shadow-2xs">
                       {song.original_key}
                     </span>
                     <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
