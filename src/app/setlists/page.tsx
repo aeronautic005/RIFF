@@ -415,7 +415,6 @@ export default function SetlistsPage() {
               const joyfulCount = songs.filter((s) => s.category === "joyful").length
               const worshipCount = songs.filter((s) => s.category === "worship").length
               const keyProgression = songs.map((s) => s.assigned_key).filter(Boolean)
-              const isPublished = setlist.status === "published"
 
               return (
                 <div
@@ -424,25 +423,10 @@ export default function SetlistsPage() {
                 >
                   {/* LEFT TICKET STUB: Deep Navy Editorial Date & Harmonic Flow */}
                   <div className="relative bg-[#0F254A] text-white sm:w-[132px] shrink-0 p-5 flex sm:flex-col items-center sm:items-start justify-between gap-4">
-                    {/* Top: Weekday + Status Dot */}
+                    {/* Top: Weekday */}
                     <div className="flex sm:w-full items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold tracking-[0.18em] text-blue-200/80">
                         {weekdayShort}
-                      </span>
-                      <span
-                        title={isPublished ? "Published" : "Draft"}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                          isPublished
-                            ? "bg-emerald-500/20 text-emerald-200"
-                            : "bg-amber-500/20 text-amber-200"
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isPublished ? "bg-emerald-400" : "bg-amber-400"
-                          }`}
-                        />
-                        <span className="sm:hidden">{setlist.status}</span>
                       </span>
                     </div>
 
