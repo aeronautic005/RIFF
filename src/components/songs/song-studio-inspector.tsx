@@ -16,6 +16,39 @@ import {
 
 const CHROMATIC_KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 
+// Musical sharp/flat spelling per key so diatonic chords look authentic to musicians
+const KEY_SCALES: Record<string, string[]> = {
+  C: ["C", "Dm", "Em", "F", "G", "Am"],
+  Db: ["Db", "Ebm", "Fm", "Gb", "Ab", "Bbm"],
+  D: ["D", "Em", "F#m", "G", "A", "Bm"],
+  Eb: ["Eb", "Fm", "Gm", "Ab", "Bb", "Cm"],
+  E: ["E", "F#m", "G#m", "A", "B", "C#m"],
+  F: ["F", "Gm", "Am", "Bb", "C", "Dm"],
+  "F#": ["F#", "G#m", "A#m", "B", "C#", "D#m"],
+  G: ["G", "Am", "Bm", "C", "D", "Em"],
+  Ab: ["Ab", "Bbm", "Cm", "Db", "Eb", "Fm"],
+  A: ["A", "Bm", "C#m", "D", "E", "F#m"],
+  Bb: ["Bb", "Cm", "Dm", "Eb", "F", "Gm"],
+  B: ["B", "C#m", "D#m", "E", "F#", "G#m"],
+}
+
+const CAPO_GUIDES: Record<string, string> = {
+  C: "Open (C shapes)",
+  Db: "Capo 1 (C shapes)",
+  D: "Open (D shapes)",
+  Eb: "Capo 1 (D) · Capo 3 (C)",
+  E: "Open (E shapes)",
+  F: "Capo 3 (D) · Capo 5 (C)",
+  "F#": "Capo 2 (E) · Capo 4 (D)",
+  G: "Open (G shapes)",
+  Ab: "Capo 1 (G shapes)",
+  A: "Capo 2 (G) · Open (A)",
+  Bb: "Capo 3 (G) · Capo 1 (A)",
+  B: "Capo 4 (G) · Capo 2 (A)",
+}
+
+const ROMAN_NUMERALS = ["I", "ii", "iii", "IV", "V", "vi"]
+
 function normalizeRootKey(baseKey: string): { root: string; isMinor: boolean; index: number } {
   const cleaned = baseKey.trim()
   const isMinor = cleaned.endsWith("m")
@@ -149,7 +182,10 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
     }
   }, [isPulsingBpm, song.bpm])
 
-  const previewKey = CHROMATIC_KEYS[selectedKeyIdx] + (isMinor ? "m" : "")
+  const activeRoot = CHROMATIC_KEYS[selectedKeyIdx]
+  const previewKey = activeRoot + (isMinor ? "m" : "")
+  const diatonicChords = KEY_SCALES[activeRoot] || KEY_SCALES.G
+  const capoGuide = CAPO_GUIDES[activeRoot] || "Open"
   const semitoneDiff = useMemo(() => {
     let diff = (selectedKeyIdx - origIndex + 12) % 12
     if (diff > 6) diff -= 12
@@ -162,15 +198,6 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
     activeSectionIdx !== null && sections[activeSectionIdx]
       ? sections[activeSectionIdx]
       : null
-
-  const lyricSnippetLines = useMemo(() => {
-    if (!song.lyrics) return []
-    return song.lyrics
-      .split("\n")
-      .map((line: string) => line.trimEnd())
-      .filter((line: string) => line.trim().length > 0)
-      .slice(0, 5)
-  }, [song.lyrics])
 
   // Radial Dial geometry (viewBox 0 0 184 184, center 92,92)
   const cx = 92
@@ -491,27 +518,46 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
         </div>
       </div>
 
-      {/* MODULE 3: Recessed Crisp White Chord Sheet Drawer + Launch Dock */}
+      {/* MODULE 3: Live Diatonic Chord Palette (I-vi) & Capo Guide + Launch Dock */}
       <div className="bg-card text-foreground mx-3 mb-3 rounded-2xl p-5 space-y-4">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-              Sheet Preview
+              Family Chords · Key {previewKey}
             </span>
             <span className="text-[10px] font-bold text-primary">
-              Key {previewKey}
+              {capoGuide}
             </span>
           </div>
 
-          {lyricSnippetLines.length > 0 ? (
-            <pre className="p-3.5 rounded-xl bg-secondary/45 border border-border/70 text-[11px] font-mono text-foreground leading-relaxed overflow-x-auto whitespace-pre-wrap">
-              {lyricSnippetLines.join("\n")}
-            </pre>
-          ) : (
-            <div className="p-3.5 rounded-xl bg-secondary/35 border border-dashed border-border text-xs text-muted-foreground">
-              Open the chord sheet to view or add full lyrics and progressions.
-            </div>
-          )}
+          <div className="grid grid-cols-6 gap-1.5">
+            {diatonicChords.map((chord, idx) => {
+              const isPrimaryChord = idx === 0 || idx === 3 || idx === 4
+              return (
+                <div
+                  key={`${chord}-${idx}`}
+                  className={`rounded-xl border py-2.5 px-1 text-center transition ${
+                    idx === 0
+                      ? "bg-[#0F254A] border-[#0F254A] text-white shadow-2xs"
+                      : isPrimaryChord
+                      ? "bg-secondary/60 border-border text-foreground"
+                      : "bg-secondary/25 border-border/70 text-foreground"
+                  }`}
+                >
+                  <div
+                    className={`text-[9px] font-bold uppercase leading-none ${
+                      idx === 0 ? "text-blue-200/80" : "text-muted-foreground"
+                    }`}
+                  >
+                    {ROMAN_NUMERALS[idx]}
+                  </div>
+                  <div className="text-xs sm:text-sm font-black tracking-tight mt-1 leading-none">
+                    {chord}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         {/* Precision Launch Dock */}
