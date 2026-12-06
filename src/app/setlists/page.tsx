@@ -423,10 +423,13 @@ export default function SetlistsPage() {
                 >
                   {/* LEFT TICKET STUB: Deep Navy Editorial Date & Harmonic Flow */}
                   <div className="relative bg-[#0F254A] text-white sm:w-[132px] shrink-0 p-5 flex sm:flex-col items-center sm:items-start justify-between gap-4">
-                    {/* Top: Weekday */}
+                    {/* Top: Weekday + Song Count */}
                     <div className="flex sm:w-full items-center justify-between gap-2">
                       <span className="text-[10px] font-extrabold tracking-[0.18em] text-blue-200/80">
                         {weekdayShort}
+                      </span>
+                      <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-blue-200/65">
+                        {songs.length} {songs.length === 1 ? "Song" : "Songs"}
                       </span>
                     </div>
 
