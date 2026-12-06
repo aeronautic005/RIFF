@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react"
 import Link from "next/link"
 import type { Song } from "@/types/database"
+import type { SongPlayStat } from "@/lib/analytics"
 import {
   ArrowUpRight,
   ExternalLink,
@@ -15,39 +16,6 @@ import {
 } from "lucide-react"
 
 const CHROMATIC_KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
-
-// Musical sharp/flat spelling per key so diatonic chords look authentic to musicians
-const KEY_SCALES: Record<string, string[]> = {
-  C: ["C", "Dm", "Em", "F", "G", "Am"],
-  Db: ["Db", "Ebm", "Fm", "Gb", "Ab", "Bbm"],
-  D: ["D", "Em", "F#m", "G", "A", "Bm"],
-  Eb: ["Eb", "Fm", "Gm", "Ab", "Bb", "Cm"],
-  E: ["E", "F#m", "G#m", "A", "B", "C#m"],
-  F: ["F", "Gm", "Am", "Bb", "C", "Dm"],
-  "F#": ["F#", "G#m", "A#m", "B", "C#", "D#m"],
-  G: ["G", "Am", "Bm", "C", "D", "Em"],
-  Ab: ["Ab", "Bbm", "Cm", "Db", "Eb", "Fm"],
-  A: ["A", "Bm", "C#m", "D", "E", "F#m"],
-  Bb: ["Bb", "Cm", "Dm", "Eb", "F", "Gm"],
-  B: ["B", "C#m", "D#m", "E", "F#", "G#m"],
-}
-
-const CAPO_GUIDES: Record<string, string> = {
-  C: "Open (C shapes)",
-  Db: "Capo 1 (C shapes)",
-  D: "Open (D shapes)",
-  Eb: "Capo 1 (D) · Capo 3 (C)",
-  E: "Open (E shapes)",
-  F: "Capo 3 (D) · Capo 5 (C)",
-  "F#": "Capo 2 (E) · Capo 4 (D)",
-  G: "Open (G shapes)",
-  Ab: "Capo 1 (G shapes)",
-  A: "Capo 2 (G) · Open (A)",
-  Bb: "Capo 3 (G) · Capo 1 (A)",
-  B: "Capo 4 (G) · Capo 2 (A)",
-}
-
-const ROMAN_NUMERALS = ["I", "ii", "iii", "IV", "V", "vi"]
 
 function normalizeRootKey(baseKey: string): { root: string; isMinor: boolean; index: number } {
   const cleaned = baseKey.trim()
@@ -69,9 +37,10 @@ const WAVE_BASE_HEIGHTS = [24, 52, 36, 78, 44, 92, 60, 84, 38, 70, 48, 88, 34, 5
 
 interface SongStudioInspectorProps {
   song: Song
+  playStat?: SongPlayStat | null
 }
 
-export function SongStudioInspector({ song }: SongStudioInspectorProps) {
+export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps) {
   const { index: origIndex, isMinor } = useMemo(
     () => normalizeRootKey(song.original_key),
     [song.original_key]
@@ -184,8 +153,6 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
 
   const activeRoot = CHROMATIC_KEYS[selectedKeyIdx]
   const previewKey = activeRoot + (isMinor ? "m" : "")
-  const diatonicChords = KEY_SCALES[activeRoot] || KEY_SCALES.G
-  const capoGuide = CAPO_GUIDES[activeRoot] || "Open"
   const semitoneDiff = useMemo(() => {
     let diff = (selectedKeyIdx - origIndex + 12) % 12
     if (diff > 6) diff -= 12
@@ -518,47 +485,78 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
         </div>
       </div>
 
-      {/* MODULE 3: Live Diatonic Chord Palette (I-vi) & Capo Guide + Launch Dock */}
+      {/* MODULE 3: Simple Useful Song Rotation Summary + Launch Dock */}
       <div className="bg-card text-foreground mx-3 mb-3 rounded-2xl p-5 space-y-4">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-              Family Chords · Key {previewKey}
-            </span>
-            <span className="text-[10px] font-bold text-primary">
-              {capoGuide}
-            </span>
+        {/* 3-Column Clean Song Info Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border text-center">
+          <div className="px-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Last Sung
+            </div>
+            <div className="text-xs sm:text-sm font-extrabold text-foreground mt-1 truncate">
+              {playStat?.lastPlayedDate
+                ? new Date(playStat.lastPlayedDate + "T00:00:00").toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })
+                : "Never"}
+            </div>
           </div>
 
-          <div className="grid grid-cols-6 gap-1.5">
-            {diatonicChords.map((chord, idx) => {
-              const isPrimaryChord = idx === 0 || idx === 3 || idx === 4
-              return (
-                <div
-                  key={`${chord}-${idx}`}
-                  className={`rounded-xl border py-2.5 px-1 text-center transition ${
-                    idx === 0
-                      ? "bg-[#0F254A] border-[#0F254A] text-white shadow-2xs"
-                      : isPrimaryChord
-                      ? "bg-secondary/60 border-border text-foreground"
-                      : "bg-secondary/25 border-border/70 text-foreground"
-                  }`}
-                >
-                  <div
-                    className={`text-[9px] font-bold uppercase leading-none ${
-                      idx === 0 ? "text-blue-200/80" : "text-muted-foreground"
-                    }`}
-                  >
-                    {ROMAN_NUMERALS[idx]}
-                  </div>
-                  <div className="text-xs sm:text-sm font-black tracking-tight mt-1 leading-none">
-                    {chord}
-                  </div>
-                </div>
-              )
-            })}
+          <div className="px-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Times Sung
+            </div>
+            <div className="text-xs sm:text-sm font-extrabold text-foreground mt-1">
+              {playStat && playStat.playCount > 0 ? `${playStat.playCount}×` : "0×"}
+            </div>
+          </div>
+
+          <div className="px-2">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Rotation
+            </div>
+            <div className="mt-1">
+              {playStat?.daysSincePlayed === null ||
+              playStat?.daysSincePlayed === undefined ||
+              playStat.daysSincePlayed >= 45 ? (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                  Ready to Pick
+                </span>
+              ) : playStat.daysSincePlayed <= 14 ? (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold">
+                  Hold Off
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary border border-border text-foreground text-[10px] font-bold">
+                  Okay to Sing
+                </span>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* Past Song Leaders & Keys Used (only shown when song has been led before) */}
+        {playStat && playStat.leaderKeys.length > 0 && (
+          <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Led By
+            </span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {playStat.leaderKeys.map((lk) => (
+                <span
+                  key={`${lk.leader}-${lk.key}`}
+                  className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-full bg-secondary/60 border border-border/80 text-[11px] font-semibold text-foreground"
+                >
+                  <span>{lk.leader}</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#0F254A] text-white text-[9px] font-extrabold">
+                    Key {lk.key}
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Precision Launch Dock */}
         <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">

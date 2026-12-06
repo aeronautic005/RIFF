@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSongs } from "@/lib/songs"
+import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
 import { SongStudioInspector } from "@/components/songs/song-studio-inspector"
 import type { Song, SongCategory } from "@/types/database"
 import {
@@ -20,6 +21,7 @@ import {
 
 export default function SongsPage() {
   const [songs, setSongs] = useState<Song[]>([])
+  const [playStats, setPlayStats] = useState<SongPlayStat[]>([])
   const [loading, setLoading] = useState(true)
 
   // Filters & interactive preview studio state
@@ -31,8 +33,9 @@ export default function SongsPage() {
   useEffect(() => {
     async function load() {
       try {
-        const data = await getSongs()
+        const [data, statsData] = await Promise.all([getSongs(), getSongPlayStats()])
         setSongs(data)
+        setPlayStats(statsData)
       } catch (err) {
         console.error("Failed to fetch songs:", err)
       } finally {
@@ -83,6 +86,17 @@ export default function SongsPage() {
     }
     return filteredSongs[0]
   }, [filteredSongs, activeSongId])
+
+  const activePlayStat = useMemo(() => {
+    if (!activeSong) return null
+    return (
+      playStats.find(
+        (ps) =>
+          ps.songId === activeSong.id ||
+          ps.title.toLowerCase() === activeSong.title.toLowerCase()
+      ) || null
+    )
+  }, [activeSong, playStats])
 
   return (
     <AppShell>
@@ -412,7 +426,9 @@ export default function SongsPage() {
             </div>
 
             {/* RIGHT: Sculptural Turntable Key Disc & Live Tempo Studio Inspector */}
-            {activeSong && <SongStudioInspector song={activeSong} />}
+            {activeSong && (
+              <SongStudioInspector song={activeSong} playStat={activePlayStat} />
+            )}
           </div>
         )}
       </div>
