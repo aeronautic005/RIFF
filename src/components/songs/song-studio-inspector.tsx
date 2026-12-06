@@ -3,12 +3,9 @@
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import type { Song } from "@/types/database"
-import { StructureMap } from "@/components/structure/structure-map"
 import {
   ArrowUpRight,
   ExternalLink,
-  Minus,
-  Plus,
   RotateCcw,
   Sliders,
   Play,
@@ -17,10 +14,10 @@ import {
 
 const CHROMATIC_KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 
-function transposeKeyName(baseKey: string, semitones: number): string {
+function normalizeRootKey(baseKey: string): { root: string; isMinor: boolean; index: number } {
   const cleaned = baseKey.trim()
   const isMinor = cleaned.endsWith("m")
-  const root = isMinor ? cleaned.slice(0, -1) : cleaned
+  const rawRoot = isMinor ? cleaned.slice(0, -1) : cleaned
   const alias: Record<string, string> = {
     "C#": "Db",
     "D#": "Eb",
@@ -28,54 +25,58 @@ function transposeKeyName(baseKey: string, semitones: number): string {
     "G#": "Ab",
     "A#": "Bb",
   }
-  const normalized = alias[root] || root
-  const idx = CHROMATIC_KEYS.indexOf(normalized)
-  if (idx === -1) return baseKey
-  const nextIdx = (idx + semitones + 120) % 12
-  return CHROMATIC_KEYS[nextIdx] + (isMinor ? "m" : "")
+  const root = alias[rawRoot] || rawRoot
+  const index = CHROMATIC_KEYS.indexOf(root)
+  return { root, isMinor, index: index === -1 ? 0 : index }
 }
+
+const WAVE_BASE_HEIGHTS = [24, 52, 36, 78, 44, 92, 60, 84, 38, 70, 48, 88, 34, 56]
 
 interface SongStudioInspectorProps {
   song: Song
 }
 
 export function SongStudioInspector({ song }: SongStudioInspectorProps) {
-  const [transposeOffset, setTransposeOffset] = useState(0)
+  const { index: origIndex, isMinor } = useMemo(
+    () => normalizeRootKey(song.original_key),
+    [song.original_key]
+  )
+
+  const [selectedKeyIdx, setSelectedKeyIdx] = useState<number>(origIndex)
   const [isPulsingBpm, setIsPulsingBpm] = useState(false)
-  const [beatFlash, setBeatFlash] = useState(false)
-  const [activeTab, setActiveTab] = useState<"lyrics" | "transpose">("lyrics")
+  const [beatStep, setBeatStep] = useState(0)
+  const [activeSectionIdx, setActiveSectionIdx] = useState<number | null>(null)
 
-  // Reset transposer and tempo pulse whenever the selected song changes
   useEffect(() => {
-    setTransposeOffset(0)
+    setSelectedKeyIdx(origIndex)
     setIsPulsingBpm(false)
-    setBeatFlash(false)
-  }, [song.id])
+    setBeatStep(0)
+    setActiveSectionIdx(null)
+  }, [song.id, origIndex])
 
-  // Real-time visual BPM tempo pulse at exact song BPM
+  // Real-time visual BPM pulse synced to exact song BPM
   useEffect(() => {
-    if (!isPulsingBpm || !song.bpm) {
-      setBeatFlash(false)
-      return
-    }
-    const intervalMs = Math.max(250, Math.round(60000 / song.bpm))
-    let timeoutId: ReturnType<typeof setTimeout> | null = null
-
-    const triggerBeat = () => {
-      setBeatFlash(true)
-      timeoutId = setTimeout(() => setBeatFlash(false), Math.min(180, intervalMs * 0.35))
-    }
-
-    triggerBeat()
-    const id = setInterval(triggerBeat, intervalMs)
-    return () => {
-      clearInterval(id)
-      if (timeoutId) clearTimeout(timeoutId)
-    }
+    if (!isPulsingBpm || !song.bpm) return
+    const intervalMs = Math.max(240, Math.round(60000 / song.bpm))
+    const id = setInterval(() => {
+      setBeatStep((prev) => prev + 1)
+    }, intervalMs)
+    return () => clearInterval(id)
   }, [isPulsingBpm, song.bpm])
 
-  const previewKey = transposeKeyName(song.original_key, transposeOffset)
+  const previewKey = CHROMATIC_KEYS[selectedKeyIdx] + (isMinor ? "m" : "")
+  const semitoneDiff = useMemo(() => {
+    let diff = (selectedKeyIdx - origIndex + 12) % 12
+    if (diff > 6) diff -= 12
+    return diff
+  }, [selectedKeyIdx, origIndex])
+
   const isJoyful = song.category === "joyful"
+  const sections = song.default_structure || []
+  const focusedSection =
+    activeSectionIdx !== null && sections[activeSectionIdx]
+      ? sections[activeSectionIdx]
+      : null
 
   const lyricSnippetLines = useMemo(() => {
     if (!song.lyrics) return []
@@ -83,274 +84,300 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
       .split("\n")
       .map((line: string) => line.trimEnd())
       .filter((line: string) => line.trim().length > 0)
-      .slice(0, 6)
+      .slice(0, 5)
   }, [song.lyrics])
 
-  const quickSemitones = [-3, -2, -1, 0, 1, 2, 3]
+  // Radial Dial geometry (viewBox 0 0 184 184, center 92,92)
+  const cx = 92
+  const cy = 92
+  const dialRadius = 72
+  const activeAngleRad = ((selectedKeyIdx * 30 - 90) * Math.PI) / 180
+  const pointerX = cx + Math.cos(activeAngleRad) * (dialRadius - 22)
+  const pointerY = cy + Math.sin(activeAngleRad) * (dialRadius - 22)
 
   return (
-    <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs flex flex-col">
-      {/* TOP STAGE: Sculptural Key Disc + Editorial Song Spotlight */}
-      <div className="p-6 sm:p-7 space-y-6 border-b border-border/70">
-        <div className="flex items-center gap-5">
-          {/* Tactile Sculpted Vinyl Key Disc with Live BPM Pulse Ring */}
-          <div className="relative h-24 w-24 shrink-0 flex items-center justify-center select-none">
-            {/* Subtle outer tempo pulse halo */}
-            <span
-              className={`pointer-events-none absolute inset-0 rounded-full border-2 border-[#0F254A] transition-all duration-150 ${
-                beatFlash ? "scale-110 opacity-35" : "scale-100 opacity-0"
-              }`}
-            />
-            <div
-              className={`relative h-24 w-24 rounded-full bg-[#0F254A] text-white flex flex-col items-center justify-center shadow-[0_10px_24px_rgba(15,37,74,0.22)] transition-transform duration-150 ${
-                beatFlash ? "scale-[1.03]" : "scale-100"
-              }`}
-            >
-              {/* Concentric studio vinyl groove rings */}
-              <span className="pointer-events-none absolute inset-2 rounded-full border border-white/10" />
-              <span className="pointer-events-none absolute inset-4 rounded-full border border-white/8" />
+    <div className="rounded-3xl bg-[#0B1B36] text-white border border-[#1A335C] shadow-[0_18px_40px_rgba(11,27,54,0.18)] overflow-hidden flex flex-col">
+      {/* TOP CONSOLE DECK: Interactive 12-Note Radial Chromatic Dial + Telemetry */}
+      <div className="p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row items-center gap-6">
+          {/* SIGNATURE HIGH-TECH INSTRUMENT: 12-Note Interactive Radial Chromatic Dial */}
+          <div className="relative h-[184px] w-[184px] shrink-0 select-none">
+            <svg viewBox="0 0 184 184" className="h-full w-full">
+              {/* Outer precision track ring */}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={dialRadius}
+                fill="none"
+                stroke="rgba(255,255,255,0.10)"
+                strokeWidth="1.5"
+                strokeDasharray="2 4"
+              />
+              {/* Inner instrument bezel */}
+              <circle
+                cx={cx}
+                cy={cy}
+                r="42"
+                fill="rgba(255,255,255,0.04)"
+                stroke={
+                  isPulsingBpm && beatStep % 2 === 1
+                    ? "rgba(96,165,250,0.65)"
+                    : "rgba(255,255,255,0.14)"
+                }
+                strokeWidth="1.5"
+                className="transition-colors duration-150"
+              />
+              {/* Active radial indicator vector */}
+              <line
+                x1={cx}
+                y1={cy}
+                x2={pointerX}
+                y2={pointerY}
+                stroke="rgba(96,165,250,0.75)"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              {/* Center hub */}
+              <circle cx={cx} cy={cy} r="36" fill="#0F254A" stroke="rgba(255,255,255,0.12)" />
+            </svg>
 
-              <span className="relative text-[9px] font-bold uppercase tracking-[0.18em] text-blue-200/75 leading-none">
-                {transposeOffset === 0 ? "Key" : transposeOffset > 0 ? `+${transposeOffset}` : transposeOffset}
+            {/* Center Sculpted Key Readout */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-blue-200/70 leading-none">
+                {semitoneDiff === 0
+                  ? "ORIG"
+                  : semitoneDiff > 0
+                  ? `+${semitoneDiff} ST`
+                  : `${semitoneDiff} ST`}
               </span>
-              <span className="relative text-3xl font-black tracking-tight text-white leading-none mt-1">
+              <span className="text-2xl font-black tracking-tight text-white leading-none mt-1">
                 {previewKey}
               </span>
             </div>
-          </div>
 
-          {/* Song Editorial Identity */}
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-                {song.language} · {isJoyful ? "Joyful Praise" : "Worship Flow"}
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground leading-tight">
-              {song.title}
-            </h2>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
-              {song.artist}
-            </p>
-          </div>
-        </div>
+            {/* 12 Clickable Chromatic Perimeter Nodes */}
+            {CHROMATIC_KEYS.map((note, idx) => {
+              const rad = ((idx * 30 - 90) * Math.PI) / 180
+              const leftPx = cx + Math.cos(rad) * dialRadius
+              const topPx = cy + Math.sin(rad) * dialRadius
+              const isSelected = idx === selectedKeyIdx
+              const isOriginal = idx === origIndex
 
-        {/* Tactile Studio Control Bar: Instant Key Stepper + Live Visual Tempo Pulse */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {/* Instant Key Stepper */}
-          <div className="rounded-2xl bg-secondary/45 border border-border/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <div className="leading-tight">
-              <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                Transpose
-              </div>
-              <div className="text-xs font-extrabold text-foreground mt-0.5">
-                {transposeOffset === 0 ? `Orig ${song.original_key}` : `Key ${previewKey}`}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setTransposeOffset((v) => v - 1)}
-                aria-label="Transpose down half step"
-                className="h-7 w-7 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground hover:border-primary text-foreground flex items-center justify-center transition cursor-pointer"
-              >
-                <Minus className="w-3 h-3" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setTransposeOffset((v) => v + 1)}
-                aria-label="Transpose up half step"
-                className="h-7 w-7 rounded-full border border-border bg-card hover:bg-primary hover:text-primary-foreground hover:border-primary text-foreground flex items-center justify-center transition cursor-pointer"
-              >
-                <Plus className="w-3 h-3" />
-              </button>
-              {transposeOffset !== 0 && (
+              return (
                 <button
+                  key={note}
                   type="button"
-                  onClick={() => setTransposeOffset(0)}
-                  aria-label="Reset key"
-                  title="Reset to original key"
-                  className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:opacity-90 transition cursor-pointer"
+                  onClick={() => setSelectedKeyIdx(idx)}
+                  style={{ left: `${leftPx}px`, top: `${topPx}px` }}
+                  title={`Transpose to ${note}${isMinor ? "m" : ""}`}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full text-[9px] font-extrabold flex items-center justify-center transition-all duration-150 cursor-pointer ${
+                    isSelected
+                      ? "bg-white text-[#0B1B36] scale-115 shadow-[0_0_12px_rgba(255,255,255,0.5)] z-10"
+                      : isOriginal
+                      ? "bg-blue-500/30 text-blue-100 border border-blue-300/50 hover:bg-white/25"
+                      : "bg-[#12274A] text-blue-200/70 border border-white/10 hover:text-white hover:border-white/35"
+                  }`}
                 >
-                  <RotateCcw className="w-3 h-3" />
+                  {note}
                 </button>
-              )}
-            </div>
+              )
+            })}
           </div>
 
-          {/* Live Visual Tempo Pulse Button */}
-          <button
-            type="button"
-            disabled={!song.bpm}
-            onClick={() => setIsPulsingBpm((p) => !p)}
-            className={`rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-              isPulsingBpm
-                ? "bg-[#0F254A] border-[#0F254A] text-white shadow-xs"
-                : "bg-secondary/45 border-border/80 text-foreground hover:border-primary/40"
-            }`}
-          >
-            <div className="leading-tight">
-              <div
-                className={`text-[9px] font-bold uppercase tracking-[0.14em] ${
-                  isPulsingBpm ? "text-blue-200/75" : "text-muted-foreground"
-                }`}
-              >
-                {isPulsingBpm ? "Feeling Tempo" : "Tempo Pulse"}
-              </div>
-              <div className="text-xs font-extrabold mt-0.5 inline-flex items-center gap-1.5">
-                <span>{song.bpm ? `${song.bpm} BPM` : "Free Tempo"}</span>
-                {isPulsingBpm && (
-                  <span
-                    className={`h-2 w-2 rounded-full transition-all duration-100 ${
-                      beatFlash ? "bg-emerald-400 scale-125" : "bg-white/30 scale-90"
-                    }`}
-                  />
+          {/* Right Telemetry Identity + Live BPM Audio Visualizer */}
+          <div className="flex-1 min-w-0 w-full space-y-4 text-center sm:text-left">
+            <div className="space-y-1">
+              <div className="flex items-center justify-center sm:justify-between gap-2 flex-wrap">
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300/80">
+                  {song.language} · {isJoyful ? "Joyful" : "Worship"}
+                </span>
+                {semitoneDiff !== 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedKeyIdx(origIndex)}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/12 hover:bg-white/20 text-[10px] font-bold text-white transition cursor-pointer"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5" />
+                    <span>Reset {song.original_key}</span>
+                  </button>
                 )}
               </div>
+
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+                {song.title}
+              </h2>
+              <p className="text-xs text-blue-200/75 truncate">{song.artist}</p>
             </div>
 
-            <span
-              className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition ${
+            {/* Interactive BPM Groove Visualizer Strip */}
+            <button
+              type="button"
+              disabled={!song.bpm}
+              onClick={() => setIsPulsingBpm((v) => !v)}
+              className={`w-full rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-3 transition cursor-pointer disabled:opacity-50 ${
                 isPulsingBpm
-                  ? "bg-white/15 text-white"
-                  : "bg-card border border-border text-primary"
+                  ? "bg-white/12 border-blue-400/50"
+                  : "bg-white/[0.05] border-white/10 hover:bg-white/[0.09]"
               }`}
             >
-              {isPulsingBpm ? (
-                <Square className="w-3 h-3 fill-current" />
-              ) : (
-                <Play className="w-3 h-3 fill-current ml-0.5" />
-              )}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* MIDDLE: Arrangement Blueprint + Tabbed Quick Drawer */}
-      <div className="p-6 space-y-5">
-        {/* Arrangement Blueprint */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
-              Arrangement Blueprint
-            </span>
-            <span className="text-[11px] font-semibold text-muted-foreground">
-              {(song.default_structure || []).length} sections
-            </span>
-          </div>
-
-          {song.default_structure && song.default_structure.length > 0 ? (
-            <StructureMap sections={song.default_structure} size="sm" bpm={song.bpm} />
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              No arrangement blueprint configured yet.
-            </p>
-          )}
-        </div>
-
-        {/* Clean Segmented Sub-Tab Switcher (Lyrics vs Quick Key Matrix) */}
-        <div className="pt-4 border-t border-border/70 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center rounded-full border border-border bg-secondary/40 p-0.5 text-[11px]">
-              <button
-                type="button"
-                onClick={() => setActiveTab("lyrics")}
-                className={`px-3 py-1 rounded-full font-bold transition cursor-pointer ${
-                  activeTab === "lyrics"
-                    ? "bg-card text-foreground shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Sheet Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("transpose")}
-                className={`px-3 py-1 rounded-full font-bold transition cursor-pointer ${
-                  activeTab === "transpose"
-                    ? "bg-card text-foreground shadow-2xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Quick Keys
-              </button>
-            </div>
-          </div>
-
-          {activeTab === "lyrics" ? (
-            lyricSnippetLines.length > 0 ? (
-              <pre className="p-3.5 rounded-2xl bg-secondary/35 border border-border/70 text-[11px] font-mono text-foreground leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                {lyricSnippetLines.join("\n")}
-              </pre>
-            ) : (
-              <div className="p-4 rounded-2xl bg-secondary/30 border border-dashed border-border text-xs text-muted-foreground">
-                Open the chord sheet to view or edit full lyrics and chord progressions.
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition ${
+                    isPulsingBpm
+                      ? "bg-white text-[#0B1B36]"
+                      : "bg-white/10 text-white"
+                  }`}
+                >
+                  {isPulsingBpm ? (
+                    <Square className="w-3 h-3 fill-current" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                  )}
+                </span>
+                <div className="text-left leading-tight">
+                  <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/70">
+                    {isPulsingBpm ? "Live Groove" : "Feel Tempo"}
+                  </div>
+                  <div className="text-xs font-extrabold text-white mt-0.5">
+                    {song.bpm ? `${song.bpm} BPM` : "Free Tempo"}
+                  </div>
+                </div>
               </div>
-            )
-          ) : (
-            <div className="grid grid-cols-7 gap-1.5">
-              {quickSemitones.map((semi) => {
-                const keyLabel = transposeKeyName(song.original_key, semi)
-                const isActive = transposeOffset === semi
+
+              {/* 14-Bar Precision Acoustic Waveform */}
+              <div className="flex items-center gap-[3px] h-7">
+                {WAVE_BASE_HEIGHTS.map((baseH, i) => {
+                  const activeBoost = isPulsingBpm
+                    ? ((beatStep + i) % 3 === 0 ? 100 : Math.max(22, baseH - 18))
+                    : Math.round(baseH * 0.55)
+                  return (
+                    <span
+                      key={i}
+                      style={{ height: `${Math.round((activeBoost / 100) * 26)}px` }}
+                      className={`w-[3px] rounded-full transition-all duration-150 ${
+                        isPulsingBpm
+                          ? (beatStep + i) % 4 === 0
+                            ? "bg-blue-300"
+                            : "bg-white/80"
+                          : "bg-white/30"
+                      }`}
+                    />
+                  )
+                })}
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* MODULE 2: DAW-Style Interactive Arrangement Timeline */}
+        <div className="space-y-2.5 pt-4 border-t border-white/10">
+          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em]">
+            <span className="text-blue-200/70">Arrangement Track</span>
+            <span className="text-blue-200/80">
+              {focusedSection
+                ? `${focusedSection.name}${focusedSection.repeats && focusedSection.repeats > 1 ? ` ×${focusedSection.repeats}` : ""}${focusedSection.notes ? ` · ${focusedSection.notes}` : ""}`
+                : `${sections.length} Sections`}
+            </span>
+          </div>
+
+          {sections.length > 0 ? (
+            <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
+              {sections.map((sec, idx) => {
+                const isFocused = activeSectionIdx === idx
                 return (
                   <button
-                    key={semi}
+                    key={sec.id || idx}
                     type="button"
-                    onClick={() => setTransposeOffset(semi)}
-                    className={`py-2.5 rounded-2xl border text-center transition cursor-pointer ${
-                      isActive
-                        ? "bg-[#0F254A] border-[#0F254A] text-white shadow-2xs"
-                        : "bg-secondary/35 border-border/80 text-foreground hover:border-primary/40"
+                    onMouseEnter={() => setActiveSectionIdx(idx)}
+                    onMouseLeave={() => setActiveSectionIdx(null)}
+                    onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
+                    className={`group/sec shrink-0 px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                      isFocused
+                        ? "bg-white text-[#0B1B36] border-white"
+                        : "bg-white/[0.06] text-white border-white/10 hover:bg-white/[0.12]"
                     }`}
                   >
-                    <div className="text-xs font-black leading-none">{keyLabel}</div>
-                    <div
-                      className={`text-[9px] font-bold mt-1 leading-none ${
-                        isActive ? "text-blue-200/80" : "text-muted-foreground"
-                      }`}
-                    >
-                      {semi === 0 ? "Orig" : semi > 0 ? `+${semi}` : semi}
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] font-extrabold leading-none">
+                        {sec.name}
+                      </span>
+                      {sec.repeats && sec.repeats > 1 && (
+                        <span
+                          className={`text-[9px] font-black px-1.5 py-0.5 rounded-md leading-none ${
+                            isFocused
+                              ? "bg-[#0B1B36] text-white"
+                              : "bg-white/15 text-blue-100"
+                          }`}
+                        >
+                          ×{sec.repeats}
+                        </span>
+                      )}
                     </div>
                   </button>
                 )
               })}
             </div>
+          ) : (
+            <p className="text-xs text-blue-200/60">No arrangement track configured yet.</p>
           )}
         </div>
       </div>
 
-      {/* BOTTOM ACTION RAIL */}
-      <div className="px-6 py-4 bg-secondary/20 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/songs/${song.id}/structure`}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-          >
-            <Sliders className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>Blueprint</span>
-          </Link>
+      {/* MODULE 3: Recessed Crisp White Chord Sheet Drawer + Launch Dock */}
+      <div className="bg-card text-foreground mx-3 mb-3 rounded-2xl p-5 space-y-4">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+              Sheet Preview
+            </span>
+            <span className="text-[10px] font-bold text-primary">
+              Key {previewKey}
+            </span>
+          </div>
 
-          {song.reference_url && (
-            <a
-              href={song.reference_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-            >
-              <span>Video</span>
-              <ExternalLink className="w-3 h-3 text-muted-foreground" />
-            </a>
+          {lyricSnippetLines.length > 0 ? (
+            <pre className="p-3.5 rounded-xl bg-secondary/45 border border-border/70 text-[11px] font-mono text-foreground leading-relaxed overflow-x-auto whitespace-pre-wrap">
+              {lyricSnippetLines.join("\n")}
+            </pre>
+          ) : (
+            <div className="p-3.5 rounded-xl bg-secondary/35 border border-dashed border-border text-xs text-muted-foreground">
+              Open the chord sheet to view or add full lyrics and progressions.
+            </div>
           )}
         </div>
 
-        <Link
-          href={`/songs/${song.id}`}
-          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-2xs"
-        >
-          <span>Open Chord Sheet</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
+        {/* Precision Launch Dock */}
+        <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5">
+            <Link
+              href={`/songs/${song.id}/structure`}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
+            >
+              <Sliders className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>Blueprint</span>
+            </Link>
+
+            {song.reference_url && (
+              <a
+                href={song.reference_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
+              >
+                <span>Video</span>
+                <ExternalLink className="w-3 h-3 text-muted-foreground" />
+              </a>
+            )}
+          </div>
+
+          <Link
+            href={`/songs/${song.id}`}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#0F254A] text-white text-xs font-bold hover:opacity-90 transition shadow-xs"
+          >
+            <span>Open Sheet</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </div>
     </div>
   )
