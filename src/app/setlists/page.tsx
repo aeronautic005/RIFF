@@ -460,7 +460,7 @@ export default function SetlistsPage() {
                           Service
                         </div>
                         <div className="text-xs font-extrabold text-white mt-0.5">
-                          2:30 PM
+                          1:30 PM
                         </div>
                       </div>
                     </div>

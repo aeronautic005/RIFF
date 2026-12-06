@@ -45,7 +45,7 @@ export function ShareSetlistButton({ setlist, className = "" }: ShareSetlistButt
       lines.push("")
     }
 
-    lines.push("Sunday 9:00 AM Rehearsal | 2:30 PM Live Service")
+    lines.push("Sunday 9:00 AM Rehearsal | 1:30 PM Live Service")
 
     navigator.clipboard.writeText(lines.join("\n"))
     setCopied(true)

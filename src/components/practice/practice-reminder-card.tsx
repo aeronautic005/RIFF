@@ -56,7 +56,7 @@ export function PracticeReminderCard({
     await notifySundayRehearsalReminder({
       serviceDate,
       rehearsalTime: "9:00 AM",
-      serviceTime: "2:30 PM",
+      serviceTime: "1:30 PM",
     })
     setTimeout(() => setTestSent(false), 3000)
   }

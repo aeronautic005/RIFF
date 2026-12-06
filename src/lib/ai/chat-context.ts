@@ -6,7 +6,7 @@ export const TEAM_ROSTER_INFO = `CHURCH WORSHIP TEAM CONTEXT:
 1. Schedule:
    - Weekday/Saturday: Private home practice & chord chart review.
    - Sunday 9:00 AM: Full-band rehearsal run-through (tuning, key flow, transitions, vocal harmonies).
-   - Sunday 2:30 PM: Live Sunday Service performance.
+   - Sunday 1:30 PM: Live Sunday Service performance.
 
 2. Song Structure Rules:
    - 4 to 6 songs total per service.

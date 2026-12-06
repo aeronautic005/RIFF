@@ -159,7 +159,7 @@ export default function PerformEntryPage() {
                     </h2>
                     <div className="inline-flex items-center gap-1.5 text-xs text-blue-100/80 mt-1">
                       <Clock className="w-3.5 h-3.5 text-blue-200/70" />
-                      <span>Rehearsal 9:00 AM · Live 2:30 PM</span>
+                      <span>Rehearsal 9:00 AM · Live 1:30 PM</span>
                     </div>
                   </div>
                 </div>

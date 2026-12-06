@@ -368,7 +368,7 @@ export function DashboardOverview() {
                     <div className="text-xs font-bold text-foreground truncate">
                       {data.nextSetlist?.song_leader_name || "France"}
                     </div>
-                    <div className="text-[11px] text-muted-foreground">Sun 9:00 AM &amp; 2:30 PM</div>
+                    <div className="text-[11px] text-muted-foreground">Sun 9:00 AM &amp; 1:30 PM</div>
                   </div>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-secondary text-[11px] font-semibold text-primary shrink-0">

@@ -134,7 +134,7 @@ export async function notifySundayRehearsalReminder(params: {
   serviceTime?: string
 }) {
   const rehearsal = params.rehearsalTime || "9:00 AM"
-  const service = params.serviceTime || "2:30 PM"
+  const service = params.serviceTime || "1:30 PM"
   const title = `Sunday Rehearsal Reminder: ${rehearsal}`
   const body = `Church worship rehearsal starts at ${rehearsal} this Sunday morning. Live worship begins at ${service}. Please arrive 15 mins early to tune instruments.`
 

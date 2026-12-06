@@ -20,7 +20,7 @@ I'm connected to your church song library, team roster, and Sunday setlists. Ask
 - **Setlist Planning**: Balanced 5-song Sunday arcs (2 Joyful + 3 Worship)
 - **Vocal Keys & Harmonies**: Sweet spots for France, Maegan, Andrei, Roxh, Argel, and Deanne
 - **Band Cues**: Transitions and dynamics for Drums (Aeron/Kyle), Keys (Dave/Rym), Bass (Lowell), and Guitars (Morley/Ned)
-- **9:00 AM Rehearsal**: Focused run-through checklists before the 2:30 PM service
+- **9:00 AM Rehearsal**: Focused run-through checklists before the 1:30 PM service
 
 > Pick any prompt below or type your own question to get started.`,
   createdAt: new Date().toISOString(),
@@ -67,7 +67,7 @@ function buildContextualLocalReply(userPrompt: string): string {
   // 1. Rehearsal / 9:00 AM / Checklist / Prep (checked first so rehearsal prompts mentioning keys/transitions land here)
   if (q.includes("rehearsal") || q.includes("9:00") || q.includes("9am") || q.includes("checklist") || q.includes("prep")) {
     return `### Sunday 9:00 AM Rehearsal Plan
-Keep rehearsal tight so the team finishes fresh before the 2:30 PM service:
+Keep rehearsal tight so the team finishes fresh before the 1:30 PM service:
 
 1. **9:00 – 9:15 AM · Soundcheck & Line Check**: Verify click/tempo with Aeron/Kyle (Drums), Lowell (Bass), and Keys 1 & 2 pad levels.
 2. **9:15 – 9:45 AM · Song Arrangements & Bridges**: Run the tricky transitions first (especially Bridge drop-outs and Chorus \`x2\` repeats).

@@ -444,7 +444,7 @@ export default function SetlistsCalendarPage() {
                               </div>
                               <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5">
                                 <Clock className="w-3 h-3" />
-                                <span>Rehearsal 9:00 AM · Live Service 2:30 PM</span>
+                                <span>Rehearsal 9:00 AM · Live Service 1:30 PM</span>
                               </p>
                             </div>
                           </div>

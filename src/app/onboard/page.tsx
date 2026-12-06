@@ -108,7 +108,7 @@ function OnboardContent() {
               Welcome to the Team, {name || "Musician"}!
             </h1>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Your WorshipFlow profile is ready for <strong>{instrument}</strong>. You&apos;re all set for home practice, Sunday 9:00 AM rehearsal, and 2:30 PM live service.
+              Your WorshipFlow profile is ready for <strong>{instrument}</strong>. You&apos;re all set for home practice, Sunday 9:00 AM rehearsal, and 1:30 PM live service.
             </p>
           </div>
 
@@ -119,7 +119,7 @@ function OnboardContent() {
             </div>
             <div className="flex items-center gap-2">
               <Radio className="w-3.5 h-3.5 text-red-400 shrink-0" />
-              <span>Use Live Mode on Sunday 2:30 PM for real-time song cues</span>
+              <span>Use Live Mode on Sunday 1:30 PM for real-time song cues</span>
             </div>
           </div>
 

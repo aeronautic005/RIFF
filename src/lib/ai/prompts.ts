@@ -146,7 +146,7 @@ export function buildRehearsalBriefingPrompt(params: {
 Service Date: ${serviceDate}
 Song Leader: ${songLeaderName}
 Drummer on Duty: ${drummerName || "Rotating"}
-Scheduled Service: 9:00 AM Rehearsal Run-Through, 2:30 PM Live Service
+Scheduled Service: 9:00 AM Rehearsal Run-Through, 1:30 PM Live Service
 
 Setlist:
 ${songListText}

@@ -214,7 +214,7 @@ export default function IndividualPracticeHubPage() {
                   <span>Sunday Schedule · Live Stage</span>
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-white truncate">
-                  Rehearsal 9:00 AM · Live Service 2:30 PM
+                  Rehearsal 9:00 AM · Live Service 1:30 PM
                 </div>
               </div>
               <span className="h-9 w-9 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#0F254A] text-white flex items-center justify-center shrink-0 transition">
