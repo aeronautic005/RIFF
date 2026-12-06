@@ -516,22 +516,14 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Rotation
             </div>
-            <div className="mt-1">
+            <div className="text-xs sm:text-sm font-extrabold text-foreground mt-1 truncate">
               {playStat?.daysSincePlayed === null ||
               playStat?.daysSincePlayed === undefined ||
-              playStat.daysSincePlayed >= 45 ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
-                  Ready to Pick
-                </span>
-              ) : playStat.daysSincePlayed <= 14 ? (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold">
-                  Hold Off
-                </span>
-              ) : (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary border border-border text-foreground text-[10px] font-bold">
-                  Okay to Sing
-                </span>
-              )}
+              playStat.daysSincePlayed >= 45
+                ? "Ready to Pick"
+                : playStat.daysSincePlayed <= 14
+                ? "Hold Off"
+                : "Okay to Sing"}
             </div>
           </div>
         </div>
