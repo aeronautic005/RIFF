@@ -481,9 +481,9 @@ export default function SetlistsPage() {
                   {/* RIGHT CUE SHEET: Clean Roster Credits + Connected Tracklist + Actions */}
                   <div className="flex-1 flex flex-col justify-between min-w-0">
                     <div className="p-5 sm:p-6 space-y-4">
-                      {/* Header Row: Crew Credits (Editorial, No Gray Boxes) + Utility Buttons */}
-                      <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-border/70">
-                        <div className="min-w-0 space-y-1.5">
+                      {/* Header Row: Swiss-Editorial Roster Credits (Zero Icons) + Utility Buttons */}
+                      <div className="flex items-start justify-between gap-3 pb-4 border-b border-border/70">
+                        <div className="min-w-0 space-y-2.5 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <Link
                               href={`/setlists/${setlist.id}`}
@@ -496,28 +496,40 @@ export default function SetlistsPage() {
                             </span>
                           </div>
 
-                          {/* Clean Typographic Crew Line */}
-                          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                            <span className="inline-flex items-center gap-1">
-                              <User className="w-3 h-3 text-primary/70 shrink-0" />
-                              <strong className="text-foreground font-bold">
+                          {/* Pure Typographic Crew Credits */}
+                          <div className="flex items-center flex-wrap gap-x-5 gap-y-2">
+                            <div className="leading-tight">
+                              <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                                Lead
+                              </div>
+                              <div className="text-xs font-extrabold text-foreground mt-0.5">
                                 {setlist.song_leader_name || "TBA"}
-                              </strong>
-                            </span>
+                              </div>
+                            </div>
+
                             {setlist.backup_singer_name && (
                               <>
-                                <span className="text-border">·</span>
-                                <span className="inline-flex items-center gap-1">
-                                  <Mic2 className="w-3 h-3 text-primary/70 shrink-0" />
-                                  <span>{setlist.backup_singer_name}</span>
-                                </span>
+                                <span className="h-6 w-px bg-border/80" />
+                                <div className="leading-tight">
+                                  <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                                    Backup
+                                  </div>
+                                  <div className="text-xs font-extrabold text-foreground mt-0.5">
+                                    {setlist.backup_singer_name}
+                                  </div>
+                                </div>
                               </>
                             )}
-                            <span className="text-border">·</span>
-                            <span className="inline-flex items-center gap-1">
-                              <Music2 className="w-3 h-3 text-primary/70 shrink-0" />
-                              <span>{setlist.drummer_name || "TBA"}</span>
-                            </span>
+
+                            <span className="h-6 w-px bg-border/80" />
+                            <div className="leading-tight">
+                              <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                                Drums
+                              </div>
+                              <div className="text-xs font-extrabold text-foreground mt-0.5">
+                                {setlist.drummer_name || "TBA"}
+                              </div>
+                            </div>
                           </div>
                         </div>
 
@@ -545,7 +557,7 @@ export default function SetlistsPage() {
                         </div>
                       </div>
 
-                      {/* Connected Vertical Cue Tracklist */}
+                      {/* Connected Vertical Cue Tracklist (Pure Typography, Zero Icons) */}
                       <div className="relative space-y-1">
                         {songs.length > 1 && (
                           <div className="pointer-events-none absolute left-[13px] top-4 bottom-4 w-px bg-border" />
@@ -566,18 +578,16 @@ export default function SetlistsPage() {
                                 <span className="font-bold text-foreground group-hover/song:text-primary truncate transition-colors">
                                   {song.title}
                                 </span>
-                                <span className="hidden sm:inline-flex items-center text-muted-foreground/75 shrink-0">
-                                  {isJoyful ? (
-                                    <Sun className="w-3 h-3" />
-                                  ) : (
-                                    <Feather className="w-3 h-3" />
-                                  )}
-                                </span>
                               </div>
 
-                              <span className="px-2.5 py-0.5 rounded-full bg-secondary group-hover/song:bg-primary group-hover/song:text-primary-foreground text-[11px] font-extrabold text-primary transition-colors shrink-0">
-                                {song.assigned_key}
-                              </span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                                  {isJoyful ? "Joyful" : "Worship"}
+                                </span>
+                                <span className="min-w-[30px] text-center px-2.5 py-0.5 rounded-full bg-secondary group-hover/song:bg-primary group-hover/song:text-primary-foreground text-[11px] font-extrabold text-primary transition-colors">
+                                  {song.assigned_key}
+                                </span>
+                              </div>
                             </Link>
                           )
                         })}
