@@ -414,7 +414,6 @@ export default function SetlistsPage() {
               const songs = setlist.songs || []
               const joyfulCount = songs.filter((s) => s.category === "joyful").length
               const worshipCount = songs.filter((s) => s.category === "worship").length
-              const keyProgression = songs.map((s) => s.assigned_key).filter(Boolean)
 
               return (
                 <div
@@ -446,15 +445,24 @@ export default function SetlistsPage() {
                       </span>
                     </div>
 
-                    {/* Bottom: Harmonic Key Journey & Call Time */}
-                    <div className="hidden sm:block w-full pt-3 border-t border-white/12 space-y-1.5">
-                      <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/60">
-                        Key Flow
+                    {/* Bottom: Sunday Call & Live Service Times */}
+                    <div className="hidden sm:block w-full pt-3 border-t border-white/12 space-y-2">
+                      <div className="leading-tight">
+                        <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/60">
+                          Rehearsal
+                        </div>
+                        <div className="text-xs font-extrabold text-white mt-0.5">
+                          9:00 AM
+                        </div>
                       </div>
-                      <div className="text-xs font-extrabold text-white tracking-wide truncate">
-                        {keyProgression.length > 0 ? keyProgression.join(" · ") : "—"}
+                      <div className="leading-tight">
+                        <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/60">
+                          Service
+                        </div>
+                        <div className="text-xs font-extrabold text-white mt-0.5">
+                          2:30 PM
+                        </div>
                       </div>
-                      <div className="text-[10px] text-blue-200/65">9:00 AM Call</div>
                     </div>
                   </div>
 
