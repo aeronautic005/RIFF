@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import Link from "next/link"
 import type { Song } from "@/types/database"
 import {
@@ -10,6 +10,8 @@ import {
   Sliders,
   Play,
   Square,
+  Volume2,
+  VolumeX,
 } from "lucide-react"
 
 const CHROMATIC_KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
@@ -44,24 +46,107 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
 
   const [selectedKeyIdx, setSelectedKeyIdx] = useState<number>(origIndex)
   const [isPulsingBpm, setIsPulsingBpm] = useState(false)
-  const [beatStep, setBeatStep] = useState(0)
+  const [isMuted, setIsMuted] = useState(false)
+  const [beatIndex, setBeatIndex] = useState<number>(-1) // 0..3 within a 4/4 bar
+  const [beatTick, setBeatTick] = useState<number>(0)
   const [activeSectionIdx, setActiveSectionIdx] = useState<number | null>(null)
+
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const isMutedRef = useRef(isMuted)
+
+  useEffect(() => {
+    isMutedRef.current = isMuted
+  }, [isMuted])
 
   useEffect(() => {
     setSelectedKeyIdx(origIndex)
     setIsPulsingBpm(false)
-    setBeatStep(0)
+    setBeatIndex(-1)
+    setBeatTick(0)
     setActiveSectionIdx(null)
   }, [song.id, origIndex])
 
-  // Real-time visual BPM pulse synced to exact song BPM
+  // Cleanup AudioContext on unmount
   useEffect(() => {
-    if (!isPulsingBpm || !song.bpm) return
-    const intervalMs = Math.max(240, Math.round(60000 / song.bpm))
-    const id = setInterval(() => {
-      setBeatStep((prev) => prev + 1)
-    }, intervalMs)
-    return () => clearInterval(id)
+    return () => {
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close().catch(() => {})
+      }
+    }
+  }, [])
+
+  // Zero-drift Web Audio API lookahead scheduler (sub-millisecond hardware clock)
+  useEffect(() => {
+    if (!isPulsingBpm || !song.bpm) {
+      setBeatIndex(-1)
+      return
+    }
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+
+    if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
+      audioCtxRef.current = new AudioCtx()
+    }
+    const ctx = audioCtxRef.current
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {})
+    }
+
+    const secondsPerBeat = 60 / song.bpm
+    const scheduleAheadTime = 0.1 // 100ms lookahead
+    const lookaheadMs = 25
+
+    let nextNoteTime = ctx.currentTime + 0.03
+    let currentBeat = 0
+    const visualTimeouts: ReturnType<typeof setTimeout>[] = []
+
+    const scheduleClick = (time: number, beatInBar: number) => {
+      if (!isMutedRef.current) {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+
+        // Crisp studio click: accented Beat 1 (1280 Hz), steady Beats 2-4 (880 Hz)
+        osc.type = "triangle"
+        osc.frequency.setValueAtTime(beatInBar === 0 ? 1280 : 880, time)
+
+        gain.gain.setValueAtTime(beatInBar === 0 ? 0.32 : 0.18, time)
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045)
+
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+
+        osc.start(time)
+        osc.stop(time + 0.05)
+      }
+
+      // Sync visual pulse precisely to the scheduled hardware audio timestamp
+      const delayMs = Math.max(0, (time - ctx.currentTime) * 1000)
+      const tid = setTimeout(() => {
+        setBeatIndex(beatInBar)
+        setBeatTick((t) => t + 1)
+      }, delayMs)
+      visualTimeouts.push(tid)
+    }
+
+    const scheduler = () => {
+      while (nextNoteTime < ctx.currentTime + scheduleAheadTime) {
+        scheduleClick(nextNoteTime, currentBeat % 4)
+        nextNoteTime += secondsPerBeat
+        currentBeat += 1
+      }
+    }
+
+    scheduler()
+    const timerId = setInterval(scheduler, lookaheadMs)
+
+    return () => {
+      clearInterval(timerId)
+      visualTimeouts.forEach(clearTimeout)
+      setBeatIndex(-1)
+    }
   }, [isPulsingBpm, song.bpm])
 
   const previewKey = CHROMATIC_KEYS[selectedKeyIdx] + (isMinor ? "m" : "")
@@ -113,19 +198,21 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                 strokeWidth="1.5"
                 strokeDasharray="2 4"
               />
-              {/* Inner instrument bezel */}
+              {/* Inner instrument bezel — pulses brighter on Beat 1 */}
               <circle
                 cx={cx}
                 cy={cy}
                 r="42"
                 fill="rgba(255,255,255,0.04)"
                 stroke={
-                  isPulsingBpm && beatStep % 2 === 1
-                    ? "rgba(96,165,250,0.65)"
+                  isPulsingBpm && beatIndex === 0
+                    ? "rgba(52,211,153,0.85)"
+                    : isPulsingBpm && beatIndex > 0
+                    ? "rgba(96,165,250,0.55)"
                     : "rgba(255,255,255,0.14)"
                 }
-                strokeWidth="1.5"
-                className="transition-colors duration-150"
+                strokeWidth={isPulsingBpm && beatIndex === 0 ? "2" : "1.5"}
+                className="transition-all duration-100"
               />
               {/* Active radial indicator vector */}
               <line
@@ -184,7 +271,7 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
             })}
           </div>
 
-          {/* Right Telemetry Identity + Live BPM Audio Visualizer */}
+          {/* Right Telemetry Identity + Drummer-Grade Web Audio Metronome Strip */}
           <div className="flex-1 min-w-0 w-full space-y-4 text-center sm:text-left">
             <div className="space-y-1">
               <div className="flex items-center justify-center sm:justify-between gap-2 flex-wrap">
@@ -209,23 +296,25 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
               <p className="text-xs text-blue-200/75 truncate">{song.artist}</p>
             </div>
 
-            {/* Interactive BPM Groove Visualizer Strip */}
-            <button
-              type="button"
-              disabled={!song.bpm}
-              onClick={() => setIsPulsingBpm((v) => !v)}
-              className={`w-full rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-3 transition cursor-pointer disabled:opacity-50 ${
+            {/* Zero-Drift Web Audio Metronome + Waveform Bar */}
+            <div
+              className={`w-full rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-2.5 transition ${
                 isPulsingBpm
                   ? "bg-white/12 border-blue-400/50"
-                  : "bg-white/[0.05] border-white/10 hover:bg-white/[0.09]"
+                  : "bg-white/[0.05] border-white/10"
               }`}
             >
-              <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                disabled={!song.bpm}
+                onClick={() => setIsPulsingBpm((v) => !v)}
+                className="flex items-center gap-2.5 cursor-pointer disabled:opacity-50 min-w-0"
+              >
                 <span
                   className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition ${
                     isPulsingBpm
                       ? "bg-white text-[#0B1B36]"
-                      : "bg-white/10 text-white"
+                      : "bg-white/10 hover:bg-white/20 text-white"
                   }`}
                 >
                   {isPulsingBpm ? (
@@ -235,28 +324,49 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                   )}
                 </span>
                 <div className="text-left leading-tight">
-                  <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/70">
-                    {isPulsingBpm ? "Live Groove" : "Feel Tempo"}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-extrabold text-white">
+                      {song.bpm ? `${song.bpm} BPM` : "Free Tempo"}
+                    </span>
                   </div>
-                  <div className="text-xs font-extrabold text-white mt-0.5">
-                    {song.bpm ? `${song.bpm} BPM` : "Free Tempo"}
+                  {/* 4/4 Beat Indicator Dots */}
+                  <div className="flex items-center gap-1 mt-1">
+                    {[0, 1, 2, 3].map((b) => {
+                      const isActiveBeat = isPulsingBpm && beatIndex === b
+                      return (
+                        <span
+                          key={b}
+                          className={`h-1.5 w-1.5 rounded-full transition-all duration-100 ${
+                            isActiveBeat
+                              ? b === 0
+                                ? "bg-emerald-400 scale-125"
+                                : "bg-blue-300 scale-125"
+                              : "bg-white/20"
+                          }`}
+                        />
+                      )
+                    })}
                   </div>
                 </div>
-              </div>
+              </button>
 
               {/* 14-Bar Precision Acoustic Waveform */}
-              <div className="flex items-center gap-[3px] h-7">
+              <div className="hidden xs:flex sm:flex items-center gap-[3px] h-7">
                 {WAVE_BASE_HEIGHTS.map((baseH, i) => {
                   const activeBoost = isPulsingBpm
-                    ? ((beatStep + i) % 3 === 0 ? 100 : Math.max(22, baseH - 18))
+                    ? (beatTick + i) % 3 === 0
+                      ? 100
+                      : Math.max(22, baseH - 18)
                     : Math.round(baseH * 0.55)
                   return (
                     <span
                       key={i}
                       style={{ height: `${Math.round((activeBoost / 100) * 26)}px` }}
-                      className={`w-[3px] rounded-full transition-all duration-150 ${
+                      className={`w-[3px] rounded-full transition-all duration-100 ${
                         isPulsingBpm
-                          ? (beatStep + i) % 4 === 0
+                          ? beatIndex === 0 && (beatTick + i) % 3 === 0
+                            ? "bg-emerald-300"
+                            : (beatTick + i) % 4 === 0
                             ? "bg-blue-300"
                             : "bg-white/80"
                           : "bg-white/30"
@@ -265,7 +375,22 @@ export function SongStudioInspector({ song }: SongStudioInspectorProps) {
                   )
                 })}
               </div>
-            </button>
+
+              {/* Audible Click Mute / Unmute Button */}
+              <button
+                type="button"
+                onClick={() => setIsMuted((m) => !m)}
+                aria-label={isMuted ? "Unmute click sound" : "Mute click sound"}
+                title={isMuted ? "Click muted (visual only)" : "Audible click active"}
+                className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition cursor-pointer ${
+                  isMuted
+                    ? "bg-white/5 text-blue-200/50 hover:text-white"
+                    : "bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              </button>
+            </div>
           </div>
         </div>
 
