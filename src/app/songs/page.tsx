@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSongs } from "@/lib/songs"
+import { StructureMap } from "@/components/structure/structure-map"
 import type { Song, SongCategory } from "@/types/database"
 import {
   Music,
@@ -12,24 +13,46 @@ import {
   Sun,
   Feather,
   ArrowUpRight,
-  Clock,
   X,
   Loader2,
   BarChart3,
-  LayoutGrid,
-  List,
   Disc3,
+  Minus,
+  RotateCcw,
+  ExternalLink,
+  Sliders,
 } from "lucide-react"
+
+const CHROMATIC_KEYS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+
+function transposeKeyName(baseKey: string, semitones: number): string {
+  const cleaned = baseKey.trim()
+  const isMinor = cleaned.endsWith("m")
+  const root = isMinor ? cleaned.slice(0, -1) : cleaned
+  const alias: Record<string, string> = {
+    "C#": "Db",
+    "D#": "Eb",
+    Gb: "F#",
+    "G#": "Ab",
+    "A#": "Bb",
+  }
+  const normalized = alias[root] || root
+  const idx = CHROMATIC_KEYS.indexOf(normalized)
+  if (idx === -1) return baseKey
+  const nextIdx = (idx + semitones + 120) % 12
+  return CHROMATIC_KEYS[nextIdx] + (isMinor ? "m" : "")
+}
 
 export default function SongsPage() {
   const [songs, setSongs] = useState<Song[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Filters & view mode
+  // Filters & interactive preview studio state
   const [search, setSearch] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<SongCategory | "all">("all")
   const [selectedKey, setSelectedKey] = useState<string>("all")
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [activeSongId, setActiveSongId] = useState<string | null>(null)
+  const [transposeOffset, setTransposeOffset] = useState<number>(0)
 
   useEffect(() => {
     async function load() {
@@ -77,6 +100,28 @@ export default function SongsPage() {
     () => songs.filter((s) => s.category === "worship").length,
     [songs]
   )
+
+  const activeSong = useMemo(() => {
+    if (filteredSongs.length === 0) return null
+    if (activeSongId) {
+      const found = filteredSongs.find((s) => s.id === activeSongId)
+      if (found) return found
+    }
+    return filteredSongs[0]
+  }, [filteredSongs, activeSongId])
+
+  const previewKey = activeSong
+    ? transposeKeyName(activeSong.original_key, transposeOffset)
+    : ""
+
+  const chordSnippetLines = useMemo(() => {
+    if (!activeSong?.lyrics) return []
+    return activeSong.lyrics
+      .split("\n")
+      .map((line: string) => line.trimEnd())
+      .filter((line: string) => line.trim().length > 0)
+      .slice(0, 6)
+  }, [activeSong])
 
   return (
     <AppShell>
@@ -291,40 +336,11 @@ export default function SongsPage() {
             ))}
           </div>
 
-          {/* Results Count + Grid / List Switcher */}
-          <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-            <span className="text-xs font-medium text-muted-foreground">
-              Showing <strong className="text-foreground">{filteredSongs.length}</strong> of{" "}
-              {songs.length}
-            </span>
-
-            <div className="inline-flex items-center rounded-full border border-border bg-card p-1 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                aria-label="Grid view"
-                className={`p-1.5 rounded-full transition cursor-pointer ${
-                  viewMode === "grid"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                aria-label="List view"
-                className={`p-1.5 rounded-full transition cursor-pointer ${
-                  viewMode === "list"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <List className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+          {/* Results Count */}
+          <span className="text-xs font-medium text-muted-foreground shrink-0">
+            Showing <strong className="text-foreground">{filteredSongs.length}</strong> of{" "}
+            {songs.length} songs
+          </span>
         </div>
 
         {/* Songs Display */}
@@ -355,146 +371,227 @@ export default function SongsPage() {
               Reset all filters
             </button>
           </div>
-        ) : viewMode === "grid" ? (
-          /* Die-Cut Sheet-Music Folder Catalog (3-Column Architectural Binder Grid) */
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 pt-1">
-            {filteredSongs.map((song, idx) => {
-              const isJoyful = song.category === "joyful"
-              const bpmValue = song.bpm || 90
-              const tempoPct = Math.max(
-                10,
-                Math.min(92, Math.round(((bpmValue - 55) / (145 - 55)) * 82 + 10))
-              )
-              const structure = song.default_structure || []
-              const visibleSections = structure.slice(0, 3)
-              const extraSections = Math.max(0, structure.length - visibleSections.length)
+        ) : (
+          /* Interactive Split-Studio Songbook: Index Shelf (Left) + Live Inspector & Key Transposer (Right) */
+          <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] gap-5 items-start">
+            {/* LEFT: Clean Architectural Song Index Shelf (No Card Grid) */}
+            <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs">
+              <div className="px-5 py-3.5 border-b border-border/70 bg-secondary/25 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+                <span>Catalog Index</span>
+                <span>Tempo · Key</span>
+              </div>
 
-              return (
-                <Link
-                  key={song.id}
-                  href={`/songs/${song.id}`}
-                  className="group flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  {/* Raised Die-Cut Folder Tab Row */}
-                  <div className="flex items-end justify-between gap-2 pr-2">
-                    <div className="inline-flex items-center gap-2 h-8 px-4 rounded-t-2xl bg-[#0F254A] text-white shadow-2xs">
-                      <span className="text-[11px] font-black tracking-wide">
-                        Key {song.original_key}
-                      </span>
-                      <span className="h-3 w-px bg-white/20" />
-                      <span className="text-[10px] font-bold tracking-wider text-blue-200/80">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    </div>
+              <div className="divide-y divide-border/60">
+                {filteredSongs.map((song, idx) => {
+                  const isSelected = activeSong?.id === song.id
+                  const isJoyful = song.category === "joyful"
 
-                    <span className="pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground truncate">
-                      {song.language} · {isJoyful ? "Joyful" : "Worship"}
-                    </span>
-                  </div>
+                  return (
+                    <button
+                      key={song.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveSongId(song.id)
+                        setTransposeOffset(0)
+                      }}
+                      className={`w-full text-left px-5 py-3.5 flex items-center justify-between gap-3 transition-colors cursor-pointer relative ${
+                        isSelected
+                          ? "bg-[#0F254A]/[0.06]"
+                          : "hover:bg-secondary/35"
+                      }`}
+                    >
+                      {isSelected && (
+                        <span className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[#0F254A]" />
+                      )}
 
-                  {/* Seamless White Sheet-Music Folder Body */}
-                  <div className="flex-1 rounded-b-3xl rounded-tr-3xl rounded-tl-none border border-border bg-card group-hover:border-primary/50 group-hover:shadow-[0_12px_28px_rgba(15,37,74,0.08)] p-5 sm:p-6 shadow-xs transition-all flex flex-col justify-between gap-5">
-                    {/* Title, Artist & Action Arrow */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
-                        <h2 className="font-extrabold text-base sm:text-lg tracking-tight text-foreground group-hover:text-primary transition-colors truncate">
-                          {song.title}
-                        </h2>
-                        <p className="text-xs font-medium text-muted-foreground truncate">
-                          {song.artist}
-                        </p>
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`text-[11px] font-extrabold w-6 shrink-0 ${
+                            isSelected ? "text-[#0F254A]" : "text-muted-foreground"
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                              className={`text-sm font-bold truncate ${
+                                isSelected ? "text-[#0F254A]" : "text-foreground"
+                              }`}
+                            >
+                              {song.title}
+                            </span>
+                            <span className="hidden sm:inline text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                              {isJoyful ? "Joyful" : "Worship"}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {song.artist} · {song.language}
+                          </p>
+                        </div>
                       </div>
 
-                      <span className="h-8 w-8 rounded-full border border-border bg-secondary/40 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary flex items-center justify-center text-muted-foreground transition-all shrink-0">
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </span>
-                    </div>
-
-                    {/* Arrangement Micro-Blueprint Strip */}
-                    {visibleSections.length > 0 && (
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {visibleSections.map((sec, sIdx) => (
-                          <span
-                            key={sec.id || sIdx}
-                            className="px-2.5 py-0.5 rounded-full bg-secondary/70 border border-border/70 text-[10px] font-semibold text-foreground"
-                          >
-                            {sec.name}
-                          </span>
-                        ))}
-                        {extraSections > 0 && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-muted-foreground">
-                            +{extraSections}
+                      <div className="flex items-center gap-3 shrink-0">
+                        {song.bpm && (
+                          <span className="hidden sm:inline text-[11px] font-semibold text-muted-foreground">
+                            {song.bpm} BPM
                           </span>
                         )}
-                      </div>
-                    )}
-
-                    {/* Bottom Precision Tempo Ruler */}
-                    <div className="pt-3.5 border-t border-border/70 flex items-center gap-3">
-                      <div className="relative h-1.5 flex-1 rounded-full bg-secondary flex items-center">
-                        <div
-                          style={{ width: `${tempoPct}%` }}
-                          className="h-full rounded-full bg-[#0F254A]/20 group-hover:bg-[#0F254A]/35 transition-colors"
-                        />
                         <span
-                          style={{ left: `calc(${tempoPct}% - 4px)` }}
-                          className="absolute h-2.5 w-2.5 rounded-full bg-[#0F254A] ring-2 ring-card shadow-2xs"
-                        />
-                      </div>
-                      <span className="text-[11px] font-extrabold text-foreground shrink-0">
-                        {song.bpm ? `${song.bpm} BPM` : "Free"}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        ) : (
-          /* Clean Studio Master Sheet List View (Zero Icon Clutter) */
-          <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs divide-y divide-border/70">
-            {filteredSongs.map((song, idx) => {
-              const isJoyful = song.category === "joyful"
-              return (
-                <Link
-                  key={song.id}
-                  href={`/songs/${song.id}`}
-                  className="group flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-secondary/30 transition-colors"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="text-[11px] font-extrabold text-muted-foreground w-6 shrink-0">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors truncate">
-                          {song.title}
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-                          {song.language}
+                          className={`h-8 w-8 rounded-full text-xs font-extrabold flex items-center justify-center transition-colors ${
+                            isSelected
+                              ? "bg-[#0F254A] text-white shadow-xs"
+                              : "bg-secondary text-foreground"
+                          }`}
+                        >
+                          {song.original_key}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* RIGHT: Live Song Quick-Inspector & Instant Key Transposer Studio */}
+            {activeSong && (
+              <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-xs flex flex-col">
+                {/* Top Deep Navy Song Stage Header + Live Key Transposer */}
+                <div className="bg-[#0F254A] text-white p-6 space-y-5">
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
+                      {activeSong.language} ·{" "}
+                      {activeSong.category === "joyful" ? "Joyful Praise" : "Worship Flow"}
+                      {activeSong.bpm ? ` · ${activeSong.bpm} BPM` : ""}
                     </div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+                      {activeSong.title}
+                    </h2>
+                    <p className="text-xs text-blue-100/80">{activeSong.artist}</p>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      {isJoyful ? "Joyful" : "Worship"}
-                    </span>
-                    {song.bpm && (
-                      <span className="hidden sm:inline-block text-xs text-muted-foreground font-semibold min-w-[60px] text-right">
-                        {song.bpm} BPM
-                      </span>
-                    )}
-                    <span className="h-8 w-8 rounded-full bg-primary text-primary-foreground text-xs font-extrabold flex items-center justify-center shadow-2xs">
-                      {song.original_key}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  {/* Interactive Instant Key Transposer Strip */}
+                  <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="leading-tight">
+                      <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
+                        {transposeOffset === 0
+                          ? "Original Key"
+                          : `Transposed (${transposeOffset > 0 ? `+${transposeOffset}` : transposeOffset})`}
+                      </div>
+                      <div className="text-lg font-black tracking-tight text-white mt-0.5">
+                        Key {previewKey}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTransposeOffset((v) => v - 1)}
+                        aria-label="Transpose down half step"
+                        className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTransposeOffset((v) => v + 1)}
+                        aria-label="Transpose up half step"
+                        className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                      {transposeOffset !== 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setTransposeOffset(0)}
+                          aria-label="Reset to original key"
+                          title="Reset to original key"
+                          className="h-8 px-2.5 rounded-full bg-white text-[#0F254A] text-[10px] font-extrabold inline-flex items-center gap-1 hover:bg-blue-50 transition cursor-pointer ml-1"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Orig</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </Link>
-              )
-            })}
+                </div>
+
+                {/* Middle: Arrangement Blueprint + Chord Sheet Snippet */}
+                <div className="p-6 space-y-5">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+                        Arrangement Blueprint
+                      </span>
+                      <span className="text-[11px] font-semibold text-muted-foreground">
+                        {(activeSong.default_structure || []).length} sections
+                      </span>
+                    </div>
+
+                    {activeSong.default_structure && activeSong.default_structure.length > 0 ? (
+                      <StructureMap
+                        sections={activeSong.default_structure}
+                        size="sm"
+                        bpm={activeSong.bpm}
+                      />
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        No arrangement blueprint configured yet.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Quick Chord / Lyric Preview */}
+                  <div className="space-y-2 pt-4 border-t border-border/70">
+                    <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+                      Chord Sheet Preview
+                    </span>
+                    {chordSnippetLines.length > 0 ? (
+                      <pre className="p-3.5 rounded-2xl bg-secondary/45 border border-border/70 text-[11px] font-mono text-foreground leading-relaxed overflow-x-auto whitespace-pre-wrap">
+                        {chordSnippetLines.join("\n")}
+                      </pre>
+                    ) : (
+                      <div className="p-3.5 rounded-2xl bg-secondary/35 border border-dashed border-border text-xs text-muted-foreground">
+                        Open the song sheet to view or add chords and lyrics.
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Bottom Direct Studio Actions */}
+                <div className="px-6 py-4 bg-secondary/20 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/songs/${activeSong.id}/structure`}
+                      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
+                    >
+                      <Sliders className="w-3.5 h-3.5 text-muted-foreground" />
+                      <span>Blueprint</span>
+                    </Link>
+
+                    {activeSong.reference_url && (
+                      <a
+                        href={activeSong.reference_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
+                      >
+                        <span>Video</span>
+                        <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                      </a>
+                    )}
+                  </div>
+
+                  <Link
+                    href={`/songs/${activeSong.id}`}
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-2xs"
+                  >
+                    <span>Open Chord Sheet</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
