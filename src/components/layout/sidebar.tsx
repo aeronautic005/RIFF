@@ -106,7 +106,7 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0F254A] text-white border-r border-[#1B3A6B]">
       {/* Top Brand Lockup (Jobgio-style clean horizontal logo + wordmark) */}
-      <div className="px-5 py-5 border-b border-white/10 shrink-0 flex items-center justify-between gap-2">
+      <div className="px-5 py-4 border-b border-white/10 shrink-0 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={onCloseMobile}
@@ -135,7 +135,10 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
       </div>
 
       {/* Categorized Navigation */}
-      <nav aria-label="Main Sidebar Navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <nav
+        aria-label="Main Sidebar Navigation"
+        className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-3 py-3 space-y-3.5"
+      >
         {NAV_GROUPS.map((group) => (
           <div key={group.title} className="space-y-1">
             <div className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-blue-200/55">
