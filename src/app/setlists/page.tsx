@@ -474,7 +474,15 @@ export default function SetlistsPage() {
                       <div className="absolute -top-[2px] -left-[2px] w-6 h-[12px] bg-background" />
                     </div>
 
-                    <div className="h-[calc(100%-24px)] border-l border-dashed border-border/90" />
+                    {/* Crisp DPI-Safe Ticket Tear Perforation Line */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-3 bottom-3 -left-[1px] w-[2px]"
+                      style={{
+                        backgroundImage:
+                          "repeating-linear-gradient(to bottom, #CBD5E1 0px, #CBD5E1 4px, transparent 4px, transparent 9px)",
+                      }}
+                    />
 
                     {/* Bottom Open Cutout Notch */}
                     <div className="pointer-events-none absolute -bottom-[11px] -left-[10px] h-5 w-5">
