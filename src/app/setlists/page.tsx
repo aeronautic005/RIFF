@@ -23,6 +23,7 @@ import {
   Music2,
 } from "lucide-react"
 import { AppShell } from "@/components/layout/app-shell"
+import { StatBentoCard } from "@/components/layout/stat-bento-card"
 import { getSetlists, duplicateSetlist, type FullSetlist } from "@/lib/setlists"
 import { SetlistStatusBadge } from "@/components/setlist/setlist-status-badge"
 
@@ -182,117 +183,68 @@ export default function SetlistsPage() {
           </div>
 
           {/* Right: Interactive 2x2 Clickable Stat Bento Grid */}
-          {/* Right: 2x2 Architectural Numeral-Well Bento Grid */}
+          {/* Right: 2x2 Unified Sculpted Stat Bento Grid */}
           <div className="grid grid-cols-2 gap-3.5">
-            {(
-              [
-                {
-                  id: "all",
-                  index: "01",
-                  title: "Total Setlists",
-                  sub: "All recorded Sundays",
-                  value: setlists.length,
-                  isActive: statusFilter === "all" && timeFilter === "all",
-                  onClick: () => {
-                    setStatusFilter("all")
-                    setTimeFilter("all")
-                  },
-                },
-                {
-                  id: "upcoming",
-                  index: "02",
-                  title: "Upcoming",
-                  sub: "Scheduled ahead",
-                  value: upcomingCount,
-                  isActive: timeFilter === "upcoming",
-                  onClick: () => {
-                    setStatusFilter("all")
-                    setTimeFilter("upcoming")
-                  },
-                },
-                {
-                  id: "published",
-                  index: "03",
-                  title: "Published",
-                  sub: "Shared with team",
-                  value: publishedCount,
-                  isActive: statusFilter === "published",
-                  onClick: () => {
-                    setStatusFilter("published")
-                    setTimeFilter("all")
-                  },
-                },
-                {
-                  id: "drafts",
-                  index: "04",
-                  title: "Drafts",
-                  sub: "In preparation",
-                  value: draftsCount,
-                  isActive: statusFilter === "draft",
-                  onClick: () => {
-                    setStatusFilter("draft")
-                    setTimeFilter("all")
-                  },
-                },
-              ] as const
-            ).map((tile) => (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={tile.onClick}
-                className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                  tile.isActive
-                    ? "border-primary bg-card ring-2 ring-primary/10"
-                    : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                {/* Top Row: Editorial Index + Interactive Filter State */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-extrabold tracking-[0.16em] text-muted-foreground/75">
-                    {tile.index}
-                  </span>
-
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                      tile.isActive
-                        ? "text-[#0F254A]"
-                        : "text-muted-foreground/70 group-hover:text-foreground"
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                        tile.isActive
-                          ? "bg-[#0F254A]"
-                          : "bg-border group-hover:bg-primary/50"
-                      }`}
-                    />
-                    <span>{tile.isActive ? "Active" : "Filter"}</span>
-                  </span>
-                </div>
-
-                {/* Bottom Row: Title & Subtitle (Left) + Tactile Numeral Well (Right) */}
-                <div className="flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-xs sm:text-sm font-extrabold text-foreground leading-tight truncate">
-                      {tile.title}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                      {tile.sub}
-                    </div>
-                  </div>
-
-                  <span
-                    className={`min-w-[52px] h-12 px-3 rounded-2xl flex items-center justify-center text-2xl font-black tracking-tight shrink-0 transition-all ${
-                      tile.isActive
-                        ? "bg-[#0F254A] text-white shadow-sm"
-                        : "bg-secondary/75 text-[#0F254A] group-hover:bg-secondary"
-                    }`}
-                  >
-                    {tile.value}
-                  </span>
-                </div>
-              </button>
-            ))}
+            <StatBentoCard
+              index="01"
+              title="Total Setlists"
+              sub="All recorded Sundays"
+              value={setlists.length}
+              ratioPct={setlists.length > 0 ? 100 : 0}
+              isActive={statusFilter === "all" && timeFilter === "all"}
+              onClick={() => {
+                setStatusFilter("all")
+                setTimeFilter("all")
+              }}
+            />
+            <StatBentoCard
+              index="02"
+              title="Upcoming"
+              sub="Scheduled ahead"
+              value={upcomingCount}
+              ratioPct={
+                setlists.length > 0
+                  ? Math.round((upcomingCount / setlists.length) * 100)
+                  : 0
+              }
+              isActive={timeFilter === "upcoming"}
+              onClick={() => {
+                setStatusFilter("all")
+                setTimeFilter("upcoming")
+              }}
+            />
+            <StatBentoCard
+              index="03"
+              title="Published"
+              sub="Shared with team"
+              value={publishedCount}
+              ratioPct={
+                setlists.length > 0
+                  ? Math.round((publishedCount / setlists.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "published"}
+              onClick={() => {
+                setStatusFilter("published")
+                setTimeFilter("all")
+              }}
+            />
+            <StatBentoCard
+              index="04"
+              title="Drafts"
+              sub="In preparation"
+              value={draftsCount}
+              ratioPct={
+                setlists.length > 0
+                  ? Math.round((draftsCount / setlists.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "draft"}
+              onClick={() => {
+                setStatusFilter("draft")
+                setTimeFilter("all")
+              }}
+            />
           </div>
         </div>
 

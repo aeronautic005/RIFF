@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
+import { StatBentoCard } from "@/components/layout/stat-bento-card"
 import { getSongs } from "@/lib/songs"
 import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
 import { SongStudioInspector } from "@/components/songs/song-studio-inspector"
@@ -162,120 +163,52 @@ export default function SongsPage() {
             </div>
           </div>
 
-          {/* Right: 2x2 Interactive Circular Disc-Well Bento Grid (Zero Icons) */}
+          {/* Right: 2x2 Unified Sculpted Stat Bento Grid */}
           <div className="grid grid-cols-2 gap-3.5">
-            {(
-              [
-                {
-                  id: "all",
-                  index: "01",
-                  title: "All Songs",
-                  sub: "Complete repertoire",
-                  value: songs.length,
-                  statusLabel:
-                    selectedCategory === "all" && selectedKey === "all"
-                      ? "Active"
-                      : "Filter",
-                  isActive: selectedCategory === "all" && selectedKey === "all",
-                  onClick: () => {
-                    setSelectedCategory("all")
-                    setSelectedKey("all")
-                  },
-                },
-                {
-                  id: "joyful",
-                  index: "02",
-                  title: "Joyful Praise",
-                  sub: "Upbeat openers",
-                  value: joyfulCount,
-                  statusLabel: selectedCategory === "joyful" ? "Active" : "Filter",
-                  isActive: selectedCategory === "joyful",
-                  onClick: () => setSelectedCategory("joyful"),
-                },
-                {
-                  id: "worship",
-                  index: "03",
-                  title: "Worship Flow",
-                  sub: "Adoration & prayer",
-                  value: worshipCount,
-                  statusLabel: selectedCategory === "worship" ? "Active" : "Filter",
-                  isActive: selectedCategory === "worship",
-                  onClick: () => setSelectedCategory("worship"),
-                },
-                {
-                  id: "keys",
-                  index: "04",
-                  title: "Musical Keys",
-                  sub: selectedKey === "all" ? "Across catalog" : "Click to clear key",
-                  value: availableKeys.length,
-                  statusLabel: selectedKey === "all" ? "Reset" : `Key ${selectedKey}`,
-                  isActive: selectedKey !== "all",
-                  onClick: () => setSelectedKey("all"),
-                },
-              ] as const
-            ).map((tile) => (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={tile.onClick}
-                className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                  tile.isActive
-                    ? "border-primary bg-card ring-2 ring-primary/10"
-                    : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                {/* Top Row: Interactive Status Pill (Left) + Editorial Index (Right) */}
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-colors ${
-                      tile.isActive
-                        ? "bg-secondary/80 border-primary/25 text-[#0F254A]"
-                        : "bg-secondary/40 border-border/70 text-muted-foreground group-hover:text-foreground"
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                        tile.isActive
-                          ? "bg-[#0F254A]"
-                          : "bg-border group-hover:bg-primary/50"
-                      }`}
-                    />
-                    <span>{tile.statusLabel}</span>
-                  </span>
-
-                  <span className="text-[11px] font-extrabold tracking-[0.16em] text-muted-foreground/65">
-                    {tile.index}
-                  </span>
-                </div>
-
-                {/* Bottom Row: Title & Subtitle (Left) + Circular Vinyl-Disc Numeral Well (Right) */}
-                <div className="flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-xs sm:text-sm font-extrabold text-foreground leading-tight truncate">
-                      {tile.title}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
-                      {tile.sub}
-                    </div>
-                  </div>
-
-                  <span
-                    className={`relative h-12 w-12 rounded-full flex items-center justify-center text-xl font-black tracking-tight shrink-0 transition-all ${
-                      tile.isActive
-                        ? "bg-[#0F254A] text-white shadow-sm"
-                        : "bg-secondary/75 text-[#0F254A] group-hover:bg-secondary"
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none absolute inset-1 rounded-full border ${
-                        tile.isActive ? "border-white/15" : "border-[#0F254A]/10"
-                      }`}
-                    />
-                    <span className="relative">{tile.value}</span>
-                  </span>
-                </div>
-              </button>
-            ))}
+            <StatBentoCard
+              index="01"
+              title="All Songs"
+              sub="Complete repertoire"
+              value={songs.length}
+              ratioPct={songs.length > 0 ? 100 : 0}
+              isActive={selectedCategory === "all" && selectedKey === "all"}
+              onClick={() => {
+                setSelectedCategory("all")
+                setSelectedKey("all")
+              }}
+            />
+            <StatBentoCard
+              index="02"
+              title="Joyful Praise"
+              sub="Upbeat openers"
+              value={joyfulCount}
+              ratioPct={
+                songs.length > 0 ? Math.round((joyfulCount / songs.length) * 100) : 0
+              }
+              isActive={selectedCategory === "joyful"}
+              onClick={() => setSelectedCategory("joyful")}
+            />
+            <StatBentoCard
+              index="03"
+              title="Worship Flow"
+              sub="Adoration & prayer"
+              value={worshipCount}
+              ratioPct={
+                songs.length > 0 ? Math.round((worshipCount / songs.length) * 100) : 0
+              }
+              isActive={selectedCategory === "worship"}
+              onClick={() => setSelectedCategory("worship")}
+            />
+            <StatBentoCard
+              index="04"
+              title="Musical Keys"
+              sub={selectedKey === "all" ? "Across catalog" : "Click to clear key"}
+              value={availableKeys.length}
+              ratioPct={Math.round((availableKeys.length / 12) * 100)}
+              statusLabel={selectedKey !== "all" ? `Key ${selectedKey}` : undefined}
+              isActive={selectedKey !== "all"}
+              onClick={() => setSelectedKey("all")}
+            />
           </div>
         </div>
 
