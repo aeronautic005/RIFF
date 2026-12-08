@@ -182,126 +182,126 @@ export default function SetlistsPage() {
           </div>
 
           {/* Right: Interactive 2x2 Clickable Stat Bento Grid */}
+          {/* Right: 2x2 Swiss-Editorial Interactive Stat Bento Grid (Zero Icons) */}
           <div className="grid grid-cols-2 gap-3.5">
-            {/* Tile 1: Total Setlists */}
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("all")
-                setTimeFilter("all")
-              }}
-              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "all" && timeFilter === "all"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Layers className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  All
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {setlists.length}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Total Setlists</div>
-                <div className="text-[11px] text-muted-foreground">All recorded Sundays</div>
-              </div>
-            </button>
+            {(
+              [
+                {
+                  id: "all",
+                  tag: "All",
+                  title: "Total Setlists",
+                  sub: "All recorded Sundays",
+                  value: setlists.length,
+                  pct: setlists.length > 0 ? 100 : 0,
+                  isActive: statusFilter === "all" && timeFilter === "all",
+                  onClick: () => {
+                    setStatusFilter("all")
+                    setTimeFilter("all")
+                  },
+                },
+                {
+                  id: "upcoming",
+                  tag: "Ahead",
+                  title: "Upcoming",
+                  sub: "Scheduled ahead",
+                  value: upcomingCount,
+                  pct:
+                    setlists.length > 0
+                      ? Math.round((upcomingCount / setlists.length) * 100)
+                      : 0,
+                  isActive: timeFilter === "upcoming",
+                  onClick: () => {
+                    setStatusFilter("all")
+                    setTimeFilter("upcoming")
+                  },
+                },
+                {
+                  id: "published",
+                  tag: "Live",
+                  title: "Published",
+                  sub: "Shared with team",
+                  value: publishedCount,
+                  pct:
+                    setlists.length > 0
+                      ? Math.round((publishedCount / setlists.length) * 100)
+                      : 0,
+                  isActive: statusFilter === "published",
+                  onClick: () => {
+                    setStatusFilter("published")
+                    setTimeFilter("all")
+                  },
+                },
+                {
+                  id: "drafts",
+                  tag: "WIP",
+                  title: "Drafts",
+                  sub: "In preparation",
+                  value: draftsCount,
+                  pct:
+                    setlists.length > 0
+                      ? Math.round((draftsCount / setlists.length) * 100)
+                      : 0,
+                  isActive: statusFilter === "draft",
+                  onClick: () => {
+                    setStatusFilter("draft")
+                    setTimeFilter("all")
+                  },
+                },
+              ] as const
+            ).map((tile) => (
+              <button
+                key={tile.id}
+                type="button"
+                onClick={tile.onClick}
+                className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                  tile.isActive
+                    ? "border-primary bg-card ring-2 ring-primary/10"
+                    : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                {/* Top: Editorial Title + Micro Tag */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 transition-colors ${
+                        tile.isActive
+                          ? "bg-[#0F254A]"
+                          : "bg-border group-hover:bg-primary/50"
+                      }`}
+                    />
+                    <span className="text-xs font-extrabold text-foreground truncate">
+                      {tile.title}
+                    </span>
+                  </span>
 
-            {/* Tile 2: Upcoming */}
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("all")
-                setTimeFilter("upcoming")
-              }}
-              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                timeFilter === "upcoming"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Clock className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Ahead
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {upcomingCount}
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground shrink-0">
+                    {tile.tag}
+                  </span>
                 </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Upcoming</div>
-                <div className="text-[11px] text-muted-foreground">Scheduled ahead</div>
-              </div>
-            </button>
 
-            {/* Tile 3: Published */}
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("published")
-                setTimeFilter("all")
-              }}
-              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "published"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <CheckCircle2 className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Live
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {publishedCount}
+                {/* Middle: Sculptural Oversized Numeral + Subtitle */}
+                <div className="space-y-1">
+                  <div className="text-4xl font-black tracking-tighter text-[#0F254A] leading-none">
+                    {tile.value}
+                  </div>
+                  <div className="text-[11px] font-medium text-muted-foreground truncate">
+                    {tile.sub}
+                  </div>
                 </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Published</div>
-                <div className="text-[11px] text-muted-foreground">Shared with team</div>
-              </div>
-            </button>
 
-            {/* Tile 4: Drafts */}
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("draft")
-                setTimeFilter("all")
-              }}
-              className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "draft"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <PenLine className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  WIP
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {draftsCount}
+                {/* Bottom: Razor-Thin Live Ratio Bar */}
+                <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
+                  <div
+                    style={{ width: `${tile.pct}%` }}
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      tile.isActive
+                        ? "bg-[#0F254A]"
+                        : "bg-[#0F254A]/30 group-hover:bg-[#0F254A]/60"
+                    }`}
+                  />
                 </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Drafts</div>
-                <div className="text-[11px] text-muted-foreground">In preparation</div>
-              </div>
-            </button>
+              </button>
+            ))}
           </div>
         </div>
 
