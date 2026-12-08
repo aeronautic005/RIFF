@@ -117,14 +117,9 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
             alt="RIFF Logo"
             className="h-10 w-10 object-contain shrink-0 transition-transform group-hover:scale-105"
           />
-          <div className="flex flex-col items-start leading-none">
-            <span className="text-[22px] font-black tracking-[0.14em] text-white leading-none">
-              RIFF
-            </span>
-            <span className="text-[8px] font-bold uppercase tracking-[0.18em] text-blue-200/70 mt-1 leading-none">
-              Music Team
-            </span>
-          </div>
+          <span className="text-[22px] font-black tracking-[0.14em] text-white leading-none">
+            RIFF
+          </span>
         </Link>
 
         {onCloseMobile && (
