@@ -27,6 +27,7 @@ export function StatBentoCard({
   const clampedPct = Math.max(0, Math.min(100, Math.round(ratioPct)))
   const activeBars =
     value === 0 ? 0 : Math.max(1, Math.round((clampedPct / 100) * BAR_PATTERN.length))
+  const slotIndex = Math.max(0, Math.min(3, (parseInt(index, 10) || 1) - 1))
 
   return (
     <button
@@ -38,11 +39,25 @@ export function StatBentoCard({
           : "border-border hover:border-primary/40"
       }`}
     >
-      {/* Top Row: Editorial Index (Left) + Subtle Active Indicator (Right) */}
+      {/* Top Row: Minimal 4-Pip Position Indicator (Left) + Subtle Active Indicator (Right) */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-extrabold tracking-[0.16em] text-muted-foreground/75">
-          {index}
-        </span>
+        <div aria-hidden="true" className="inline-flex items-center gap-1">
+          {[0, 1, 2, 3].map((dotIdx) => {
+            const isCurrentSlot = dotIdx === slotIndex
+            return (
+              <span
+                key={dotIdx}
+                className={`h-1.5 rounded-full transition-all duration-200 ${
+                  isCurrentSlot
+                    ? isActive
+                      ? "w-4 bg-[#0F254A]"
+                      : "w-3.5 bg-[#0F254A]/65 group-hover:bg-[#0F254A]"
+                    : "w-1.5 bg-border"
+                }`}
+              />
+            )
+          })}
+        </div>
 
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors ${
