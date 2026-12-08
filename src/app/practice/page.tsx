@@ -15,6 +15,7 @@ import { StructureMap } from "@/components/structure/structure-map"
 import { PracticeCheckinBadge } from "@/components/practice/practice-checkin-badge"
 import { PracticeReminderCard } from "@/components/practice/practice-reminder-card"
 import { LiquidReadinessGauge } from "@/components/practice/liquid-readiness-gauge"
+import { PracticeTempoTrainer } from "@/components/practice/practice-tempo-trainer"
 import {
   CalendarDays,
   Clock,
@@ -516,6 +517,7 @@ export default function IndividualPracticeHubPage() {
                     activeVisibleIdx >= 0 && activeVisibleIdx < visibleSongs.length - 1
 
                   return (
+                    <div className="space-y-4">
                     <div className="rounded-3xl border border-border bg-card shadow-xs overflow-hidden flex flex-col">
                       {/* Workbench Header */}
                       <div className="p-6 space-y-5">
@@ -661,6 +663,17 @@ export default function IndividualPracticeHubPage() {
                         )}
                       </div>
                     </div>
+
+                    {/* 3. INTERACTIVE TEMPO TRAINER & SECTION DRILL DECK (own practice only) */}
+                    {isViewingSelf && (
+                      <PracticeTempoTrainer
+                        songId={activeSong.song_id}
+                        songTitle={activeSong.title}
+                        baseBpm={activeSong.bpm}
+                        sections={structure}
+                      />
+                    )}
+                  </div>
                   )
                 })()}
               </>
