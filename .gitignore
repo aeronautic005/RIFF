@@ -41,3 +41,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local docs & generated agent instructions
+AGENTS.md
+CONCEPT_AND_SPECIFICATION.md
+DEPLOYMENT.md
