@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils"
 interface NavItem {
   label: string
   href: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
 }
 
 interface NavGroup {
@@ -104,20 +104,20 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
   }
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-card text-foreground border-r border-border">
-      {/* Top Brand Lockup (Pure White Sidebar + Deep Navy RIFF Lockup) */}
-      <div className="px-5 py-4 border-b border-border/70 shrink-0 flex items-center justify-between gap-2">
+    <div className="flex flex-col h-full bg-card text-foreground border-r border-border/80">
+      {/* Top Brand Lockup (Aligned h-14 Header + Crisp RIFF Lockup) */}
+      <div className="h-14 px-5 border-b border-border/60 shrink-0 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="inline-flex items-center gap-3 group"
+          className="inline-flex items-center gap-2.5 group"
         >
           <img
             src="/images/riff-icon-dark.png"
             alt="RIFF Logo"
-            className="h-9 w-9 object-contain shrink-0 transition-transform group-hover:scale-105"
+            className="h-8 w-8 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
           />
-          <span className="text-[21px] font-black tracking-[0.14em] text-[#0F254A] leading-none">
+          <span className="text-[19px] font-black tracking-[0.14em] text-[#0F254A] leading-none">
             RIFF
           </span>
         </Link>
@@ -127,21 +127,21 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition"
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         )}
       </div>
 
-      {/* Categorized Navigation (Clean Bare Icons + Solid Deep Navy Active Pill) */}
+      {/* Categorized Navigation (Modern Typography + Fine-Stroke Bare Icons) */}
       <nav
         aria-label="Main Sidebar Navigation"
-        className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-3.5 py-4 space-y-4"
+        className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-3.5 py-5 space-y-5"
       >
         {NAV_GROUPS.map((group) => (
-          <div key={group.title} className="space-y-1">
-            <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/75">
+          <div key={group.title} className="space-y-1.5">
+            <div className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
               {group.title}
             </div>
             <div className="space-y-0.5">
@@ -156,19 +156,22 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
                     onClick={onCloseMobile}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition-all",
+                      "group flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] tracking-[-0.01em] transition-all duration-150",
                       active
-                        ? "bg-[#0F254A] text-white font-semibold shadow-xs"
-                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/70 font-medium"
+                        ? "bg-[#0F254A] text-white font-semibold shadow-[0_4px_12px_rgba(15,37,74,0.16)]"
+                        : "text-slate-600 hover:text-[#0F254A] hover:bg-slate-100/85 font-medium"
                     )}
                   >
                     <Icon
+                      strokeWidth={active ? 2.15 : 1.75}
                       className={cn(
-                        "w-4 h-4 shrink-0 transition-colors",
-                        active ? "text-white" : "text-muted-foreground"
+                        "w-[17px] h-[17px] shrink-0 transition-colors",
+                        active
+                          ? "text-white"
+                          : "text-slate-400 group-hover:text-[#0F254A]"
                       )}
                     />
-                    <span className="truncate">{item.label}</span>
+                    <span className="truncate leading-none">{item.label}</span>
                   </Link>
                 )
               })}
@@ -178,14 +181,14 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
       </nav>
 
       {/* Bottom Log Out Button */}
-      <div className="p-3.5 border-t border-border/70 shrink-0">
+      <div className="p-3.5 border-t border-border/60 shrink-0">
         <button
           type="button"
           onClick={handleLogOut}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-border bg-secondary/40 text-foreground hover:bg-red-600 hover:border-red-600 hover:text-white transition-colors text-xs font-semibold cursor-pointer"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent text-slate-500 hover:text-red-600 hover:bg-red-50/80 hover:border-red-200/70 transition-all text-[13px] font-medium cursor-pointer"
         >
-          <LogOut className="w-4 h-4 shrink-0" />
-          <span>Log Out</span>
+          <LogOut className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
+          <span className="leading-none">Log Out</span>
         </button>
       </div>
     </div>
