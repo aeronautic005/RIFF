@@ -156,18 +156,25 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
                     onClick={onCloseMobile}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] tracking-[-0.01em] transition-all duration-150",
+                      "group relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] tracking-[-0.01em] transition-all duration-150",
                       active
-                        ? "bg-[#0F254A] text-white font-semibold shadow-[0_4px_12px_rgba(15,37,74,0.16)]"
-                        : "text-slate-600 hover:text-[#0F254A] hover:bg-slate-100/85 font-medium"
+                        ? "bg-[#EFF4FA] text-[#0F254A] font-semibold"
+                        : "text-slate-600 hover:text-[#0F254A] hover:bg-slate-100/80 font-medium"
                     )}
                   >
+                    {/* Flush Left Vertical Deep Navy Indicator Pill */}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-3.5 top-1/2 -translate-y-1/2 h-5 w-[3.5px] rounded-r-full bg-[#0F254A]"
+                      />
+                    )}
                     <Icon
-                      strokeWidth={active ? 2.15 : 1.75}
+                      strokeWidth={active ? 2.2 : 1.75}
                       className={cn(
                         "w-[17px] h-[17px] shrink-0 transition-colors",
                         active
-                          ? "text-white"
+                          ? "text-[#0F254A]"
                           : "text-slate-400 group-hover:text-[#0F254A]"
                       )}
                     />
