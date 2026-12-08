@@ -114,11 +114,11 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
         >
           <img
             src="/images/worshipflow-icon.png"
-            alt="WorshipFlow Logo"
+            alt="RIFF Logo"
             className="h-9 w-9 object-contain shrink-0 transition-transform group-hover:scale-105"
           />
           <span className="text-[19px] font-extrabold tracking-tight text-white leading-none">
-            WorshipFlow
+            RIFF
           </span>
         </Link>
 

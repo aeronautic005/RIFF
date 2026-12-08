@@ -14,7 +14,7 @@ export default function OfflinePage() {
         <div className="space-y-1.5">
           <h1 className="text-xl font-bold tracking-tight">You&apos;re Offline</h1>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            No internet connection detected. Don&apos;t worry — WorshipFlow caches your recent charts, practice notes, and stage structure maps locally.
+            No internet connection detected. Don&apos;t worry — RIFF caches your recent charts, practice notes, and stage structure maps locally.
           </p>
         </div>
 

@@ -73,7 +73,7 @@ export default function LoginPage() {
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-pink-500 text-white shadow-md mx-auto mb-2">
             <Music className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">WorshipFlow</h1>
+          <h1 className="text-2xl font-bold tracking-tight">RIFF</h1>
           <p className="text-xs text-muted-foreground">
             Sign in to access your weekly setlists, songs & rehearsal materials
           </p>

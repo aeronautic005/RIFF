@@ -15,13 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WorshipFlow — Church Music Team Companion",
+  title: "RIFF — Church Music Team Companion",
   description: "Setlists, chord charts, song structure blueprints, practice tracking, and live performance companion for church worship teams.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "WorshipFlow",
+    title: "RIFF",
   },
   icons: {
     icon: "/icons/icon.svg",

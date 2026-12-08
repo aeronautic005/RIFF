@@ -27,7 +27,7 @@ function getBreadcrumb(pathname: string): { parent: string; current: string } {
   if (pathname.startsWith("/admin/team")) return { parent: "Team", current: "Roster" }
   if (pathname.startsWith("/settings")) return { parent: "System", current: "Settings" }
   if (pathname.startsWith("/profile")) return { parent: "System", current: "Profile" }
-  return { parent: "WorshipFlow", current: "Overview" }
+  return { parent: "RIFF", current: "Overview" }
 }
 
 export function Header({ onOpenSidebar }: HeaderProps) {

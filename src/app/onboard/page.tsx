@@ -108,7 +108,7 @@ function OnboardContent() {
               Welcome to the Team, {name || "Musician"}!
             </h1>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Your WorshipFlow profile is ready for <strong>{instrument}</strong>. You&apos;re all set for home practice, Sunday 9:00 AM rehearsal, and 1:30 PM live service.
+              Your RIFF profile is ready for <strong>{instrument}</strong>. You&apos;re all set for home practice, Sunday 9:00 AM rehearsal, and 1:30 PM live service.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ function OnboardContent() {
             onClick={() => router.push("/")}
             className="w-full py-2.5 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Enter WorshipFlow Hub</span>
+            <span>Enter RIFF Hub</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -146,7 +146,7 @@ function OnboardContent() {
               <Music className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="text-sm font-bold leading-none">WorshipFlow Onboarding</h1>
+              <h1 className="text-sm font-bold leading-none">RIFF Onboarding</h1>
               <span className="text-[11px] text-muted-foreground">Step {step} of 3</span>
             </div>
           </div>
@@ -261,7 +261,7 @@ function OnboardContent() {
                 <span>Vocal Range &amp; Key Matching</span>
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Helps WorshipFlow AI recommend comfortable keys when you lead or sing backup.
+                Helps RIFF AI recommend comfortable keys when you lead or sing backup.
               </p>
             </div>
 
