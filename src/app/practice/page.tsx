@@ -33,6 +33,8 @@ import {
   Sparkles,
   X,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react"
 
 // Active logged-in member (defaults to Aeron — Drums until Auth login is enabled)
@@ -45,6 +47,7 @@ export default function IndividualPracticeHubPage() {
   const [statuses, setStatuses] = useState<PracticeStatusRecord[]>([])
   const [categoryTab, setCategoryTab] = useState<"all" | "joyful" | "worship">("all")
   const [statusFilter, setStatusFilter] = useState<"all" | PracticeStatusType>("all")
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -116,6 +119,19 @@ export default function IndividualPracticeHubPage() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songs, categoryTab, statusFilter, statuses, viewedMember.id, setlist?.id])
+
+  const activeSong = useMemo(() => {
+    if (visibleSongs.length === 0) return null
+    if (selectedSongId) {
+      const found = visibleSongs.find((s) => s.id === selectedSongId)
+      if (found) return found
+    }
+    return visibleSongs[0]
+  }, [visibleSongs, selectedSongId])
+
+  const activeVisibleIdx = activeSong
+    ? visibleSongs.findIndex((s) => s.id === activeSong.id)
+    : -1
 
   const renderReadOnlyStatusPill = (status: PracticeStatusType) => {
     if (status === "ready") {
@@ -391,15 +407,18 @@ export default function IndividualPracticeHubPage() {
           )}
         </div>
 
-        {/* Bottom Workspace: Rehearsal Song Deck + Steady Companion Rail */}
+        {/* Bottom Workspace: Horizontal Rehearsal Queue + Focused Practice Workbench + Liquid Preparedness */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start">
-          {/* LEFT: Status-Spined Rehearsal Cards */}
+          {/* LEFT: Horizontal Song Queue Ribbon + Single Focused Rehearsal Workbench */}
           <div className="space-y-4">
             {loading ? (
               <div className="space-y-4">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-40 rounded-3xl border border-border bg-card animate-pulse" />
-                ))}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-20 rounded-2xl border border-border bg-card animate-pulse" />
+                  ))}
+                </div>
+                <div className="h-64 rounded-3xl border border-border bg-card animate-pulse" />
               </div>
             ) : !setlist || visibleSongs.length === 0 ? (
               <div className="p-12 text-center text-xs text-muted-foreground border border-dashed border-border rounded-3xl bg-card space-y-2.5">
@@ -420,136 +439,216 @@ export default function IndividualPracticeHubPage() {
                 )}
               </div>
             ) : (
-              <div className="space-y-4">
-                {visibleSongs.map((song) => {
-                  const songOrder = songs.findIndex((s) => s.id === song.id) + 1
-                  const memberStatus = getMemberSongStatus(viewedMember.id, song.song_id)
-                  const isJoyful = song.category === "joyful"
+              <>
+                {/* 1. HORIZONTAL REHEARSAL QUEUE TRACK */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {visibleSongs.map((song) => {
+                    const songOrder = songs.findIndex((s) => s.id === song.id) + 1
+                    const st = getMemberSongStatus(viewedMember.id, song.song_id)
+                    const isSelected = activeSong?.id === song.id
+                    const dotColor =
+                      st === "ready"
+                        ? "bg-emerald-500"
+                        : st === "needs_work"
+                        ? "bg-amber-400"
+                        : "bg-red-500"
 
-                  // Compact Read-Only Card when viewing a teammate
-                  if (!isViewingSelf) {
                     return (
-                      <div
+                      <button
                         key={song.id}
-                        className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs"
+                        type="button"
+                        onClick={() => setSelectedSongId(song.id)}
+                        className={`group text-left rounded-2xl border p-3.5 transition-all cursor-pointer flex items-center justify-between gap-2.5 shadow-2xs ${
+                          isSelected
+                            ? "bg-[#0F254A] border-[#0F254A] text-white shadow-sm"
+                            : "bg-card border-border text-foreground hover:border-primary/45"
+                        }`}
                       >
-                        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`h-7 w-7 rounded-xl text-[11px] font-extrabold flex items-center justify-center shrink-0 transition-colors ${
+                              isSelected
+                                ? "bg-white text-[#0F254A]"
+                                : "bg-secondary text-foreground"
+                            }`}
+                          >
+                            {String(songOrder).padStart(2, "0")}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold truncate">{song.title}</div>
+                            <div
+                              className={`text-[10px] font-semibold truncate ${
+                                isSelected ? "text-blue-100/75" : "text-muted-foreground"
+                              }`}
+                            >
+                              Key {song.assigned_key}
+                              {song.bpm ? ` · ${song.bpm} BPM` : ""}
+                            </div>
+                          </div>
+                        </div>
+
+                        <span
+                          title={
+                            st === "ready"
+                              ? "Ready"
+                              : st === "needs_work"
+                              ? "Needs Work"
+                              : "Not Started"
+                          }
+                          className={`h-2.5 w-2.5 rounded-full shrink-0 ring-2 ${dotColor} ${
+                            isSelected ? "ring-white/25" : "ring-card"
+                          }`}
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* 2. FOCUSED SONG REHEARSAL WORKBENCH */}
+                {activeSong && (() => {
+                  const songOrder = songs.findIndex((s) => s.id === activeSong.id) + 1
+                  const memberStatus = getMemberSongStatus(viewedMember.id, activeSong.song_id)
+                  const isJoyful = activeSong.category === "joyful"
+                  const structure = activeSong.custom_structure || activeSong.default_structure
+                  const isCustom = !!activeSong.custom_structure
+                  const hasPrev = activeVisibleIdx > 0
+                  const hasNext =
+                    activeVisibleIdx >= 0 && activeVisibleIdx < visibleSongs.length - 1
+
+                  return (
+                    <div className="rounded-3xl border border-border bg-card shadow-xs overflow-hidden flex flex-col">
+                      {/* Workbench Header */}
+                      <div className="p-6 space-y-5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-3.5 min-w-0">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-extrabold text-xs shrink-0">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0F254A] text-white font-black text-sm shrink-0 shadow-2xs">
                               {String(songOrder).padStart(2, "0")}
                             </span>
                             <div className="min-w-0">
-                              <h3 className="font-bold text-base text-foreground truncate">
-                                {song.title}
-                              </h3>
-                              <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5">
-                                {isJoyful ? <Sun className="w-3 h-3" /> : <Feather className="w-3 h-3" />}
-                                <span>
-                                  {song.artist} · Key {song.assigned_key}
-                                  {song.bpm ? ` · ${song.bpm} BPM` : ""}
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="font-extrabold text-lg text-foreground truncate">
+                                  {activeSong.title}
+                                </h3>
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary text-muted-foreground text-[10px] font-bold uppercase tracking-wide">
+                                  {isJoyful ? (
+                                    <Sun className="w-2.5 h-2.5" />
+                                  ) : (
+                                    <Feather className="w-2.5 h-2.5" />
+                                  )}
+                                  <span>{isJoyful ? "Joyful" : "Worship"}</span>
                                 </span>
+                              </div>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {activeSong.artist}
                               </p>
                             </div>
                           </div>
-                          <div className="shrink-0 self-end sm:self-center">
-                            {renderReadOnlyStatusPill(memberStatus)}
+
+                          <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                            {activeSong.bpm && (
+                              <span className="inline-flex items-center justify-center h-8 px-3 rounded-full bg-secondary/70 border border-border text-xs font-semibold text-foreground">
+                                {activeSong.bpm} BPM
+                              </span>
+                            )}
+                            <span className="inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-primary text-primary-foreground text-xs font-extrabold shadow-2xs min-w-[64px]">
+                              Key {activeSong.assigned_key}
+                            </span>
                           </div>
                         </div>
-                      </div>
-                    )
-                  }
 
-                  // Full Rehearsal Studio Card for own role
-                  const structure = song.custom_structure || song.default_structure
-                  const isCustom = !!song.custom_structure
-
-                  return (
-                    <div
-                      key={song.id}
-                      className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs hover:border-primary/35 transition flex flex-col"
-                    >
-                      <div className="flex-1 flex flex-col">
-                        <div className="p-5 sm:p-6 space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div className="flex items-center gap-3.5 min-w-0">
-                              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-extrabold text-sm shrink-0 shadow-2xs">
-                                {String(songOrder).padStart(2, "0")}
+                        {/* Arrangement Blueprint */}
+                        {structure && structure.length > 0 && (
+                          <div className="pt-4 border-t border-border/70 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                Arrangement Blueprint
                               </span>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <h3 className="font-extrabold text-base text-foreground truncate">
-                                    {song.title}
-                                  </h3>
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary text-muted-foreground text-[10px] font-bold uppercase tracking-wide">
-                                    {isJoyful ? <Sun className="w-2.5 h-2.5" /> : <Feather className="w-2.5 h-2.5" />}
-                                    <span>{isJoyful ? "Joyful" : "Worship"}</span>
-                                  </span>
-                                </div>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  {song.artist}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-                              {song.bpm && (
-                                <span className="inline-flex items-center justify-center h-8 px-3 rounded-full bg-secondary/70 border border-border text-xs font-semibold text-foreground">
-                                  {song.bpm} BPM
+                              {isCustom && (
+                                <span className="px-2.5 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border text-[10px] font-semibold">
+                                  Sunday Flow
                                 </span>
                               )}
-                              <span className="inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-primary text-primary-foreground text-xs font-extrabold shadow-2xs min-w-[64px]">
-                                Key {song.assigned_key}
-                              </span>
                             </div>
+                            <StructureMap
+                              sections={structure}
+                              size="sm"
+                              bpm={activeSong.bpm}
+                            />
                           </div>
+                        )}
 
-                          {/* Arrangement Blueprint */}
-                          {structure && structure.length > 0 && (
-                            <div className="pt-3.5 border-t border-border/70 space-y-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                                  Arrangement Blueprint
-                                </span>
-                                {isCustom && (
-                                  <span className="px-2.5 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border text-[10px] font-semibold">
-                                    Sunday Flow
-                                  </span>
-                                )}
-                              </div>
-                              <StructureMap sections={structure} size="sm" bpm={song.bpm} />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Bottom Studio Action & Check-in Strip */}
-                        <div className="px-5 sm:px-6 py-3 bg-secondary/25 border-t border-border/70 flex flex-wrap items-center justify-between gap-2.5">
+                        {/* Practice Materials + Prev/Next Song Stepper */}
+                        <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-2.5">
                           <div className="flex items-center gap-2">
-                            {song.reference_url && (
+                            {activeSong.reference_url && (
                               <a
-                                href={song.reference_url}
+                                href={activeSong.reference_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-border bg-card text-foreground hover:bg-secondary text-xs font-semibold transition"
+                                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card text-foreground hover:bg-secondary text-xs font-semibold transition"
                               >
                                 <Headphones className="w-3.5 h-3.5 text-muted-foreground" />
-                                <span>Video</span>
+                                <span>Practice Video</span>
                                 <ExternalLink className="w-3 h-3 text-muted-foreground" />
                               </a>
                             )}
 
                             <Link
-                              href={`/songs/${song.song_id}`}
-                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-border bg-card text-xs font-semibold hover:bg-secondary transition text-foreground"
+                              href={`/songs/${activeSong.song_id}`}
+                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card text-xs font-semibold hover:bg-secondary transition text-foreground"
                             >
                               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
-                              <span>Chords</span>
+                              <span>Chord Sheet</span>
                             </Link>
                           </div>
 
+                          {visibleSongs.length > 1 && (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={!hasPrev}
+                                onClick={() =>
+                                  hasPrev &&
+                                  setSelectedSongId(visibleSongs[activeVisibleIdx - 1].id)
+                                }
+                                aria-label="Previous song"
+                                className="h-8 w-8 rounded-full border border-border bg-card hover:bg-secondary text-foreground flex items-center justify-center transition disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ChevronLeft className="w-4 h-4" />
+                              </button>
+                              <span className="text-[11px] font-bold text-muted-foreground px-1">
+                                {activeVisibleIdx + 1} / {visibleSongs.length}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={!hasNext}
+                                onClick={() =>
+                                  hasNext &&
+                                  setSelectedSongId(visibleSongs[activeVisibleIdx + 1].id)
+                                }
+                                aria-label="Next song"
+                                className="h-8 w-8 rounded-full border border-border bg-card hover:bg-secondary text-foreground flex items-center justify-center transition disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ChevronRight className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Bottom Readiness Check-in Dock */}
+                      <div className="px-6 py-4 bg-secondary/25 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-xs font-bold text-muted-foreground">
+                          {isViewingSelf
+                            ? "My Readiness Check-in"
+                            : `${viewedMember.name}'s Status`}
+                        </span>
+
+                        {isViewingSelf ? (
                           <PracticeCheckinBadge
                             setlistId={setlist.id}
-                            songId={song.song_id}
-                            songTitle={song.title}
+                            songId={activeSong.song_id}
+                            songTitle={activeSong.title}
                             currentStatus={memberStatus}
                             userId={currentUser.id}
                             userName={currentUser.name}
@@ -557,12 +656,14 @@ export default function IndividualPracticeHubPage() {
                             size="sm"
                             onStatusChange={() => setStatuses(getLocalPracticeStatuses())}
                           />
-                        </div>
+                        ) : (
+                          renderReadOnlyStatusPill(memberStatus)
+                        )}
                       </div>
                     </div>
                   )
-                })}
-              </div>
+                })()}
+              </>
             )}
           </div>
 
