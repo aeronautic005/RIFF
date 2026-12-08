@@ -82,6 +82,12 @@ html {
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
+@media (min-width: 1024px) {
+  html {
+    font-size: 14px;
+  }
+}
+
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));

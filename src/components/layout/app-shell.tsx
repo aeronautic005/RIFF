@@ -33,7 +33,7 @@ export function AppShell({ children }: AppShellProps) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 pb-24 lg:pb-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 focus:outline-none"
+          className="flex-1 pb-24 lg:pb-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 focus:outline-none"
         >
           {children}
         </main>
