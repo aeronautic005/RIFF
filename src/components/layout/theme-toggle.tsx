@@ -36,7 +36,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <div className={`w-8 h-8 rounded-lg border border-border bg-card ${className}`} />
+      <div className={`w-9 h-9 rounded-full border border-border/80 bg-card shadow-2xs ${className}`} />
     )
   }
 
@@ -46,7 +46,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggleTheme}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className={`flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer ${className}`}
+      className={`flex h-9 w-9 items-center justify-center rounded-full border border-border/80 bg-card text-slate-600 hover:text-[#0F254A] hover:bg-secondary/60 shadow-2xs transition-colors cursor-pointer ${className}`}
     >
       {theme === "dark" ? (
         <Sun className="h-4 w-4" />
