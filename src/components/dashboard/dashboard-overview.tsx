@@ -4,53 +4,131 @@ import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { getSongs } from "@/lib/songs"
 import { getSetlists, type FullSetlist } from "@/lib/setlists"
-import { getTeamReadinessForSetlist } from "@/lib/practice"
-import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
 import {
+  getTeamReadinessForSetlist,
+  PRACTICE_TEAM_ROSTER,
+  type PracticeStatusRecord,
+  type SongReadinessSummary,
+} from "@/lib/practice"
+import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
+import { SongActivityChart, ReadinessDonutCard } from "./dashboard-charts"
+import {
+  Activity,
+  ArrowUpRight,
   Calendar,
   CalendarDays,
   CheckCircle2,
-  Music,
-  Mic2,
-  Plus,
-  Search,
-  Sparkles,
-  ArrowUpRight,
+  ChevronLeft,
   ChevronRight,
-  User,
-  Users,
+  ListMusic,
+  Mic2,
+  Music,
+  Plus,
 } from "lucide-react"
 
 interface DashboardState {
   totalSongs: number
   joyfulSongs: number
   worshipSongs: number
-  totalSetlists: number
+  setlists: FullSetlist[]
   publishedSetlists: number
-  nextSetlist: FullSetlist | null
   readinessPct: number
-  checkedInCount: number
-  totalChecksCount: number
+  readyCount: number
+  needsWorkCount: number
+  notStartedCount: number
+  statuses: PracticeStatusRecord[]
+  songSummaries: SongReadinessSummary[]
   songStats: SongPlayStat[]
 }
 
+const LOCAL_PROFILE_KEY = "worshipflow_user_profile_v1"
 const VOCAL_LEADS = ["France", "Maegan", "Deanne", "Argel", "Andrei"]
+
+function getInitials(name?: string) {
+  if (!name) return "TM"
+  return (
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || "")
+      .join("") || "TM"
+  )
+}
+
+function getRelativeTime(isoDate: string) {
+  const diffMs = Date.now() - new Date(isoDate).getTime()
+  const mins = Math.max(1, Math.floor(diffMs / 60000))
+  if (mins < 60) return `${mins}m ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h ago`
+  const days = Math.floor(hrs / 24)
+  return `${days}d ago`
+}
+
+function getTimeGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return "Good morning"
+  if (hour < 18) return "Good afternoon"
+  return "Good evening"
+}
+
+/** Tasker-inspired compact 16-bar vertical barcode density meter */
+function BarcodeMeter({ ratio }: { ratio: number }) {
+  const totalBars = 16
+  const filledBars = Math.max(
+    1,
+    Math.min(totalBars, Math.round(Math.max(0, Math.min(1, ratio)) * totalBars))
+  )
+
+  return (
+    <div className="flex items-end gap-[2.5px] h-6 shrink-0" aria-hidden="true">
+      {Array.from({ length: totalBars }).map((_, idx) => (
+        <span
+          key={idx}
+          className={`w-[2.5px] h-full rounded-full transition-colors ${
+            idx < filledBars
+              ? "bg-primary/85"
+              : "bg-slate-200/90 dark:bg-slate-700/70"
+          }`}
+        />
+      ))}
+    </div>
+  )
+}
 
 export function DashboardOverview() {
   const [data, setData] = useState<DashboardState>({
     totalSongs: 0,
     joyfulSongs: 0,
     worshipSongs: 0,
-    totalSetlists: 0,
+    setlists: [],
     publishedSetlists: 0,
-    nextSetlist: null,
     readinessPct: 0,
-    checkedInCount: 0,
-    totalChecksCount: 0,
+    readyCount: 0,
+    needsWorkCount: 0,
+    notStartedCount: 0,
+    statuses: [],
+    songSummaries: [],
     songStats: [],
   })
+  const [selectedSetlistIndex, setSelectedSetlistIndex] = useState(0)
+  const [userName, setUserName] = useState("Aeron")
+  const [greeting, setGreeting] = useState("Good day")
   const [loading, setLoading] = useState(true)
-  const [tableSearch, setTableSearch] = useState("")
+
+  useEffect(() => {
+    setGreeting(getTimeGreeting())
+    try {
+      const raw = localStorage.getItem(LOCAL_PROFILE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed.name) {
+          setUserName(String(parsed.name).split(" ")[0])
+        }
+      }
+    } catch {}
+  }, [])
 
   useEffect(() => {
     async function loadDashboard() {
@@ -60,25 +138,36 @@ export function DashboardOverview() {
           getSetlists(),
           getSongPlayStats(),
         ])
-        const today = new Date().toISOString().split("T")[0]
 
-        const upcoming =
-          setlists
-            .filter((s) => s.service_date >= today && s.status === "published")
-            .sort((a, b) => a.service_date.localeCompare(b.service_date))[0] ||
-          setlists[0] ||
-          null
+        const today = new Date().toISOString().split("T")[0]
+        const sortedSetlists = [...setlists].sort((a, b) =>
+          a.service_date.localeCompare(b.service_date)
+        )
+
+        const upcomingIdx = sortedSetlists.findIndex(
+          (s) => s.service_date >= today && s.status === "published"
+        )
+        const initialIdx = upcomingIdx >= 0 ? upcomingIdx : 0
+        setSelectedSetlistIndex(initialIdx)
+
+        const activeSetlist = sortedSetlists[initialIdx] || null
 
         let readinessPct = 0
-        let checkedInCount = 0
-        let totalChecksCount = 0
+        let readyCount = 0
+        let needsWorkCount = 0
+        let notStartedCount = 0
+        let statuses: PracticeStatusRecord[] = []
+        let songSummaries: SongReadinessSummary[] = []
 
-        if (upcoming) {
-          const rd = await getTeamReadinessForSetlist(upcoming.id)
-          totalChecksCount = rd.statuses.length
-          if (totalChecksCount > 0) {
-            checkedInCount = rd.statuses.filter((s) => s.status === "ready").length
-            readinessPct = Math.round((checkedInCount / totalChecksCount) * 100)
+        if (activeSetlist) {
+          const rd = await getTeamReadinessForSetlist(activeSetlist.id)
+          statuses = rd.statuses
+          songSummaries = rd.summaries
+          readyCount = statuses.filter((s) => s.status === "ready").length
+          needsWorkCount = statuses.filter((s) => s.status === "needs_work").length
+          notStartedCount = statuses.filter((s) => s.status === "not_started").length
+          if (statuses.length > 0) {
+            readinessPct = Math.round((readyCount / statuses.length) * 100)
           }
         }
 
@@ -86,12 +175,14 @@ export function DashboardOverview() {
           totalSongs: songs.length,
           joyfulSongs: songs.filter((s) => s.category === "joyful").length,
           worshipSongs: songs.filter((s) => s.category === "worship").length,
-          totalSetlists: setlists.length,
+          setlists: sortedSetlists,
           publishedSetlists: setlists.filter((s) => s.status === "published").length,
-          nextSetlist: upcoming,
           readinessPct,
-          checkedInCount,
-          totalChecksCount,
+          readyCount,
+          needsWorkCount,
+          notStartedCount,
+          statuses,
+          songSummaries,
           songStats,
         })
       } catch (err) {
@@ -103,422 +194,608 @@ export function DashboardOverview() {
     loadDashboard()
   }, [])
 
-  const filteredTableSongs = useMemo(() => {
-    const q = tableSearch.trim().toLowerCase()
-    const base = data.songStats
-    if (!q) return base.slice(0, 6)
-    return base
-      .filter(
-        (s) =>
-          s.title.toLowerCase().includes(q) ||
-          s.artist.toLowerCase().includes(q) ||
-          s.originalKey.toLowerCase().includes(q)
-      )
-      .slice(0, 6)
-  }, [data.songStats, tableSearch])
+  // Refresh readiness when user switches setlist in timeline card
+  const activeSetlist = data.setlists[selectedSetlistIndex] || null
 
-  const upcomingSongs = data.nextSetlist?.songs || []
+  useEffect(() => {
+    if (!activeSetlist || loading) return
+    let cancelled = false
+    async function refreshReadiness() {
+      if (!activeSetlist) return
+      const rd = await getTeamReadinessForSetlist(activeSetlist.id)
+      if (cancelled) return
+      const readyCount = rd.statuses.filter((s) => s.status === "ready").length
+      const needsWorkCount = rd.statuses.filter((s) => s.status === "needs_work").length
+      const notStartedCount = rd.statuses.filter((s) => s.status === "not_started").length
+      const readinessPct =
+        rd.statuses.length > 0
+          ? Math.round((readyCount / rd.statuses.length) * 100)
+          : 0
+      setData((prev) => ({
+        ...prev,
+        readinessPct,
+        readyCount,
+        needsWorkCount,
+        notStartedCount,
+        statuses: rd.statuses,
+        songSummaries: rd.summaries,
+      }))
+    }
+    refreshReadiness()
+    return () => {
+      cancelled = true
+    }
+  }, [activeSetlist?.id])
 
-  const shortNextDate = data.nextSetlist
-    ? new Date(data.nextSetlist.service_date + "T00:00:00").toLocaleDateString("en-US", {
+  const upcomingSongs = activeSetlist?.songs || []
+
+  const formattedServiceDate = activeSetlist
+    ? new Date(activeSetlist.service_date + "T00:00:00").toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
+        year: "numeric",
       })
-    : "TBD"
+    : "No service scheduled"
+
+  const recentActivity = useMemo(() => {
+    return [...data.statuses]
+      .sort(
+        (a, b) =>
+          new Date(b.last_practiced_at).getTime() -
+          new Date(a.last_practiced_at).getTime()
+      )
+      .slice(0, 3)
+  }, [data.statuses])
+
+  const sundayDutySlots = useMemo(() => {
+    return [
+      {
+        dayLabel: "9:00 AM",
+        subLabel: "Rehearsal",
+        name: activeSetlist?.song_leader_name || "France",
+        role: "Song Leader • Lead Vocals",
+        statusColor: "bg-primary",
+      },
+      {
+        dayLabel: "1:30 PM",
+        subLabel: "Service",
+        name: activeSetlist?.backup_singer_name || "Andrei",
+        role: "Backup Vocals • Harmony",
+        statusColor: "bg-sky-500",
+      },
+      {
+        dayLabel: "Sun",
+        subLabel: "Rotation",
+        name: activeSetlist?.drummer_name || "Aeron",
+        role: "Drums • Alternating Rotation",
+        statusColor: "bg-emerald-500",
+      },
+    ]
+  }, [activeSetlist])
+
+  const handleCycleSetlist = (dir: -1 | 1) => {
+    if (data.setlists.length <= 1) return
+    setSelectedSetlistIndex(
+      (prev) => (prev + dir + data.setlists.length) % data.setlists.length
+    )
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Top Row: Quick Stats (Jobgio vertical pill card concept) */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-        {/* Left Intro + Pill Actions */}
-        <div className="xl:w-64 shrink-0 space-y-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-primary">Quick Stats</h1>
-            <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Your worship team overview for the upcoming Sunday service.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap pt-1">
-            <Link
-              href="/setlists/builder"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>New Setlist</span>
-            </Link>
-
-            <Link
-              href="/perform"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-xs transition-colors"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-              </span>
-              <span>Live Mode</span>
-            </Link>
-          </div>
+    <div className="space-y-5">
+      {/* Row 1: Editorial Greeting Header + Action Controls (Tasker Top Bar) */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-muted-foreground">
+            {greeting}, {userName}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-primary mt-0.5">
+            Here&apos;s your worship overview
+          </h1>
+          <p className="text-xs text-muted-foreground mt-1">
+            Stay on track with your upcoming services, repertoire, and team readiness.
+          </p>
         </div>
 
-        {/* Right: 5 Tall Rounded Vertical Pill Stat Cards */}
-        <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
-          {/* Pill 1: Next Service */}
+        <div className="flex items-center gap-2.5 flex-wrap">
           <Link
-            href={data.nextSetlist ? `/setlists/${data.nextSetlist.id}` : "/setlists"}
-            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
+            href="/setlists/calendar"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl border border-border/80 bg-card text-xs font-medium text-foreground hover:border-primary/35 transition-colors shadow-[0_1px_2px_rgba(15,37,74,0.03)]"
           >
-            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <Calendar className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-primary leading-tight">
-                {loading ? "..." : shortNextDate}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Next Service</div>
-            </div>
-            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
+            <Calendar className="w-3.5 h-3.5 text-primary" />
+            <span>{loading ? "Loading..." : `${formattedServiceDate} • 1:30 PM`}</span>
           </Link>
 
-          {/* Pill 2: Team Readiness */}
           <Link
-            href="/practice/readiness"
-            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
+            href="/perform"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-xs transition-colors"
           >
-            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-primary leading-tight">
-                {loading ? "..." : `${data.readinessPct}%`}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Team Readiness</div>
-            </div>
-            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
-              <ArrowUpRight className="w-3.5 h-3.5" />
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
             </span>
+            <span>Live Mode</span>
           </Link>
 
-          {/* Pill 3: Total Songs */}
           <Link
-            href="/songs"
-            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
+            href="/setlists/builder"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs"
           >
-            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <Music className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-primary leading-tight">
-                {loading ? "..." : data.totalSongs}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Total Songs</div>
-            </div>
-            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
-
-          {/* Pill 4: Active Setlists */}
-          <Link
-            href="/setlists"
-            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all"
-          >
-            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <CalendarDays className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-primary leading-tight">
-                {loading ? "..." : data.totalSetlists}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Setlists</div>
-            </div>
-            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
-
-          {/* Pill 5: Song Leaders */}
-          <Link
-            href="/analytics/leaders"
-            className="group relative rounded-[28px] border border-border/70 bg-card p-5 flex flex-col items-center justify-center text-center gap-2.5 shadow-[0_2px_12px_rgba(15,37,74,0.04)] hover:border-primary/40 hover:shadow-[0_6px_18px_rgba(15,37,74,0.08)] transition-all col-span-2 sm:col-span-1"
-          >
-            <div className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-              <Mic2 className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-lg font-bold text-primary leading-tight">
-                {VOCAL_LEADS.length}
-              </div>
-              <div className="text-[11px] text-muted-foreground mt-1">Song Leaders</div>
-            </div>
-            <span className="pointer-events-none absolute -bottom-3 w-7 h-7 rounded-full bg-card border border-border shadow-xs flex items-center justify-center text-primary opacity-0 scale-90 translate-y-1 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-200">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Setlist</span>
           </Link>
         </div>
       </div>
 
-      {/* Middle 2-Column Soft Rounded Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch pt-1">
-        {/* Left (2/3): Upcoming Sunday Lineup */}
-        <div className="lg:col-span-2 rounded-3xl border border-border/70 bg-card p-6 shadow-[0_2px_12px_rgba(15,37,74,0.04)] flex flex-col space-y-5">
+      {/* Row 2: 4 Horizontal KPI Cards with Signature Barcode Progress Strips */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* KPI 1: Team Readiness */}
+        <Link
+          href="/practice/readiness"
+          className="group rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] hover:border-primary/35 hover:shadow-[0_4px_14px_rgba(15,37,74,0.06)] transition-all flex flex-col justify-between gap-4"
+        >
           <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              Team Readiness
+            </span>
+            <span className="w-6 h-6 rounded-full bg-primary/8 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+              <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-primary">Upcoming Sunday Lineup</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {data.nextSetlist
-                  ? `${data.nextSetlist.service_date} • ${upcomingSongs.length} scheduled songs`
-                  : "No Sunday setlist scheduled yet"}
+              <div className="text-2xl font-bold text-primary leading-none tracking-tight tabular-nums">
+                {loading ? "—" : `${data.readinessPct}%`}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-2">
+                <span className="font-semibold text-primary">
+                  {data.readyCount}/{data.statuses.length}
+                </span>{" "}
+                check-ins ready
               </p>
             </div>
+            <BarcodeMeter ratio={data.readinessPct / 100} />
+          </div>
+        </Link>
 
-            {data.nextSetlist && (
-              <Link
-                href={`/setlists/${data.nextSetlist.id}`}
-                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-primary transition-colors"
-              >
-                <span>Open Setlist</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+        {/* KPI 2: Total Songs */}
+        <Link
+          href="/songs"
+          className="group rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] hover:border-primary/35 hover:shadow-[0_4px_14px_rgba(15,37,74,0.06)] transition-all flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              Total Songs
+            </span>
+            <span className="w-6 h-6 rounded-full bg-primary/8 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+              <Music className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <div className="text-2xl font-bold text-primary leading-none tracking-tight tabular-nums">
+                {loading ? "—" : data.totalSongs}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-2">
+                <span className="font-semibold text-primary">{data.joyfulSongs}</span> joyful
+                {" • "}
+                <span className="font-semibold text-primary">{data.worshipSongs}</span> worship
+              </p>
+            </div>
+            <BarcodeMeter
+              ratio={data.totalSongs > 0 ? data.worshipSongs / data.totalSongs : 0.5}
+            />
+          </div>
+        </Link>
+
+        {/* KPI 3: Active Setlists */}
+        <Link
+          href="/setlists"
+          className="group rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] hover:border-primary/35 hover:shadow-[0_4px_14px_rgba(15,37,74,0.06)] transition-all flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              Active Setlists
+            </span>
+            <span className="w-6 h-6 rounded-full bg-primary/8 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+              <CalendarDays className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <div className="text-2xl font-bold text-primary leading-none tracking-tight tabular-nums">
+                {loading ? "—" : data.setlists.length}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-2">
+                <span className="font-semibold text-primary">
+                  {data.publishedSetlists} published
+                </span>{" "}
+                • 9:00 AM reh.
+              </p>
+            </div>
+            <BarcodeMeter
+              ratio={
+                data.setlists.length > 0
+                  ? data.publishedSetlists / data.setlists.length
+                  : 0.5
+              }
+            />
+          </div>
+        </Link>
+
+        {/* KPI 4: Song Leaders */}
+        <Link
+          href="/analytics/leaders"
+          className="group rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] hover:border-primary/35 hover:shadow-[0_4px_14px_rgba(15,37,74,0.06)] transition-all flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              Song Leaders
+            </span>
+            <span className="w-6 h-6 rounded-full bg-primary/8 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+              <Mic2 className="w-3.5 h-3.5" strokeWidth={2} />
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <div className="text-2xl font-bold text-primary leading-none tracking-tight tabular-nums">
+                {VOCAL_LEADS.length}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-2">
+                <span className="font-semibold text-primary">
+                  {PRACTICE_TEAM_ROSTER.length}
+                </span>{" "}
+                total team roster
+              </p>
+            </div>
+            <BarcodeMeter ratio={VOCAL_LEADS.length / PRACTICE_TEAM_ROSTER.length} />
+          </div>
+        </Link>
+      </div>
+
+      {/* Row 3: Middle Analytics Row (8 cols Activity Chart + 4 cols Status Donut) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8">
+          <SongActivityChart songStats={data.songStats} loading={loading} />
+        </div>
+        <div className="lg:col-span-4">
+          <ReadinessDonutCard
+            readyCount={data.readyCount}
+            needsWorkCount={data.needsWorkCount}
+            notStartedCount={data.notStartedCount}
+            readinessPct={data.readinessPct}
+            loading={loading}
+          />
+        </div>
+      </div>
+
+      {/* Row 4: Bottom Asymmetric Grid (8 cols Service Lineup Timeline + 4 cols Duty & Activity) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Left (8 cols): Service Lineup & Flow (Tasker Project Timeline style) */}
+        <div className="lg:col-span-8 rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex flex-col justify-between">
+          <div>
+            {/* Card Header */}
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <ListMusic className="w-4 h-4 text-primary" strokeWidth={2} />
+                  <h2 className="text-sm font-bold text-primary">
+                    Service Lineup &amp; Flow
+                  </h2>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {activeSetlist
+                    ? `Scheduled songs, arrangement structure, and readiness for ${formattedServiceDate}.`
+                    : "No upcoming Sunday setlist scheduled yet."}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {data.setlists.length > 1 && (
+                  <div className="inline-flex items-center rounded-xl border border-border/80 bg-background p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleCycleSetlist(-1)}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-card transition-colors"
+                      aria-label="Previous setlist"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="px-2 text-[11px] font-semibold text-primary tabular-nums">
+                      {activeSetlist
+                        ? new Date(
+                            activeSetlist.service_date + "T00:00:00"
+                          ).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })
+                        : "—"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCycleSetlist(1)}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-card transition-colors"
+                      aria-label="Next setlist"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+
+                <Link
+                  href={activeSetlist ? `/setlists/${activeSetlist.id}` : "/setlists"}
+                  className="inline-flex items-center gap-1 h-8 px-3 rounded-xl border border-border/80 bg-background hover:bg-secondary/70 text-[11px] font-semibold text-primary transition-colors"
+                >
+                  <span>View all</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Structured Timeline Table */}
+            {loading ? (
+              <div className="h-52 rounded-xl bg-secondary/40 animate-pulse" />
+            ) : !activeSetlist || upcomingSongs.length === 0 ? (
+              <div className="py-12 text-center rounded-xl bg-background/60 border border-dashed border-border space-y-2">
+                <p className="text-xs text-muted-foreground">
+                  No songs scheduled for this service yet.
+                </p>
+                <Link
+                  href="/setlists/builder"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Build Setlist</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-border/70 overflow-hidden">
+                {/* Timeline Column Header */}
+                <div className="grid grid-cols-12 items-center bg-background/70 border-b border-border/70 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <div className="col-span-5 sm:col-span-4">Song &amp; Readiness</div>
+                  <div className="col-span-7 sm:col-span-8 flex items-center justify-between">
+                    <span>Arrangement &amp; Stage Cue</span>
+                    <span className="hidden sm:inline">Key / Tempo</span>
+                  </div>
+                </div>
+
+                {/* Song Timeline Rows */}
+                <div className="divide-y divide-border/60">
+                  {upcomingSongs.map((song, idx) => {
+                    const summary = data.songSummaries.find(
+                      (s) => s.song_id === song.song_id
+                    )
+                    const pct = summary?.percent_ready ?? data.readinessPct
+                    const readyMembers = data.statuses
+                      .filter(
+                        (st) => st.song_id === song.song_id && st.status === "ready"
+                      )
+                      .slice(0, 3)
+                    const sections =
+                      song.custom_structure || song.default_structure || []
+                    const sectionSummary =
+                      sections.length > 0
+                        ? sections
+                            .slice(0, 4)
+                            .map((sec) => sec.name)
+                            .join(" → ")
+                        : `${song.category} arrangement`
+
+                    // Subtle visual timeline stagger matching Tasker's Project Timeline pills
+                    const leftOffsetPct = idx === 0 ? 0 : idx === 1 ? 10 : 18
+
+                    return (
+                      <Link
+                        key={song.id || idx}
+                        href={`/songs/${song.song_id}`}
+                        className="group grid grid-cols-12 items-center gap-3 px-4 py-3.5 hover:bg-secondary/35 transition-colors"
+                      >
+                        {/* Left Column: Song Info + Mini Progress */}
+                        <div className="col-span-5 sm:col-span-4 min-w-0 pr-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-6 h-6 rounded-lg bg-secondary text-primary text-[11px] font-bold flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-foreground group-hover:text-primary truncate transition-colors">
+                                {song.title}
+                              </div>
+                              <div className="text-[10px] text-muted-foreground truncate">
+                                {song.artist}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 mt-2 pl-8">
+                            <div className="h-1 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-primary transition-all"
+                                style={{ width: `${Math.max(10, pct)}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] font-semibold text-muted-foreground tabular-nums">
+                              {pct}%
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Right Column: Visual Timeline Bar */}
+                        <div className="col-span-7 sm:col-span-8 flex items-center justify-between gap-2 min-w-0">
+                          <div className="flex-1 min-w-0">
+                            <div
+                              className="inline-flex items-center gap-2.5 max-w-full rounded-full border border-border/80 bg-background px-3 py-1.5 shadow-2xs group-hover:border-primary/30 transition-colors"
+                              style={{ marginLeft: `${leftOffsetPct}%` }}
+                            >
+                              {/* Overlapping ready-musician avatars */}
+                              {readyMembers.length > 0 && (
+                                <div className="hidden sm:flex -space-x-1.5 shrink-0">
+                                  {readyMembers.map((m) => (
+                                    <span
+                                      key={m.id}
+                                      title={`${m.user_name || "Musician"} — Ready`}
+                                      className="w-5 h-5 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center ring-2 ring-background"
+                                    >
+                                      {getInitials(m.user_name)}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              <span className="text-[11px] font-medium text-foreground truncate">
+                                {sectionSummary}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Key + BPM Pill */}
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {song.bpm && (
+                              <span className="hidden md:inline-block text-[10px] font-medium text-muted-foreground tabular-nums">
+                                {song.bpm} BPM
+                              </span>
+                            )}
+                            <span className="px-2.5 py-0.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-mono font-bold min-w-[34px] text-center">
+                              {song.assigned_key}
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
             )}
           </div>
 
-          {data.nextSetlist ? (
-            <div className="space-y-2.5 flex-1">
-              {upcomingSongs.length === 0 ? (
-                <div className="p-8 text-center text-xs text-muted-foreground rounded-2xl bg-secondary/40">
-                  No songs added to this setlist yet.
-                </div>
-              ) : (
-                upcomingSongs.map((song, idx) => (
-                  <Link
-                    key={song.id || idx}
-                    href={`/songs/${song.song_id}`}
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-secondary/45 hover:bg-secondary/80 transition-colors"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span className="w-8 h-8 rounded-full bg-card border border-border/80 flex items-center justify-center text-xs font-bold text-primary shrink-0">
-                        {idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-foreground truncate">
-                          {song.title}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground truncate">
-                          {song.artist}
-                        </div>
+          {/* Service Notes Footer Strip */}
+          {activeSetlist?.notes && (
+            <div className="mt-4 px-3.5 py-2.5 rounded-xl bg-background border border-border/60 text-[11px] text-muted-foreground flex items-center justify-between gap-3">
+              <p className="truncate">
+                <strong className="text-primary font-semibold">Service Note:</strong>{" "}
+                {activeSetlist.notes}
+              </p>
+              <Link
+                href={`/setlists/${activeSetlist.id}`}
+                className="text-primary font-semibold hover:underline shrink-0"
+              >
+                Open Pass
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Right (4 cols): Stacked Sunday Duty + Recent Activity */}
+        <div className="lg:col-span-4 flex flex-col gap-4">
+          {/* Top Card: Sunday Duty (Tasker Upcoming Tasks style) */}
+          <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex-1">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-primary" strokeWidth={2} />
+                <h2 className="text-sm font-bold text-primary">Sunday Duty</h2>
+              </div>
+              <Link
+                href="/admin/team"
+                className="text-[11px] font-semibold text-muted-foreground hover:text-primary transition-colors"
+              >
+                View all
+              </Link>
+            </div>
+
+            <div className="space-y-3">
+              {sundayDutySlots.map((slot) => (
+                <Link
+                  key={slot.name + slot.role}
+                  href="/admin/team"
+                  className="group flex items-center justify-between gap-3 py-1.5 rounded-xl hover:bg-secondary/40 px-1.5 -mx-1.5 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {/* Left Compact Slot Label (mirrors Oct 12 / Mon column) */}
+                    <div className="w-12 shrink-0 leading-tight">
+                      <div className="text-[11px] font-bold text-primary">
+                        {slot.dayLabel}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {slot.subLabel}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-card border border-border/70 text-[11px] font-medium text-muted-foreground capitalize">
-                        {song.category}
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-mono font-bold min-w-[40px] text-center">
-                        {song.assigned_key}
-                      </span>
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${slot.statusColor}`}
+                    />
+
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-foreground group-hover:text-primary truncate transition-colors">
+                        {slot.name}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate">
+                        {slot.role}
+                      </div>
                     </div>
+                  </div>
+
+                  <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
+                    {getInitials(slot.name)}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Card: Recent Activity (Tasker Recent Activity style) */}
+          <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex-1">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-primary" strokeWidth={2} />
+                <h2 className="text-sm font-bold text-primary">Recent Activity</h2>
+              </div>
+              <Link
+                href="/practice/readiness"
+                className="text-[11px] font-semibold text-muted-foreground hover:text-primary transition-colors"
+              >
+                View all
+              </Link>
+            </div>
+
+            {recentActivity.length === 0 ? (
+              <p className="text-xs text-muted-foreground py-4 text-center">
+                No recent practice check-ins yet.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {recentActivity.map((item) => (
+                  <Link
+                    key={item.id}
+                    href="/practice/readiness"
+                    className="group flex items-start justify-between gap-2.5 py-1 rounded-xl hover:bg-secondary/40 px-1.5 -mx-1.5 transition-colors"
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-secondary text-primary text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {getInitials(item.user_name)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-foreground leading-snug line-clamp-2">
+                          <span className="font-bold text-primary">
+                            {item.user_name || "Musician"}
+                          </span>{" "}
+                          {item.status === "ready"
+                            ? "marked ready on"
+                            : "is practicing"}{" "}
+                          <span className="font-semibold">
+                            {item.song_title || "a song"}
+                          </span>
+                        </p>
+                        <span className="text-[10px] text-muted-foreground">
+                          {item.instrument || "Worship Team"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className="text-[10px] text-muted-foreground shrink-0 pt-0.5 tabular-nums">
+                      {getRelativeTime(item.last_practiced_at)}
+                    </span>
                   </Link>
-                ))
-              )}
-
-              {data.nextSetlist.notes && (
-                <div className="px-4 py-3 rounded-2xl border border-border/70 bg-background text-xs text-muted-foreground mt-3">
-                  <strong className="text-primary font-semibold">Notes:</strong>{" "}
-                  {data.nextSetlist.notes}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="py-10 text-center space-y-3">
-              <p className="text-xs text-muted-foreground">No Sunday setlist scheduled yet.</p>
-              <Link
-                href="/setlists/new"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold"
-              >
-                Create Setlist
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {/* Right (1/3): Sunday Duty & Schedule (Jobgio Pending Approvals style) */}
-        <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-[0_2px_12px_rgba(15,37,74,0.04)] flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-primary">Sunday Duty</h2>
-              <Link
-                href="/admin/team"
-                className="text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
-              >
-                Roster
-              </Link>
-            </div>
-
-            {/* Clean Duty Rows */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-foreground truncate">
-                      {data.nextSetlist?.song_leader_name || "France"}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">Sun 9:00 AM &amp; 1:30 PM</div>
-                  </div>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-secondary text-[11px] font-semibold text-primary shrink-0">
-                  Lead
-                </span>
+                ))}
               </div>
-
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-                    <Mic2 className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-foreground truncate">
-                      {data.nextSetlist?.backup_singer_name || "Andrei"}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">Vocal Harmony</div>
-                  </div>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground shrink-0">
-                  Backup
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
-                    <Users className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-foreground truncate">
-                      {data.nextSetlist?.drummer_name || "Aeron"}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">Alternating Rotation</div>
-                  </div>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground shrink-0">
-                  Drums
-                </span>
-              </div>
-            </div>
+            )}
           </div>
-
-          {/* Readiness & AI Action */}
-          <div className="space-y-3 pt-4 border-t border-border/70">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-muted-foreground font-medium">Practice Readiness</span>
-                <span className="font-bold text-primary">{data.readinessPct}%</span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
-                <div
-                  className="h-full bg-primary rounded-full transition-all duration-300"
-                  style={{ width: `${Math.max(8, data.readinessPct)}%` }}
-                />
-              </div>
-            </div>
-
-            <Link
-              href="/chat"
-              className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-full bg-secondary hover:bg-accent transition-colors text-xs text-primary font-semibold"
-            >
-              <span className="flex items-center gap-2 truncate">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">AI Rehearsal Insight</span>
-              </span>
-              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Full-Width Soft Rounded Card (Jobgio Manage Jobs style) */}
-      <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-[0_2px_12px_rgba(15,37,74,0.04)] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-primary">Manage Songs &amp; Rotation</h2>
-
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={tableSearch}
-                onChange={(e) => setTableSearch(e.target.value)}
-                placeholder="Search songs..."
-                className="h-9 w-44 sm:w-56 pl-9 pr-3.5 rounded-full border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-
-            <Link
-              href="/songs/new"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Song</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Column Header Row */}
-        <div className="hidden md:grid grid-cols-12 gap-3 px-4 pt-1 text-[11px] font-medium text-muted-foreground">
-          <div className="col-span-4">Song Title</div>
-          <div className="col-span-3">Artist</div>
-          <div className="col-span-2">Category</div>
-          <div className="col-span-1">Key</div>
-          <div className="col-span-2 text-right">Last Sung</div>
-        </div>
-
-        {/* Floating Soft Rounded Rows */}
-        <div className="space-y-2">
-          {filteredTableSongs.length === 0 ? (
-            <div className="py-8 text-center text-xs text-muted-foreground rounded-2xl bg-secondary/40">
-              No matching songs found.
-            </div>
-          ) : (
-            filteredTableSongs.map((song) => (
-              <Link
-                key={song.songId + song.title}
-                href={`/songs/${song.songId}`}
-                className="grid grid-cols-1 md:grid-cols-12 items-center gap-2 md:gap-3 px-4 py-3 rounded-2xl bg-secondary/40 hover:bg-secondary/75 transition-colors text-xs"
-              >
-                <div className="md:col-span-4 flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-card border border-border/70 flex items-center justify-center text-primary shrink-0">
-                    <Music className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="font-semibold text-foreground truncate">{song.title}</span>
-                </div>
-
-                <div className="md:col-span-3 text-muted-foreground truncate pl-11 md:pl-0">
-                  {song.artist}
-                </div>
-
-                <div className="md:col-span-2 pl-11 md:pl-0">
-                  <span className="inline-block px-3 py-1 rounded-full bg-card border border-border/70 text-[11px] font-medium text-primary capitalize">
-                    {song.category}
-                  </span>
-                </div>
-
-                <div className="md:col-span-1 pl-11 md:pl-0">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground font-mono font-bold text-[11px]">
-                    {song.originalKey}
-                  </span>
-                </div>
-
-                <div className="md:col-span-2 md:text-right text-muted-foreground pl-11 md:pl-0">
-                  {song.lastPlayedDate || "Fresh"}
-                </div>
-              </Link>
-            ))
-          )}
         </div>
       </div>
     </div>
