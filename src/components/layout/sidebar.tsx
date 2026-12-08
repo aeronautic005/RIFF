@@ -110,16 +110,21 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="inline-flex items-center gap-2.5 group"
+          className="inline-flex items-center gap-3 group min-w-0"
         >
           <img
             src="/images/riff-icon.png"
             alt="RIFF Logo"
-            className="h-9 w-9 object-contain shrink-0 transition-transform group-hover:scale-105"
+            className="h-10 w-10 object-contain shrink-0 transition-transform group-hover:scale-105"
           />
-          <span className="text-[19px] font-extrabold tracking-tight text-white leading-none">
-            RIFF
-          </span>
+          <div className="min-w-0 leading-none">
+            <span className="block text-[20px] font-black tracking-wide text-white leading-none">
+              RIFF
+            </span>
+            <span className="block text-[8px] font-bold uppercase tracking-[0.14em] text-blue-200/70 mt-1 whitespace-nowrap">
+              Rhythms in Fellowship &amp; Faith
+            </span>
+          </div>
         </Link>
 
         {onCloseMobile && (
