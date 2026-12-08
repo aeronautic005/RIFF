@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
+import { StatBentoCard } from "@/components/layout/stat-bento-card"
 import { getSetlists, type FullSetlist } from "@/lib/setlists"
 import {
   PRACTICE_TEAM_ROSTER,
@@ -145,7 +146,7 @@ export default function IndividualPracticeHubPage() {
     <AppShell>
       <div className="space-y-5 pb-8">
         {/* Unified Top Header: Deep Navy Hero + Interactive 2x2 Readiness Bento Grid (matches Setlists & Song Library) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch lg:min-h-[308px]">
           {/* Left: Deep Navy Signature Hero Card */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
             <div className="relative space-y-4">
@@ -223,125 +224,63 @@ export default function IndividualPracticeHubPage() {
             </Link>
           </div>
 
-          {/* Right: Interactive 2x2 Clickable Readiness Bento Grid */}
+          {/* Right: Unified 2x2 Clickable Readiness Bento Grid */}
           <div className="grid grid-cols-2 gap-3.5">
-            {/* Tile 1: Sunday Lineup Total */}
-            <button
-              type="button"
+            <StatBentoCard
+              index="01"
+              title="All Songs"
+              sub={`${joyfulCount} Joyful · ${worshipCount} Worship`}
+              value={songs.length}
+              ratioPct={songs.length > 0 ? 100 : 0}
+              isActive={statusFilter === "all"}
               onClick={() => {
                 setStatusFilter("all")
                 setCategoryTab("all")
               }}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "all"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Music className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Lineup
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {songs.length}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">All Songs</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {joyfulCount} Joyful · {worshipCount} Worship
-                </div>
-              </div>
-            </button>
-
-            {/* Tile 2: Ready */}
-            <button
-              type="button"
+            />
+            <StatBentoCard
+              index="02"
+              title="Songs Ready"
+              sub="Locked for Sunday"
+              value={readinessBreakdown.ready}
+              ratioPct={
+                songs.length > 0
+                  ? Math.round((readinessBreakdown.ready / songs.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "ready"}
               onClick={() => setStatusFilter(statusFilter === "ready" ? "all" : "ready")}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "ready"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <CheckCircle2 className="w-4 h-4" />
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                  <span>Ready</span>
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {readinessBreakdown.ready}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Songs Ready</div>
-                <div className="text-[11px] text-muted-foreground">Locked for Sunday</div>
-              </div>
-            </button>
-
-            {/* Tile 3: Needs Work */}
-            <button
-              type="button"
-              onClick={() => setStatusFilter(statusFilter === "needs_work" ? "all" : "needs_work")}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "needs_work"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <AlertCircle className="w-4 h-4" />
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                  <span>Focus</span>
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {readinessBreakdown.needsWork}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Needs Work</div>
-                <div className="text-[11px] text-muted-foreground">Practice transitions</div>
-              </div>
-            </button>
-
-            {/* Tile 4: Not Started */}
-            <button
-              type="button"
+            />
+            <StatBentoCard
+              index="03"
+              title="Needs Work"
+              sub="Practice transitions"
+              value={readinessBreakdown.needsWork}
+              ratioPct={
+                songs.length > 0
+                  ? Math.round((readinessBreakdown.needsWork / songs.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "needs_work"}
+              onClick={() =>
+                setStatusFilter(statusFilter === "needs_work" ? "all" : "needs_work")
+              }
+            />
+            <StatBentoCard
+              index="04"
+              title="Not Started"
+              sub="Yet to review"
+              value={readinessBreakdown.notStarted}
+              ratioPct={
+                songs.length > 0
+                  ? Math.round((readinessBreakdown.notStarted / songs.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "not_started"}
               onClick={() =>
                 setStatusFilter(statusFilter === "not_started" ? "all" : "not_started")
               }
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                statusFilter === "not_started"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <XCircle className="w-4 h-4" />
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
-                  <span>Pending</span>
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {readinessBreakdown.notStarted}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Not Started</div>
-                <div className="text-[11px] text-muted-foreground">Yet to review</div>
-              </div>
-            </button>
+            />
           </div>
         </div>
 
