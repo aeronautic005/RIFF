@@ -466,26 +466,28 @@ export default function SetlistsPage() {
                     </div>
                   </div>
 
-                  {/* PERFORATED SEAM WITH OPEN PUNCHED TICKET NOTCHES (sm+) */}
-                  <div className="hidden sm:flex relative w-0 items-center justify-center z-20">
+                  {/* PERFORATED TEAR-OFF SEAM WITH OPEN PUNCHED TICKET NOTCHES (sm+) */}
+                  <div className="hidden sm:flex relative w-0 items-center justify-center z-20 shrink-0">
                     {/* Top Open Cutout Notch */}
-                    <div className="pointer-events-none absolute -top-[11px] -left-[10px] h-5 w-5">
+                    <div className="pointer-events-none absolute -top-[11px] -left-[10px] h-5 w-5 z-20">
                       <div className="h-5 w-5 rounded-full bg-background border border-border group-hover:border-primary/45 transition-colors" />
                       <div className="absolute -top-[2px] -left-[2px] w-6 h-[12px] bg-background" />
                     </div>
 
-                    {/* Crisp DPI-Safe Ticket Tear Perforation Line */}
+                    {/* Subpixel-Proof Perforated Tear-Off Indicator (identical on every ticket) */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-3 bottom-3 -left-[1px] w-[2px]"
+                      className="pointer-events-none absolute top-3 bottom-3 -left-[2px] w-[4px] z-10"
                       style={{
                         backgroundImage:
-                          "repeating-linear-gradient(to bottom, #CBD5E1 0px, #CBD5E1 4px, transparent 4px, transparent 9px)",
+                          "radial-gradient(circle, hsl(var(--background)) 1.6px, transparent 1.8px)",
+                        backgroundSize: "4px 7px",
+                        backgroundRepeat: "repeat-y",
                       }}
                     />
 
                     {/* Bottom Open Cutout Notch */}
-                    <div className="pointer-events-none absolute -bottom-[11px] -left-[10px] h-5 w-5">
+                    <div className="pointer-events-none absolute -bottom-[11px] -left-[10px] h-5 w-5 z-20">
                       <div className="h-5 w-5 rounded-full bg-background border border-border group-hover:border-primary/45 transition-colors" />
                       <div className="absolute -bottom-[2px] -left-[2px] w-6 h-[12px] bg-background" />
                     </div>
