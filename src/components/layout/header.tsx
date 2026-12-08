@@ -45,7 +45,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-border bg-card">
+    <header className="sticky top-0 z-30 w-full border-b border-border/50 bg-background/95 backdrop-blur-xs">
       <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Mobile Menu + Breadcrumb */}
         <div className="flex items-center gap-3 min-w-0">
@@ -76,9 +76,9 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search..."
-              className="h-8 w-52 lg:w-64 pl-8 pr-10 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              className="h-8 w-52 lg:w-64 pl-8 pr-10 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground border border-border rounded px-1 py-0.2 bg-card">
+            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground border border-border rounded px-1 py-0.2 bg-secondary/60">
               K
             </span>
           </form>
