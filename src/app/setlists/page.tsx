@@ -182,13 +182,12 @@ export default function SetlistsPage() {
           </div>
 
           {/* Right: Interactive 2x2 Clickable Stat Bento Grid */}
-          {/* Right: 2x2 Swiss-Editorial Interactive Stat Bento Grid (Zero Icons) */}
+          {/* Right: 2x2 Interactive Stat Bento Grid (Zero Icons, Zero Tags) */}
           <div className="grid grid-cols-2 gap-3.5">
             {(
               [
                 {
                   id: "all",
-                  tag: "All",
                   title: "Total Setlists",
                   sub: "All recorded Sundays",
                   value: setlists.length,
@@ -201,7 +200,6 @@ export default function SetlistsPage() {
                 },
                 {
                   id: "upcoming",
-                  tag: "Ahead",
                   title: "Upcoming",
                   sub: "Scheduled ahead",
                   value: upcomingCount,
@@ -217,7 +215,6 @@ export default function SetlistsPage() {
                 },
                 {
                   id: "published",
-                  tag: "Live",
                   title: "Published",
                   sub: "Shared with team",
                   value: publishedCount,
@@ -233,7 +230,6 @@ export default function SetlistsPage() {
                 },
                 {
                   id: "drafts",
-                  tag: "WIP",
                   title: "Drafts",
                   sub: "In preparation",
                   value: draftsCount,
@@ -248,60 +244,73 @@ export default function SetlistsPage() {
                   },
                 },
               ] as const
-            ).map((tile) => (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={tile.onClick}
-                className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                  tile.isActive
-                    ? "border-primary bg-card ring-2 ring-primary/10"
-                    : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                {/* Top: Editorial Title + Micro Tag */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 min-w-0">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full shrink-0 transition-colors ${
-                        tile.isActive
-                          ? "bg-[#0F254A]"
-                          : "bg-border group-hover:bg-primary/50"
-                      }`}
-                    />
-                    <span className="text-xs font-extrabold text-foreground truncate">
-                      {tile.title}
+            ).map((tile) => {
+              const r = 13
+              const c = 2 * Math.PI * r
+              const offset = c - (tile.pct / 100) * c
+
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  onClick={tile.onClick}
+                  className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                    tile.isActive
+                      ? "border-primary bg-card ring-2 ring-primary/10"
+                      : "border-border bg-card hover:border-primary/40"
+                  }`}
+                >
+                  {/* Top: Oversized Sculptural Numeral + Minimal Radial Arc */}
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-4xl font-black tracking-tighter text-[#0F254A] leading-none">
+                      {tile.value}
                     </span>
-                  </span>
 
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground shrink-0">
-                    {tile.tag}
-                  </span>
-                </div>
-
-                {/* Middle: Sculptural Oversized Numeral + Subtitle */}
-                <div className="space-y-1">
-                  <div className="text-4xl font-black tracking-tighter text-[#0F254A] leading-none">
-                    {tile.value}
+                    <svg
+                      viewBox="0 0 34 34"
+                      className="h-8 w-8 -rotate-90 shrink-0"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="17"
+                        cy="17"
+                        r={r}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        className="text-secondary"
+                      />
+                      <circle
+                        cx="17"
+                        cy="17"
+                        r={r}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray={c}
+                        strokeDashoffset={offset}
+                        className={`transition-all duration-500 ${
+                          tile.isActive
+                            ? "text-[#0F254A]"
+                            : "text-[#0F254A]/35 group-hover:text-[#0F254A]/70"
+                        }`}
+                      />
+                    </svg>
                   </div>
-                  <div className="text-[11px] font-medium text-muted-foreground truncate">
-                    {tile.sub}
-                  </div>
-                </div>
 
-                {/* Bottom: Razor-Thin Live Ratio Bar */}
-                <div className="h-1 w-full rounded-full bg-secondary overflow-hidden">
-                  <div
-                    style={{ width: `${tile.pct}%` }}
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      tile.isActive
-                        ? "bg-[#0F254A]"
-                        : "bg-[#0F254A]/30 group-hover:bg-[#0F254A]/60"
-                    }`}
-                  />
-                </div>
-              </button>
-            ))}
+                  {/* Bottom: Clean Title + Subtitle */}
+                  <div>
+                    <div className="text-xs font-extrabold text-foreground leading-tight">
+                      {tile.title}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                      {tile.sub}
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
           </div>
         </div>
 
