@@ -105,24 +105,24 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0F254A] text-white border-r border-[#1B3A6B]">
-      {/* Top Brand Lockup (Jobgio-style clean horizontal logo + wordmark) */}
-      <div className="px-5 py-4 border-b border-white/10 shrink-0 flex items-center justify-between gap-2">
+      {/* Top Brand Lockup (Centered Symmetrical RIFF Lockup) */}
+      <div className="relative px-5 py-4 border-b border-white/10 shrink-0 flex items-center justify-center">
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="inline-flex items-center gap-3 group min-w-0"
+          className="inline-flex items-center justify-center gap-3 group"
         >
           <img
             src="/images/riff-icon.png"
             alt="RIFF Logo"
             className="h-10 w-10 object-contain shrink-0 transition-transform group-hover:scale-105"
           />
-          <div className="min-w-0 leading-none">
-            <span className="block text-[20px] font-black tracking-wide text-white leading-none">
+          <div className="flex flex-col items-start leading-none">
+            <span className="text-[22px] font-black tracking-[0.14em] text-white leading-none">
               RIFF
             </span>
-            <span className="block text-[8px] font-bold uppercase tracking-[0.14em] text-blue-200/70 mt-1 whitespace-nowrap">
-              Rhythms in Fellowship &amp; Faith
+            <span className="text-[8px] font-bold uppercase tracking-[0.18em] text-blue-200/70 mt-1 leading-none">
+              Music Team
             </span>
           </div>
         </Link>
@@ -132,7 +132,7 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="lg:hidden p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition"
+            className="lg:hidden absolute right-4 p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-4 h-4" />
           </button>
