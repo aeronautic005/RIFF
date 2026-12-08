@@ -36,16 +36,6 @@ export function StatBentoCard({
           : "bg-card border-border text-foreground hover:border-primary/45 shadow-xs hover:shadow-sm"
       }`}
     >
-      {/* Sculptural Oversized Cropped Numeral Watermark (Background Depth) */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none select-none absolute -bottom-3 -right-2 text-[82px] font-black tracking-tighter leading-none transition-transform duration-300 group-hover:scale-105 ${
-          isActive ? "text-white/[0.08]" : "text-[#0F254A]/[0.055]"
-        }`}
-      >
-        {value}
-      </span>
-
       {/* Top Row: Index + Status Dot (Left) & 10-Tick Precision Ratio Meter (Right) */}
       <div className="relative flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 min-w-0">
@@ -101,28 +91,49 @@ export function StatBentoCard({
         </div>
       </div>
 
-      {/* Bottom Row: Bold Foreground Value + Clean Editorial Title & Subtitle */}
-      <div className="relative space-y-1">
-        <div
-          className={`text-3xl sm:text-4xl font-black tracking-tighter leading-none ${
-            isActive ? "text-white" : "text-[#0F254A]"
-          }`}
-        >
-          {value}
+      {/* Bottom Row: Bold Value + Title/Sub (Left) & Clean Share Readout + Corner Bracket (Right) */}
+      <div className="relative flex items-end justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div
+            className={`text-3xl sm:text-4xl font-black tracking-tighter leading-none ${
+              isActive ? "text-white" : "text-[#0F254A]"
+            }`}
+          >
+            {value}
+          </div>
+          <div
+            className={`text-xs font-extrabold leading-tight pt-1 truncate ${
+              isActive ? "text-white" : "text-foreground"
+            }`}
+          >
+            {title}
+          </div>
+          <div
+            className={`text-[11px] truncate ${
+              isActive ? "text-blue-100/75" : "text-muted-foreground"
+            }`}
+          >
+            {sub}
+          </div>
         </div>
-        <div
-          className={`text-xs font-extrabold leading-tight pt-1 truncate ${
-            isActive ? "text-white" : "text-foreground"
-          }`}
-        >
-          {title}
-        </div>
-        <div
-          className={`text-[11px] truncate ${
-            isActive ? "text-blue-100/75" : "text-muted-foreground"
-          }`}
-        >
-          {sub}
+
+        {/* Minimalist Corner Registration Bracket + Live Ratio */}
+        <div className="flex flex-col items-end gap-1.5 shrink-0 pb-0.5">
+          <span
+            className={`text-[11px] font-extrabold tracking-tight leading-none ${
+              isActive ? "text-blue-200/90" : "text-muted-foreground"
+            }`}
+          >
+            {clampedPct}%
+          </span>
+          <span
+            aria-hidden="true"
+            className={`h-3 w-3 border-r-2 border-b-2 rounded-br-md transition-colors ${
+              isActive
+                ? "border-white/40"
+                : "border-border group-hover:border-primary/50"
+            }`}
+          />
         </div>
       </div>
     </button>
