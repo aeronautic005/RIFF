@@ -162,120 +162,120 @@ export default function SongsPage() {
             </div>
           </div>
 
-          {/* Right: Interactive 2x2 Clickable Catalog Bento Grid */}
+          {/* Right: 2x2 Interactive Circular Disc-Well Bento Grid (Zero Icons) */}
           <div className="grid grid-cols-2 gap-3.5">
-            {/* Tile 1: All Songs */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("all")
-                setSelectedKey("all")
-              }}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                selectedCategory === "all" && selectedKey === "all"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Music className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Catalog
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {songs.length}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">All Songs</div>
-                <div className="text-[11px] text-muted-foreground">Complete repertoire</div>
-              </div>
-            </button>
+            {(
+              [
+                {
+                  id: "all",
+                  index: "01",
+                  title: "All Songs",
+                  sub: "Complete repertoire",
+                  value: songs.length,
+                  statusLabel:
+                    selectedCategory === "all" && selectedKey === "all"
+                      ? "Active"
+                      : "Filter",
+                  isActive: selectedCategory === "all" && selectedKey === "all",
+                  onClick: () => {
+                    setSelectedCategory("all")
+                    setSelectedKey("all")
+                  },
+                },
+                {
+                  id: "joyful",
+                  index: "02",
+                  title: "Joyful Praise",
+                  sub: "Upbeat openers",
+                  value: joyfulCount,
+                  statusLabel: selectedCategory === "joyful" ? "Active" : "Filter",
+                  isActive: selectedCategory === "joyful",
+                  onClick: () => setSelectedCategory("joyful"),
+                },
+                {
+                  id: "worship",
+                  index: "03",
+                  title: "Worship Flow",
+                  sub: "Adoration & prayer",
+                  value: worshipCount,
+                  statusLabel: selectedCategory === "worship" ? "Active" : "Filter",
+                  isActive: selectedCategory === "worship",
+                  onClick: () => setSelectedCategory("worship"),
+                },
+                {
+                  id: "keys",
+                  index: "04",
+                  title: "Musical Keys",
+                  sub: selectedKey === "all" ? "Across catalog" : "Click to clear key",
+                  value: availableKeys.length,
+                  statusLabel: selectedKey === "all" ? "Reset" : `Key ${selectedKey}`,
+                  isActive: selectedKey !== "all",
+                  onClick: () => setSelectedKey("all"),
+                },
+              ] as const
+            ).map((tile) => (
+              <button
+                key={tile.id}
+                type="button"
+                onClick={tile.onClick}
+                className={`group text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
+                  tile.isActive
+                    ? "border-primary bg-card ring-2 ring-primary/10"
+                    : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                {/* Top Row: Interactive Status Pill (Left) + Editorial Index (Right) */}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-colors ${
+                      tile.isActive
+                        ? "bg-secondary/80 border-primary/25 text-[#0F254A]"
+                        : "bg-secondary/40 border-border/70 text-muted-foreground group-hover:text-foreground"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                        tile.isActive
+                          ? "bg-[#0F254A]"
+                          : "bg-border group-hover:bg-primary/50"
+                      }`}
+                    />
+                    <span>{tile.statusLabel}</span>
+                  </span>
 
-            {/* Tile 2: Joyful */}
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("joyful")}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                selectedCategory === "joyful"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Sun className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Fast
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {joyfulCount}
+                  <span className="text-[11px] font-extrabold tracking-[0.16em] text-muted-foreground/65">
+                    {tile.index}
+                  </span>
                 </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Joyful Praise</div>
-                <div className="text-[11px] text-muted-foreground">Upbeat openers</div>
-              </div>
-            </button>
 
-            {/* Tile 3: Worship */}
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("worship")}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                selectedCategory === "worship"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Feather className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Slow
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {worshipCount}
-                </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Worship Flow</div>
-                <div className="text-[11px] text-muted-foreground">Adoration &amp; prayer</div>
-              </div>
-            </button>
+                {/* Bottom Row: Title & Subtitle (Left) + Circular Vinyl-Disc Numeral Well (Right) */}
+                <div className="flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-extrabold text-foreground leading-tight truncate">
+                      {tile.title}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                      {tile.sub}
+                    </div>
+                  </div>
 
-            {/* Tile 4: Keys Available */}
-            <button
-              type="button"
-              onClick={() => setSelectedKey("all")}
-              className={`text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-xs ${
-                selectedKey !== "all"
-                  ? "border-primary bg-card ring-2 ring-primary/10"
-                  : "border-border bg-card hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="h-9 w-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xs">
-                  <Disc3 className="w-4 h-4" />
-                </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {selectedKey === "all" ? "Keys" : `Key ${selectedKey}`}
-                </span>
-              </div>
-              <div>
-                <div className="text-3xl font-extrabold tracking-tight text-foreground leading-none">
-                  {availableKeys.length}
+                  <span
+                    className={`relative h-12 w-12 rounded-full flex items-center justify-center text-xl font-black tracking-tight shrink-0 transition-all ${
+                      tile.isActive
+                        ? "bg-[#0F254A] text-white shadow-sm"
+                        : "bg-secondary/75 text-[#0F254A] group-hover:bg-secondary"
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none absolute inset-1 rounded-full border ${
+                        tile.isActive ? "border-white/15" : "border-[#0F254A]/10"
+                      }`}
+                    />
+                    <span className="relative">{tile.value}</span>
+                  </span>
                 </div>
-                <div className="text-xs font-bold text-foreground mt-1.5">Musical Keys</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {selectedKey === "all" ? "Across catalog" : "Click to clear key"}
-                </div>
-              </div>
-            </button>
+              </button>
+            ))}
           </div>
         </div>
 
