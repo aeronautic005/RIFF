@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import type { SongSection } from "@/types/database"
-import { Play, Square, Volume2, VolumeX, RotateCcw, Check } from "lucide-react"
+import { Play, Square, Volume2, VolumeX, RotateCcw, Check, Minus, Plus } from "lucide-react"
 
 interface PracticeTempoTrainerProps {
   songId: string
@@ -10,13 +10,6 @@ interface PracticeTempoTrainerProps {
   baseBpm?: number | null
   sections?: SongSection[] | null
 }
-
-const SPEED_PRESETS = [
-  { label: "75%", factor: 0.75 },
-  { label: "85%", factor: 0.85 },
-  { label: "95%", factor: 0.95 },
-  { label: "100%", factor: 1 },
-] as const
 
 const STORAGE_KEY_PREFIX = "worshipflow_practice_sections_v1_"
 
@@ -27,7 +20,7 @@ export function PracticeTempoTrainer({
   sections,
 }: PracticeTempoTrainerProps) {
   const nominalBpm = baseBpm && baseBpm > 0 ? baseBpm : 80
-  const [speedFactor, setSpeedFactor] = useState<number>(1)
+  const [customBpm, setCustomBpm] = useState<number>(nominalBpm)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [beatIndex, setBeatIndex] = useState<number>(-1)
@@ -40,18 +33,18 @@ export function PracticeTempoTrainer({
     isMutedRef.current = isMuted
   }, [isMuted])
 
-  // Load mastered section pads for this song from localStorage
+  // Load mastered section pads & reset BPM when song changes
   useEffect(() => {
     setIsPlaying(false)
     setBeatIndex(-1)
-    setSpeedFactor(1)
+    setCustomBpm(nominalBpm)
     try {
       const raw = localStorage.getItem(`${STORAGE_KEY_PREFIX}${songId}`)
       setMasteredSections(raw ? JSON.parse(raw) : {})
     } catch {
       setMasteredSections({})
     }
-  }, [songId])
+  }, [songId, nominalBpm])
 
   useEffect(() => {
     return () => {
@@ -61,7 +54,10 @@ export function PracticeTempoTrainer({
     }
   }, [])
 
-  const targetBpm = Math.max(40, Math.round(nominalBpm * speedFactor))
+  const targetBpm = Math.max(40, Math.min(240, customBpm))
+  const adjustBpm = (delta: number) => {
+    setCustomBpm((prev) => Math.max(40, Math.min(240, prev + delta)))
+  }
 
   // Zero-drift Web Audio API lookahead scheduler
   useEffect(() => {
@@ -188,7 +184,7 @@ export function PracticeTempoTrainer({
               <span className="text-2xl font-black tracking-tight text-white">
                 {targetBpm} BPM
               </span>
-              {speedFactor < 1 && (
+              {targetBpm !== nominalBpm && (
                 <span className="text-[11px] font-semibold text-blue-200/70">
                   (Orig {nominalBpm})
                 </span>
@@ -211,27 +207,60 @@ export function PracticeTempoTrainer({
           </button>
         </div>
 
-        {/* Right: Speed Multiplier Pills + 4/4 Beat Pads */}
+        {/* Right: Custom BPM (- / +) Stepper + 4/4 Beat Pads */}
         <div className="flex items-center justify-between md:justify-end gap-3 flex-wrap">
-          {/* Speed Selector */}
-          <div className="inline-flex items-center rounded-full bg-white/8 border border-white/12 p-1">
-            {SPEED_PRESETS.map((preset) => {
-              const isSelected = speedFactor === preset.factor
-              return (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setSpeedFactor(preset.factor)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold transition cursor-pointer ${
-                    isSelected
-                      ? "bg-white text-[#0F254A] shadow-2xs"
-                      : "text-blue-100/75 hover:text-white"
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              )
-            })}
+          {/* Custom BPM (- / +) Control */}
+          <div className="inline-flex items-center gap-1 rounded-full bg-white/8 border border-white/12 p-1">
+            <button
+              type="button"
+              onClick={() => adjustBpm(-5)}
+              aria-label="Decrease BPM by 5"
+              title="-5 BPM"
+              className="h-7 px-2 rounded-full text-[10px] font-extrabold text-blue-100/80 hover:text-white hover:bg-white/12 transition cursor-pointer"
+            >
+              -5
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustBpm(-1)}
+              aria-label="Decrease BPM by 1"
+              title="-1 BPM"
+              className="h-7 w-7 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+
+            {targetBpm !== nominalBpm && (
+              <button
+                type="button"
+                onClick={() => setCustomBpm(nominalBpm)}
+                aria-label="Reset to original BPM"
+                title={`Reset to ${nominalBpm} BPM`}
+                className="h-7 px-2.5 rounded-full bg-white text-[#0F254A] text-[10px] font-extrabold inline-flex items-center gap-1 hover:bg-blue-50 transition cursor-pointer"
+              >
+                <RotateCcw className="w-2.5 h-2.5" />
+                <span>Orig</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => adjustBpm(1)}
+              aria-label="Increase BPM by 1"
+              title="+1 BPM"
+              className="h-7 w-7 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustBpm(5)}
+              aria-label="Increase BPM by 5"
+              title="+5 BPM"
+              className="h-7 px-2 rounded-full text-[10px] font-extrabold text-blue-100/80 hover:text-white hover:bg-white/12 transition cursor-pointer"
+            >
+              +5
+            </button>
           </div>
 
           {/* 4/4 Visual Studio Beat Pads */}
