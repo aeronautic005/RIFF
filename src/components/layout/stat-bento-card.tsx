@@ -11,7 +11,8 @@ interface StatBentoCardProps {
   onClick: () => void
 }
 
-const TICK_COUNT = 10
+// Geometric 5-bar studio sparkline heights (in px)
+const BAR_PATTERN = [10, 18, 13, 24, 16]
 
 export function StatBentoCard({
   index,
@@ -24,116 +25,78 @@ export function StatBentoCard({
   onClick,
 }: StatBentoCardProps) {
   const clampedPct = Math.max(0, Math.min(100, Math.round(ratioPct)))
-  const filledTicks = value === 0 ? 0 : Math.max(1, Math.round((clampedPct / 100) * TICK_COUNT))
+  const activeBars =
+    value === 0 ? 0 : Math.max(1, Math.round((clampedPct / 100) * BAR_PATTERN.length))
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`group relative overflow-hidden text-left rounded-3xl border p-5 flex flex-col justify-between gap-4 transition-all duration-200 cursor-pointer ${
+      className={`group text-left rounded-3xl border bg-card p-5 flex flex-col justify-between gap-4 transition-all duration-200 cursor-pointer shadow-xs ${
         isActive
-          ? "bg-[#0F254A] border-[#0F254A] text-white shadow-[0_10px_24px_rgba(15,37,74,0.18)]"
-          : "bg-card border-border text-foreground hover:border-primary/45 shadow-xs hover:shadow-sm"
+          ? "border-primary ring-2 ring-primary/10"
+          : "border-border hover:border-primary/40"
       }`}
     >
-      {/* Top Row: Index + Status Dot (Left) & 10-Tick Precision Ratio Meter (Right) */}
-      <div className="relative flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 min-w-0">
+      {/* Top Row: Editorial Index (Left) + Subtle Active Indicator (Right) */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] font-extrabold tracking-[0.16em] text-muted-foreground/75">
+          {index}
+        </span>
+
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors ${
+            isActive
+              ? "bg-[#0F254A] text-white"
+              : "bg-secondary/60 text-muted-foreground group-hover:text-foreground"
+          }`}
+        >
           <span
-            className={`text-[10px] font-extrabold tracking-[0.16em] ${
-              isActive ? "text-blue-200/80" : "text-muted-foreground/80"
-            }`}
-          >
-            {index}
-          </span>
-          <span
-            className={`h-1.5 w-1.5 rounded-full shrink-0 transition-colors ${
+            className={`h-1.5 w-1.5 rounded-full ${
               isActive
                 ? "bg-emerald-400"
-                : "bg-border group-hover:bg-primary/60"
+                : "bg-border group-hover:bg-primary/50"
             }`}
           />
-          {statusLabel && (
-            <span
-              className={`text-[9px] font-bold uppercase tracking-wider truncate ${
-                isActive ? "text-blue-100/90" : "text-muted-foreground"
-              }`}
-            >
-              {statusLabel}
-            </span>
-          )}
-        </div>
-
-        {/* 10-Tick Precision Studio Meter */}
-        <div
-          aria-hidden="true"
-          className="flex items-end gap-[2.5px] h-3.5 shrink-0"
-        >
-          {Array.from({ length: TICK_COUNT }).map((_, idx) => {
-            const isFilled = idx < filledTicks
-            return (
-              <span
-                key={idx}
-                className={`w-[2.5px] rounded-full transition-all duration-300 ${
-                  isFilled ? "h-3.5" : "h-2"
-                } ${
-                  isActive
-                    ? isFilled
-                      ? "bg-white"
-                      : "bg-white/20"
-                    : isFilled
-                    ? "bg-[#0F254A]"
-                    : "bg-border"
-                }`}
-              />
-            )
-          })}
-        </div>
+          <span>{statusLabel || (isActive ? "Active" : "Filter")}</span>
+        </span>
       </div>
 
-      {/* Bottom Row: Bold Value + Title/Sub (Left) & Clean Share Readout + Corner Bracket (Right) */}
-      <div className="relative flex items-end justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div
-            className={`text-3xl sm:text-4xl font-black tracking-tighter leading-none ${
-              isActive ? "text-white" : "text-[#0F254A]"
-            }`}
-          >
+      {/* Bottom Row: Numeral + Title/Sub (Left) & Minimalist 5-Bar Sparkline (Right) */}
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-3xl sm:text-4xl font-black tracking-tighter text-[#0F254A] leading-none">
             {value}
           </div>
-          <div
-            className={`text-xs font-extrabold leading-tight pt-1 truncate ${
-              isActive ? "text-white" : "text-foreground"
-            }`}
-          >
+          <div className="text-xs font-extrabold text-foreground mt-2 leading-tight truncate">
             {title}
           </div>
-          <div
-            className={`text-[11px] truncate ${
-              isActive ? "text-blue-100/75" : "text-muted-foreground"
-            }`}
-          >
+          <div className="text-[11px] text-muted-foreground mt-0.5 truncate">
             {sub}
           </div>
         </div>
 
-        {/* Minimalist Corner Registration Bracket + Live Ratio */}
-        <div className="flex flex-col items-end gap-1.5 shrink-0 pb-0.5">
-          <span
-            className={`text-[11px] font-extrabold tracking-tight leading-none ${
-              isActive ? "text-blue-200/90" : "text-muted-foreground"
-            }`}
-          >
-            {clampedPct}%
-          </span>
-          <span
-            aria-hidden="true"
-            className={`h-3 w-3 border-r-2 border-b-2 rounded-br-md transition-colors ${
-              isActive
-                ? "border-white/40"
-                : "border-border group-hover:border-primary/50"
-            }`}
-          />
+        {/* Minimalist 5-Bar Geometric Sparkline */}
+        <div
+          aria-hidden="true"
+          className="flex items-end gap-[3.5px] h-7 shrink-0 pb-0.5"
+        >
+          {BAR_PATTERN.map((heightPx, idx) => {
+            const isLit = idx < activeBars
+            return (
+              <span
+                key={idx}
+                style={{ height: `${heightPx}px` }}
+                className={`w-[4px] rounded-full transition-all duration-300 ${
+                  isLit
+                    ? isActive
+                      ? "bg-[#0F254A]"
+                      : "bg-[#0F254A]/70 group-hover:bg-[#0F254A]"
+                    : "bg-secondary"
+                }`}
+              />
+            )
+          })}
         </div>
       </div>
     </button>
