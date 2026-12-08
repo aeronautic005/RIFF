@@ -142,8 +142,12 @@ function OnboardContent() {
         {/* Top Branding & Step Progress */}
         <div className="flex items-center justify-between border-b border-border/40 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-pink-500 text-white flex items-center justify-center">
-              <Music className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-[#0F254A] p-1.5 flex items-center justify-center">
+              <img
+                src="/images/riff-icon.png"
+                alt="RIFF Logo"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div>
               <h1 className="text-sm font-bold leading-none">RIFF Onboarding</h1>

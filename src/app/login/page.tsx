@@ -70,8 +70,12 @@ export default function LoginPage() {
       <div className="w-full max-w-sm space-y-6">
         {/* Header & Logo */}
         <div className="text-center space-y-2">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-500 to-pink-500 text-white shadow-md mx-auto mb-2">
-            <Music className="h-6 w-6" />
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F254A] p-2.5 shadow-md mx-auto mb-2">
+            <img
+              src="/images/riff-icon.png"
+              alt="RIFF Logo"
+              className="h-full w-full object-contain"
+            />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">RIFF</h1>
           <p className="text-xs text-muted-foreground">

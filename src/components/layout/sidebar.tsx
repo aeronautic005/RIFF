@@ -113,7 +113,7 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
           className="inline-flex items-center gap-2.5 group"
         >
           <img
-            src="/images/worshipflow-icon.png"
+            src="/images/riff-icon.png"
             alt="RIFF Logo"
             className="h-9 w-9 object-contain shrink-0 transition-transform group-hover:scale-105"
           />
