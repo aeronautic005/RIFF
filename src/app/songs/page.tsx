@@ -102,7 +102,7 @@ export default function SongsPage() {
     <AppShell>
       <div className="space-y-5 pb-8">
         {/* Asymmetric Deep Navy Catalog Hero + Interactive 2x2 Bento Stats */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch lg:min-h-[308px]">
           {/* Left: Deep Navy Signature Catalog Hero with Integrated Search */}
           <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
             <div className="relative space-y-4">
@@ -139,7 +139,7 @@ export default function SongsPage() {
               </div>
             </div>
 
-            {/* Integrated Search Bar inside Hero */}
+            {/* Integrated Search Bar inside Hero (matched height & radius to Setlists strip) */}
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-200/70" />
               <input
@@ -147,7 +147,7 @@ export default function SongsPage() {
                 placeholder="Search song title, artist, or language..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-11 pl-11 pr-10 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm text-white placeholder:text-blue-200/65 focus:outline-none focus:bg-white/15 focus:border-white/35 transition"
+                className="w-full h-[60px] pl-11 pr-10 rounded-2xl bg-white/8 border border-white/12 text-xs sm:text-sm text-white placeholder:text-blue-200/65 focus:outline-none focus:bg-white/14 focus:border-white/30 transition"
               />
               {search && (
                 <button
