@@ -105,12 +105,12 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#0F254A] text-white border-r border-[#1B3A6B]">
-      {/* Top Brand Lockup (Centered Symmetrical RIFF Lockup) */}
-      <div className="relative px-5 py-4 border-b border-white/10 shrink-0 flex items-center justify-center">
+      {/* Top Brand Lockup (Left-Aligned RIFF Lockup) */}
+      <div className="px-5 py-4 border-b border-white/10 shrink-0 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={onCloseMobile}
-          className="inline-flex items-center justify-center gap-3 group"
+          className="inline-flex items-center gap-3 group"
         >
           <img
             src="/images/riff-icon.png"
@@ -132,7 +132,7 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="lg:hidden absolute right-4 p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition"
+            className="lg:hidden p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-4 h-4" />
           </button>
