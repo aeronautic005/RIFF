@@ -55,6 +55,8 @@ export function PracticeTempoTrainer({
   }, [])
 
   const targetBpm = Math.max(40, Math.min(240, customBpm))
+  const isModified = targetBpm !== nominalBpm
+
   const adjustBpm = (delta: number) => {
     setCustomBpm((prev) => Math.max(40, Math.min(240, prev + delta)))
   }
@@ -154,115 +156,19 @@ export function PracticeTempoTrainer({
   }
 
   return (
-    <div className="rounded-3xl bg-[#0F254A] text-white border border-[#1B3766] p-5 sm:p-6 shadow-sm space-y-5">
-      {/* Top Row: Tempo Trainer + 4 Interactive Glowing Beat Pads + Speed Selector */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Start/Stop + Live BPM + Mute */}
-        <div className="flex items-center gap-3.5">
-          <button
-            type="button"
-            onClick={() => setIsPlaying((p) => !p)}
-            aria-label={isPlaying ? "Stop practice metronome" : "Start practice metronome"}
-            className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 transition cursor-pointer shadow-sm ${
-              isPlaying
-                ? "bg-white text-[#0F254A]"
-                : "bg-white/12 hover:bg-white/20 text-white border border-white/15"
-            }`}
-          >
-            {isPlaying ? (
-              <Square className="w-4 h-4 fill-current" />
-            ) : (
-              <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
-            )}
-          </button>
-
-          <div className="leading-tight">
-            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/70">
-              Tempo Trainer · {songTitle}
-            </div>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-black tracking-tight text-white">
-                {targetBpm} BPM
-              </span>
-              {targetBpm !== nominalBpm && (
-                <span className="text-[11px] font-semibold text-blue-200/70">
-                  (Orig {nominalBpm})
-                </span>
-              )}
-            </div>
+    <div className="rounded-3xl bg-[#0F254A] text-white border border-[#1B3766] p-6 shadow-sm space-y-5">
+      {/* ROW 1: Clean Title Header + 4/4 Visual Beat Pads & Audio Mute */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
+            Practice Tempo Trainer
           </div>
-
-          <button
-            type="button"
-            onClick={() => setIsMuted((m) => !m)}
-            aria-label={isMuted ? "Unmute metronome click" : "Mute metronome click"}
-            title={isMuted ? "Visual pulse only" : "Audible click active"}
-            className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 transition cursor-pointer ml-1 ${
-              isMuted
-                ? "bg-white/5 text-blue-200/50 hover:text-white"
-                : "bg-white/10 text-white hover:bg-white/18"
-            }`}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
+          <div className="text-sm font-extrabold text-white truncate mt-0.5">
+            {songTitle}
+          </div>
         </div>
 
-        {/* Right: Custom BPM (- / +) Stepper + 4/4 Beat Pads */}
-        <div className="flex items-center justify-between md:justify-end gap-3 flex-wrap">
-          {/* Custom BPM (- / +) Control */}
-          <div className="inline-flex items-center gap-1 rounded-full bg-white/8 border border-white/12 p-1">
-            <button
-              type="button"
-              onClick={() => adjustBpm(-5)}
-              aria-label="Decrease BPM by 5"
-              title="-5 BPM"
-              className="h-7 px-2 rounded-full text-[10px] font-extrabold text-blue-100/80 hover:text-white hover:bg-white/12 transition cursor-pointer"
-            >
-              -5
-            </button>
-            <button
-              type="button"
-              onClick={() => adjustBpm(-1)}
-              aria-label="Decrease BPM by 1"
-              title="-1 BPM"
-              className="h-7 w-7 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer"
-            >
-              <Minus className="w-3.5 h-3.5" />
-            </button>
-
-            {targetBpm !== nominalBpm && (
-              <button
-                type="button"
-                onClick={() => setCustomBpm(nominalBpm)}
-                aria-label="Reset to original BPM"
-                title={`Reset to ${nominalBpm} BPM`}
-                className="h-7 px-2.5 rounded-full bg-white text-[#0F254A] text-[10px] font-extrabold inline-flex items-center gap-1 hover:bg-blue-50 transition cursor-pointer"
-              >
-                <RotateCcw className="w-2.5 h-2.5" />
-                <span>Orig</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => adjustBpm(1)}
-              aria-label="Increase BPM by 1"
-              title="+1 BPM"
-              className="h-7 w-7 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => adjustBpm(5)}
-              aria-label="Increase BPM by 5"
-              title="+5 BPM"
-              className="h-7 px-2 rounded-full text-[10px] font-extrabold text-blue-100/80 hover:text-white hover:bg-white/12 transition cursor-pointer"
-            >
-              +5
-            </button>
-          </div>
-
+        <div className="flex items-center gap-2 shrink-0">
           {/* 4/4 Visual Studio Beat Pads */}
           <div className="flex items-center gap-1.5" aria-hidden="true">
             {[0, 1, 2, 3].map((b) => {
@@ -283,26 +189,135 @@ export function PracticeTempoTrainer({
               )
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMuted((m) => !m)}
+            aria-label={isMuted ? "Unmute metronome click" : "Mute metronome click"}
+            title={isMuted ? "Visual pulse only" : "Audible click active"}
+            className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer ${
+              isMuted
+                ? "bg-white/[0.04] border-white/10 text-blue-200/50 hover:text-white"
+                : "bg-white/10 border-white/15 text-white hover:bg-white/18"
+            }`}
+          >
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
         </div>
       </div>
 
-      {/* Bottom Section: Interactive Section Mastery Pads */}
+      {/* ROW 2: Primary Metronome Deck (Play + Readout Left | Enlarged Steady +/- Stepper Right) */}
+      <div className="rounded-2xl bg-white/[0.06] border border-white/12 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Left: Play/Stop + Steady BPM Readout */}
+        <div className="flex items-center gap-3.5">
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            aria-label={isPlaying ? "Stop practice metronome" : "Start practice metronome"}
+            className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 transition cursor-pointer shadow-sm ${
+              isPlaying
+                ? "bg-white text-[#0F254A]"
+                : "bg-white/12 hover:bg-white/22 text-white border border-white/15"
+            }`}
+          >
+            {isPlaying ? (
+              <Square className="w-4 h-4 fill-current" />
+            ) : (
+              <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
+            )}
+          </button>
+
+          <div className="leading-tight">
+            <div className="text-2xl sm:text-3xl font-black tracking-tight text-white tabular-nums">
+              {targetBpm} <span className="text-sm font-bold text-blue-200/80">BPM</span>
+            </div>
+            <div className="text-[11px] font-semibold text-blue-200/75 mt-1">
+              {isModified ? `Custom speed · Orig ${nominalBpm} BPM` : "Original song tempo"}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Enlarged, Fixed-Geometry (-5 / - / Orig / + / +5) Stepper */}
+        <div className="inline-flex items-center justify-between md:justify-end gap-1.5 rounded-full bg-[#0A1A36]/75 border border-white/12 p-1.5 self-start md:self-auto">
+          <button
+            type="button"
+            onClick={() => adjustBpm(-5)}
+            aria-label="Decrease BPM by 5"
+            title="-5 BPM"
+            className="h-9 px-3 rounded-full text-xs font-extrabold text-blue-100/85 hover:text-white hover:bg-white/12 transition cursor-pointer"
+          >
+            -5
+          </button>
+
+          <button
+            type="button"
+            onClick={() => adjustBpm(-1)}
+            aria-label="Decrease BPM by 1"
+            title="-1 BPM"
+            className="h-9 w-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+          >
+            <Minus className="w-4 h-4" />
+          </button>
+
+          {/* Always-present fixed-width Orig button so UI never jumps */}
+          <button
+            type="button"
+            disabled={!isModified}
+            onClick={() => setCustomBpm(nominalBpm)}
+            aria-label="Reset to original BPM"
+            title={isModified ? `Reset to ${nominalBpm} BPM` : "At original tempo"}
+            className={`h-9 w-[74px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition shrink-0 ${
+              isModified
+                ? "bg-white text-[#0F254A] hover:bg-blue-50 cursor-pointer shadow-2xs"
+                : "bg-white/8 text-blue-200/60 cursor-default"
+            }`}
+          >
+            <RotateCcw className="w-3 h-3 shrink-0" />
+            <span>Orig</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => adjustBpm(1)}
+            aria-label="Increase BPM by 1"
+            title="+1 BPM"
+            className="h-9 w-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => adjustBpm(5)}
+            aria-label="Increase BPM by 5"
+            title="+5 BPM"
+            className="h-9 px-3 rounded-full text-xs font-extrabold text-blue-100/85 hover:text-white hover:bg-white/12 transition cursor-pointer"
+          >
+            +5
+          </button>
+        </div>
+      </div>
+
+      {/* ROW 3: Interactive Section Drill Checklist */}
       {sectionList.length > 0 && (
-        <div className="pt-4 border-t border-white/12 space-y-2.5">
+        <div className="pt-1 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
               Section Drill Checklist · {masteredCount}/{sectionList.length} Nailed
             </span>
-            {masteredCount > 0 && (
-              <button
-                type="button"
-                onClick={resetSectionMastery}
-                className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-200/75 hover:text-white transition cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={masteredCount === 0}
+              onClick={resetSectionMastery}
+              className={`inline-flex items-center gap-1 text-[11px] font-bold transition ${
+                masteredCount > 0
+                  ? "text-blue-100 hover:text-white cursor-pointer"
+                  : "text-blue-200/30 cursor-default"
+              }`}
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
           </div>
 
           <div className="flex items-center flex-wrap gap-2">
@@ -314,9 +329,9 @@ export function PracticeTempoTrainer({
                   key={key}
                   type="button"
                   onClick={() => toggleSectionMastery(key)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
                     isDone
-                      ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
+                      ? "bg-emerald-500/20 border-emerald-400/45 text-emerald-200"
                       : "bg-white/[0.06] border-white/12 text-blue-100/85 hover:bg-white/[0.12]"
                   }`}
                 >
