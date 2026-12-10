@@ -126,11 +126,11 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
   }
 
   const renderSidebarContent = (collapsed: boolean) => (
-    <div className="flex flex-col h-full bg-card text-foreground border-r border-border/80">
-      {/* Top Brand Lockup (Aligned h-14 Header + Crisp RIFF Lockup + Sidebar Toggle) */}
+    <div className="flex flex-col h-full bg-card text-foreground border-r border-border/70">
+      {/* Top Brand Lockup (Aligned h-14 Header + Geometric Display RIFF Wordmark + Sidebar Toggle) */}
       <div
         className={cn(
-          "h-14 border-b border-border/60 shrink-0 flex items-center justify-between gap-2",
+          "h-14 shrink-0 flex items-center justify-between gap-2",
           collapsed ? "px-2.5" : "px-4"
         )}
       >
@@ -143,10 +143,10 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
           <img
             src="/images/riff-icon-dark.png"
             alt="RIFF Logo"
-            className="h-8 w-8 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+            className="h-7 w-7 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
           />
           {!collapsed && (
-            <span className="text-[19px] font-black tracking-[0.14em] text-[#0F254A] leading-none">
+            <span className="font-brand text-[17px] font-extrabold tracking-[0.06em] text-[#0F254A] dark:text-white leading-none">
               RIFF
             </span>
           )}
@@ -158,9 +158,9 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
           onClick={toggleCollapsed}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-[#0F254A] hover:bg-slate-100 transition shrink-0 cursor-pointer"
+          className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-[#0F254A] dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/10 transition shrink-0 cursor-pointer"
         >
-          <PanelLeft className="w-[17px] h-[17px]" strokeWidth={1.75} />
+          <PanelLeft className="w-[17px] h-[17px]" strokeWidth={1.7} />
         </button>
 
         {onCloseMobile && (
@@ -175,22 +175,26 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
         )}
       </div>
 
-      {/* Categorized Navigation (Modern Typography + Fine-Stroke Bare Icons) */}
+      {/* Categorized Navigation (Clean Pill Highlight + Minimal Partition Lines) */}
       <nav
         aria-label="Main Sidebar Navigation"
         className={cn(
-          "flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-5",
-          collapsed ? "px-2.5 space-y-4" : "px-3.5 space-y-5"
+          "flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-3",
+          collapsed ? "px-2.5" : "px-3"
         )}
       >
-        {NAV_GROUPS.map((group) => (
-          <div key={group.title} className="space-y-1.5">
-            {!collapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                {group.title}
-              </div>
+        {NAV_GROUPS.map((group, groupIdx) => (
+          <div key={group.title}>
+            {groupIdx > 0 && (
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "border-t border-slate-200/80 dark:border-border/70",
+                  collapsed ? "mx-1.5 my-3" : "mx-3 my-3.5"
+                )}
+              />
             )}
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon
                 const active = isRouteActive(item.href)
@@ -203,30 +207,20 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
                     title={collapsed ? item.label : undefined}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group relative flex items-center rounded-xl text-[13px] tracking-[-0.01em] transition-all duration-150",
-                      collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2",
+                      "group relative flex items-center rounded-full text-[13.5px] tracking-[-0.01em] transition-colors duration-150",
+                      collapsed ? "justify-center px-2 py-2.5" : "gap-3.5 px-3.5 py-2.5",
                       active
-                        ? "bg-[#EFF4FA] text-[#0F254A] font-semibold"
-                        : "text-slate-600 hover:text-[#0F254A] hover:bg-slate-100/80 font-medium"
+                        ? "bg-[#F1F3F6] dark:bg-white/10 text-[#0F254A] dark:text-white font-semibold"
+                        : "text-slate-500 dark:text-slate-400 hover:text-[#0F254A] dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-white/5 font-normal"
                     )}
                   >
-                    {/* Flush Left Vertical Deep Navy Indicator Pill */}
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "absolute top-1/2 -translate-y-1/2 h-5 w-[3.5px] rounded-r-full bg-[#0F254A]",
-                          collapsed ? "-left-2.5" : "-left-3.5"
-                        )}
-                      />
-                    )}
                     <Icon
-                      strokeWidth={active ? 2.2 : 1.75}
+                      strokeWidth={active ? 2 : 1.65}
                       className={cn(
-                        "w-[17px] h-[17px] shrink-0 transition-colors",
+                        "w-[18px] h-[18px] shrink-0 transition-colors",
                         active
-                          ? "text-[#0F254A]"
-                          : "text-slate-400 group-hover:text-[#0F254A]"
+                          ? "text-[#0F254A] dark:text-white"
+                          : "text-slate-400 group-hover:text-[#0F254A] dark:group-hover:text-white"
                       )}
                     />
                     {!collapsed && (
@@ -243,20 +237,27 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
       {/* Bottom Log Out Button */}
       <div
         className={cn(
-          "border-t border-border/60 shrink-0",
-          collapsed ? "p-2.5" : "p-3.5"
+          "shrink-0",
+          collapsed ? "px-2.5 pb-3" : "px-3 pb-3.5"
         )}
       >
+        <div
+          aria-hidden="true"
+          className={cn(
+            "border-t border-slate-200/80 dark:border-border/70 mb-2.5",
+            collapsed ? "mx-1.5" : "mx-3"
+          )}
+        />
         <button
           type="button"
           onClick={handleLogOut}
           title={collapsed ? "Log Out" : undefined}
           className={cn(
-            "w-full flex items-center rounded-xl border border-transparent text-slate-500 hover:text-red-600 hover:bg-red-50/80 hover:border-red-200/70 transition-all text-[13px] font-medium cursor-pointer",
-            collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2"
+            "w-full flex items-center rounded-full text-slate-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50/80 dark:hover:bg-red-500/10 transition-colors text-[13.5px] font-normal cursor-pointer",
+            collapsed ? "justify-center px-2 py-2.5" : "gap-3.5 px-3.5 py-2.5"
           )}
         >
-          <LogOut className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
+          <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.65} />
           {!collapsed && <span className="leading-none">Log Out</span>}
         </button>
       </div>
