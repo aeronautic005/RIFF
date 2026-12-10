@@ -224,7 +224,7 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
                       )}
                     />
                     {!collapsed && (
-                      <span className="truncate leading-none">{item.label}</span>
+                      <span className="truncate leading-normal">{item.label}</span>
                     )}
                   </Link>
                 )
@@ -258,7 +258,7 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
           )}
         >
           <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.65} />
-          {!collapsed && <span className="leading-none">Log Out</span>}
+          {!collapsed && <span className="leading-normal">Log Out</span>}
         </button>
       </div>
     </div>
