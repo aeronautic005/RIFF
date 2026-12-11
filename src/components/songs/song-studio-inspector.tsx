@@ -175,11 +175,11 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
   const pointerY = cy + Math.sin(activeAngleRad) * (dialRadius - 22)
 
   return (
-    <div className="rounded-3xl bg-[#0F254A] text-white border border-[#1B3766] shadow-sm overflow-hidden flex flex-col">
+    <div className="rounded-3xl bg-card text-foreground border border-border/80 shadow-[0_2px_12px_rgba(15,37,74,0.04)] overflow-hidden flex flex-col">
       {/* TOP CONSOLE DECK: Interactive 12-Note Radial Chromatic Dial + Telemetry */}
       <div className="p-6 space-y-6">
         <div className="flex flex-col sm:flex-row items-center gap-6">
-          {/* SIGNATURE HIGH-TECH INSTRUMENT: 12-Note Interactive Radial Chromatic Dial */}
+          {/* SIGNATURE INSTRUMENT: 12-Note Interactive Radial Chromatic Dial (Light Studio Edition) */}
           <div className="relative h-[184px] w-[184px] shrink-0 select-none">
             <svg viewBox="0 0 184 184" className="h-full w-full">
               {/* Outer precision track ring */}
@@ -188,7 +188,7 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 cy={cy}
                 r={dialRadius}
                 fill="none"
-                stroke="rgba(255,255,255,0.10)"
+                stroke="rgba(15,37,74,0.14)"
                 strokeWidth="1.5"
                 strokeDasharray="2 4"
               />
@@ -197,13 +197,13 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 cx={cx}
                 cy={cy}
                 r="42"
-                fill="rgba(255,255,255,0.04)"
+                fill="rgba(15,37,74,0.04)"
                 stroke={
                   isPulsingBpm && beatIndex === 0
-                    ? "rgba(52,211,153,0.85)"
+                    ? "rgba(16,185,129,0.8)"
                     : isPulsingBpm && beatIndex > 0
-                    ? "rgba(96,165,250,0.55)"
-                    : "rgba(255,255,255,0.14)"
+                    ? "rgba(15,37,74,0.45)"
+                    : "rgba(15,37,74,0.14)"
                 }
                 strokeWidth={isPulsingBpm && beatIndex === 0 ? "2" : "1.5"}
                 className="transition-all duration-100"
@@ -214,17 +214,17 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 y1={cy}
                 x2={pointerX}
                 y2={pointerY}
-                stroke="rgba(96,165,250,0.75)"
+                stroke="rgba(15,37,74,0.75)"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
-              {/* Center hub */}
-              <circle cx={cx} cy={cy} r="36" fill="#15315E" stroke="rgba(255,255,255,0.14)" />
+              {/* Center Deep Navy Medallion Hub */}
+              <circle cx={cx} cy={cy} r="35" fill="#0F254A" />
             </svg>
 
             {/* Center Sculpted Key Readout */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-blue-200/70 leading-none">
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-blue-200/80 leading-none">
                 {semitoneDiff === 0
                   ? "ORIG"
                   : semitoneDiff > 0
@@ -253,10 +253,10 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                   title={`Transpose to ${note}${isMinor ? "m" : ""}`}
                   className={`absolute -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full text-[9px] font-extrabold flex items-center justify-center transition-all duration-150 cursor-pointer ${
                     isSelected
-                      ? "bg-white text-[#0F254A] scale-115 shadow-[0_0_12px_rgba(255,255,255,0.45)] z-10"
+                      ? "bg-[#0F254A] text-white scale-115 shadow-[0_4px_12px_rgba(15,37,74,0.28)] z-10"
                       : isOriginal
-                      ? "bg-blue-500/30 text-blue-100 border border-blue-300/50 hover:bg-white/25"
-                      : "bg-[#15315E] text-blue-200/75 border border-white/12 hover:text-white hover:border-white/35"
+                      ? "bg-[#EFF4FA] text-[#0F254A] border border-[#0F254A]/35 hover:bg-[#0F254A]/15"
+                      : "bg-card text-slate-500 border border-border hover:text-[#0F254A] hover:border-[#0F254A]/40"
                   }`}
                 >
                   {note}
@@ -269,14 +269,15 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
           <div className="flex-1 min-w-0 w-full space-y-4 text-center sm:text-left">
             <div className="space-y-1">
               <div className="flex items-center justify-center sm:justify-between gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300/80">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F254A]/70 dark:text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0F254A] dark:bg-blue-400" />
                   {song.language} · {isJoyful ? "Joyful" : "Worship"}
                 </span>
                 {semitoneDiff !== 0 && (
                   <button
                     type="button"
                     onClick={() => setSelectedKeyIdx(origIndex)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/12 hover:bg-white/20 text-[10px] font-bold text-white transition cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EFF4FA] hover:bg-[#E2EBF6] text-[10px] font-bold text-[#0F254A] transition cursor-pointer"
                   >
                     <RotateCcw className="w-2.5 h-2.5" />
                     <span>Reset {song.original_key}</span>
@@ -284,18 +285,18 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 )}
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F254A] dark:text-white leading-tight">
                 {song.title}
               </h2>
-              <p className="text-xs text-blue-200/75 truncate">{song.artist}</p>
+              <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
             </div>
 
             {/* Zero-Drift Web Audio Metronome + Waveform Bar */}
             <div
               className={`w-full rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-2.5 transition ${
                 isPulsingBpm
-                  ? "bg-white/12 border-blue-400/50"
-                  : "bg-white/[0.05] border-white/10"
+                  ? "bg-[#EFF4FA] dark:bg-white/10 border-[#0F254A]/35"
+                  : "bg-background/80 border-border/80"
               }`}
             >
               <button
@@ -307,8 +308,8 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 <span
                   className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition ${
                     isPulsingBpm
-                      ? "bg-white text-[#0F254A]"
-                      : "bg-white/10 hover:bg-white/20 text-white"
+                      ? "bg-[#0F254A] text-white shadow-xs"
+                      : "bg-[#0F254A]/10 hover:bg-[#0F254A] text-[#0F254A] hover:text-white"
                   }`}
                 >
                   {isPulsingBpm ? (
@@ -319,7 +320,7 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 </span>
                 <div className="text-left leading-tight">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-extrabold text-white">
+                    <span className="text-xs font-extrabold text-[#0F254A] dark:text-white">
                       {song.bpm ? `${song.bpm} BPM` : "Free Tempo"}
                     </span>
                   </div>
@@ -333,9 +334,9 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                           className={`h-1.5 w-1.5 rounded-full transition-all duration-100 ${
                             isActiveBeat
                               ? b === 0
-                                ? "bg-emerald-400 scale-125"
-                                : "bg-blue-300 scale-125"
-                              : "bg-white/20"
+                                ? "bg-emerald-500 scale-125"
+                                : "bg-[#0F254A] scale-125"
+                              : "bg-slate-300 dark:bg-slate-600"
                           }`}
                         />
                       )
@@ -359,11 +360,11 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                       className={`w-[3px] rounded-full transition-all duration-100 ${
                         isPulsingBpm
                           ? beatIndex === 0 && (beatTick + i) % 3 === 0
-                            ? "bg-emerald-300"
+                            ? "bg-emerald-500"
                             : (beatTick + i) % 4 === 0
-                            ? "bg-blue-300"
-                            : "bg-white/80"
-                          : "bg-white/30"
+                            ? "bg-[#0F254A]"
+                            : "bg-[#0F254A]/60"
+                          : "bg-slate-300/90 dark:bg-slate-600"
                       }`}
                     />
                   )
@@ -376,10 +377,10 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                 onClick={() => setIsMuted((m) => !m)}
                 aria-label={isMuted ? "Unmute click sound" : "Mute click sound"}
                 title={isMuted ? "Click muted (visual only)" : "Audible click active"}
-                className={`h-8 w-8 rounded-xl flex items-center justify-center shrink-0 transition cursor-pointer ${
+                className={`h-8 w-8 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer ${
                   isMuted
-                    ? "bg-white/5 text-blue-200/50 hover:text-white"
-                    : "bg-white/10 text-white hover:bg-white/20"
+                    ? "bg-card border-border/70 text-muted-foreground hover:text-[#0F254A]"
+                    : "bg-card border-border/80 text-[#0F254A] hover:bg-secondary"
                 }`}
               >
                 {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
@@ -389,10 +390,10 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
         </div>
 
         {/* MODULE 2: Zero-Scroll Sequencer Arrangement Track */}
-        <div className="space-y-3 pt-4 border-t border-white/10">
+        <div className="space-y-3 pt-4 border-t border-border/70">
           <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.16em]">
-            <span className="text-blue-200/70 shrink-0">Arrangement Track</span>
-            <span className="text-blue-100/90 truncate text-right">
+            <span className="text-muted-foreground shrink-0">Arrangement Track</span>
+            <span className="text-[#0F254A] dark:text-slate-200 truncate text-right">
               {focusedSection
                 ? `${String((activeSectionIdx ?? 0) + 1).padStart(2, "0")} ${focusedSection.name}${
                     focusedSection.repeats && focusedSection.repeats > 1
@@ -421,10 +422,10 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                       onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
                       className={`h-full rounded-full transition-all duration-150 cursor-pointer ${
                         isFocused
-                          ? "bg-white scale-y-125"
+                          ? "bg-[#0F254A] scale-y-125"
                           : activeSectionIdx !== null
-                          ? "bg-white/15 hover:bg-white/40"
-                          : "bg-white/25 hover:bg-white/60"
+                          ? "bg-slate-200 dark:bg-slate-700 hover:bg-[#0F254A]/45"
+                          : "bg-slate-200/90 dark:bg-slate-700 hover:bg-[#0F254A]/60"
                       }`}
                     />
                   )
@@ -444,13 +445,13 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                         onClick={() => setActiveSectionIdx(isFocused ? null : idx)}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-left transition cursor-pointer ${
                           isFocused
-                            ? "bg-white text-[#0F254A] border-white shadow-xs"
-                            : "bg-white/[0.06] text-white border-white/12 hover:bg-white/[0.14]"
+                            ? "bg-[#0F254A] text-white border-[#0F254A] shadow-xs"
+                            : "bg-background text-foreground border-border/80 hover:border-[#0F254A]/40 hover:bg-[#EFF4FA]/60"
                         }`}
                       >
                         <span
                           className={`text-[9px] font-bold leading-none ${
-                            isFocused ? "text-[#0F254A]/60" : "text-blue-200/55"
+                            isFocused ? "text-blue-200/80" : "text-muted-foreground"
                           }`}
                         >
                           {String(idx + 1).padStart(2, "0")}
@@ -462,8 +463,8 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                           <span
                             className={`text-[9px] font-black px-1 py-0.5 rounded-md leading-none ${
                               isFocused
-                                ? "bg-[#0F254A] text-white"
-                                : "bg-white/15 text-blue-100"
+                                ? "bg-white/20 text-white"
+                                : "bg-[#0F254A]/10 text-[#0F254A]"
                             }`}
                           >
                             ×{sec.repeats}
@@ -472,7 +473,9 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
                       </button>
 
                       {idx < sections.length - 1 && (
-                        <span className="text-[10px] text-white/25 select-none">→</span>
+                        <span className="text-[10px] text-slate-300 dark:text-slate-600 select-none">
+                          →
+                        </span>
                       )}
                     </div>
                   )
@@ -480,20 +483,20 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
               </div>
             </div>
           ) : (
-            <p className="text-xs text-blue-200/60">No arrangement track configured yet.</p>
+            <p className="text-xs text-muted-foreground">No arrangement track configured yet.</p>
           )}
         </div>
       </div>
 
       {/* MODULE 3: Simple Useful Song Rotation Summary + Launch Dock */}
-      <div className="bg-card text-foreground mx-3 mb-3 rounded-2xl p-5 space-y-4">
+      <div className="bg-background/65 border-t border-border/70 px-6 py-5 space-y-4">
         {/* 3-Column Clean Song Info Strip */}
         <div className="grid grid-cols-3 divide-x divide-border text-center">
           <div className="px-2">
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Last Sung
             </div>
-            <div className="text-xs sm:text-sm font-extrabold text-foreground mt-1 truncate">
+            <div className="text-xs sm:text-sm font-extrabold text-[#0F254A] dark:text-white mt-1 truncate">
               {playStat?.lastPlayedDate
                 ? new Date(playStat.lastPlayedDate + "T00:00:00").toLocaleDateString("en-US", {
                     month: "short",
@@ -507,7 +510,7 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Times Sung
             </div>
-            <div className="text-xs sm:text-sm font-extrabold text-foreground mt-1">
+            <div className="text-xs sm:text-sm font-extrabold text-[#0F254A] dark:text-white mt-1">
               {playStat && playStat.playCount > 0 ? `${playStat.playCount}×` : "0×"}
             </div>
           </div>
@@ -516,7 +519,7 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Rotation
             </div>
-            <div className="text-xs sm:text-sm font-extrabold text-foreground mt-1 truncate">
+            <div className="text-xs sm:text-sm font-extrabold text-[#0F254A] dark:text-white mt-1 truncate">
               {playStat?.daysSincePlayed === null ||
               playStat?.daysSincePlayed === undefined ||
               playStat.daysSincePlayed >= 45
@@ -538,7 +541,7 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
               {playStat.leaderKeys.map((lk) => (
                 <span
                   key={`${lk.leader}-${lk.key}`}
-                  className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-full bg-secondary/60 border border-border/80 text-[11px] font-semibold text-foreground"
+                  className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-full bg-card border border-border/80 text-[11px] font-semibold text-foreground"
                 >
                   <span>{lk.leader}</span>
                   <span className="px-1.5 py-0.5 rounded-full bg-[#0F254A] text-white text-[9px] font-extrabold">
