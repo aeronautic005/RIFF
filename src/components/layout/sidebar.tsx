@@ -11,7 +11,6 @@ import {
   Music,
   CheckCircle2,
   ClipboardCheck,
-  Sparkles,
   BarChart3,
   Mic2,
   Users,
@@ -51,7 +50,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Schedule Calendar", href: "/setlists/calendar", icon: Calendar },
       { label: "Team Readiness", href: "/practice/readiness", icon: ClipboardCheck },
-      { label: "AI Director", href: "/chat", icon: Sparkles },
     ],
   },
   {

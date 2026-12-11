@@ -23,7 +23,6 @@ function getBreadcrumb(pathname: string) {
   if (pathname.startsWith("/practice/readiness")) return { parent: "Practice", current: "Team Readiness" }
   if (pathname.startsWith("/practice")) return { parent: "Practice", current: "Practice Hub" }
   if (pathname.startsWith("/perform")) return { parent: "Stage", current: "Live Stage Mode" }
-  if (pathname.startsWith("/chat")) return { parent: "Planning & AI", current: "AI Director" }
   if (pathname.startsWith("/analytics/leaders")) return { parent: "Analytics", current: "Leader Keys" }
   if (pathname.startsWith("/analytics")) return { parent: "Analytics", current: "Song Frequency" }
   if (pathname.startsWith("/admin/team")) return { parent: "Team", current: "Roster" }
