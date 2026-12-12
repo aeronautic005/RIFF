@@ -206,25 +206,21 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "group relative flex items-center rounded-xl text-[13.5px] tracking-[-0.01em] transition-all duration-150",
-                      collapsed ? "justify-center px-2 py-2" : "gap-3 px-2.5 py-2",
+                      collapsed ? "justify-center px-2 py-2.5" : "gap-3.5 px-3.5 py-2.5",
                       active
                         ? "bg-white dark:bg-white/10 text-[#0F254A] dark:text-white font-semibold shadow-[0_1px_3px_rgba(15,37,74,0.06)] ring-1 ring-slate-200/70 dark:ring-white/10"
                         : "text-slate-500 dark:text-slate-400 hover:text-[#0F254A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5 font-normal"
                     )}
                   >
-                    <span
+                    <Icon
+                      strokeWidth={active ? 2 : 1.65}
                       className={cn(
-                        "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors",
+                        "w-[18px] h-[18px] shrink-0 transition-colors",
                         active
-                          ? "bg-[#0F254A] dark:bg-white text-white dark:text-[#0F254A]"
-                          : "bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-slate-300 group-hover:bg-[#0F254A]/12 group-hover:text-[#0F254A] dark:group-hover:bg-white/15 dark:group-hover:text-white"
+                          ? "text-[#0F254A] dark:text-white"
+                          : "text-slate-400 group-hover:text-[#0F254A] dark:group-hover:text-white"
                       )}
-                    >
-                      <Icon
-                        strokeWidth={active ? 2.1 : 1.85}
-                        className="w-[15px] h-[15px] shrink-0"
-                      />
-                    </span>
+                    />
                     {!collapsed && (
                       <span className="truncate leading-normal">{item.label}</span>
                     )}
@@ -255,13 +251,11 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
           onClick={handleLogOut}
           title={collapsed ? "Log Out" : undefined}
           className={cn(
-            "group w-full flex items-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50/80 dark:hover:bg-red-500/10 transition-colors text-[13.5px] font-normal cursor-pointer",
-            collapsed ? "justify-center px-2 py-2" : "gap-3 px-2.5 py-2"
+            "w-full flex items-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50/80 dark:hover:bg-red-500/10 transition-colors text-[13.5px] font-normal cursor-pointer",
+            collapsed ? "justify-center px-2 py-2.5" : "gap-3.5 px-3.5 py-2.5"
           )}
         >
-          <span className="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-slate-300 group-hover:bg-red-100 group-hover:text-red-600 dark:group-hover:bg-red-500/20 flex items-center justify-center shrink-0 transition-colors">
-            <LogOut className="w-[15px] h-[15px] shrink-0" strokeWidth={1.85} />
-          </span>
+          <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.65} />
           {!collapsed && <span className="leading-normal">Log Out</span>}
         </button>
       </div>
