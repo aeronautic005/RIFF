@@ -1,48 +1,61 @@
-import { createClient } from "@/lib/supabase/client"
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, invalidateCache, withTimeout } from "@/lib/cache"
 import type { UserProfile, UserRole, InstrumentType } from "@/types/database"
 
 export async function getCurrentUserProfile(): Promise<UserProfile | null> {
-  const supabase = createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  if (!isSupabaseConfigured()) return null
+  return cachedFetch("users:current", async () => {
+    try {
+      const supabase = createClient()
+      const userRes = await withTimeout(
+        supabase.auth.getUser(),
+        { data: { user: null }, error: null } as any,
+        2000
+      )
+      const user = userRes?.data?.user
+      if (!user) return null
 
-  if (!user) return null
+      const profileRes = await withTimeout(
+        Promise.resolve(supabase.from("profiles").select("*").eq("id", user.id).single()),
+        { data: null, error: new Error("timeout") } as any,
+        2000
+      )
 
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single()
+      if (profileRes.error || !profileRes.data) {
+        return {
+          id: user.id,
+          name: user.user_metadata?.name || user.email?.split("@")[0] || "Musician",
+          email: user.email || "",
+          role: (user.user_metadata?.role as UserRole) || "member",
+          instrument: (user.user_metadata?.instrument as InstrumentType) || "Vocals",
+          vocal_range: null,
+          avatar_url: user.user_metadata?.avatar_url || null,
+        }
+      }
 
-  if (error || !data) {
-    // Return a fallback profile if Supabase is still connecting
-    return {
-      id: user.id,
-      name: user.user_metadata?.name || user.email?.split("@")[0] || "Musician",
-      email: user.email || "",
-      role: (user.user_metadata?.role as UserRole) || "member",
-      instrument: (user.user_metadata?.instrument as InstrumentType) || "Vocals",
-      vocal_range: null,
-      avatar_url: user.user_metadata?.avatar_url || null,
+      return profileRes.data as UserProfile
+    } catch {
+      return null
     }
-  }
-
-  return data as UserProfile
+  })
 }
 
 export async function getAllTeamMembers(): Promise<UserProfile[]> {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .order("name", { ascending: true })
-
-  if (error || !data) {
-    return []
-  }
-
-  return data as UserProfile[]
+  if (!isSupabaseConfigured()) return []
+  return cachedFetch("users:all", async () => {
+    try {
+      const supabase = createClient()
+      const res = await withTimeout(
+        Promise.resolve(supabase.from("profiles").select("*").order("name", { ascending: true })),
+        { data: null, error: new Error("timeout") } as any,
+        2200
+      )
+      if (res.error || !res.data) return []
+      return res.data as UserProfile[]
+    } catch {
+      return []
+    }
+  })
 }
 
 export async function updateUserProfile(
@@ -62,20 +75,30 @@ export async function updateUserProfile(
     return { success: false, error: error.message }
   }
 
+  invalidateCache("users:")
   return { success: true }
 }
 
 export async function getTeamSongLeaders(): Promise<UserProfile[]> {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .in("role", ["song_leader", "admin"])
-    .order("name", { ascending: true })
-
-  if (error || !data) {
-    return []
-  }
-
-  return data as UserProfile[]
+  if (!isSupabaseConfigured()) return []
+  return cachedFetch("users:leaders", async () => {
+    try {
+      const supabase = createClient()
+      const res = await withTimeout(
+        Promise.resolve(
+          supabase
+            .from("profiles")
+            .select("*")
+            .in("role", ["song_leader", "admin"])
+            .order("name", { ascending: true })
+        ),
+        { data: null, error: new Error("timeout") } as any,
+        2200
+      )
+      if (res.error || !res.data) return []
+      return res.data as UserProfile[]
+    } catch {
+      return []
+    }
+  })
 }

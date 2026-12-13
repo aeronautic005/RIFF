@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, invalidateCache, withTimeout } from "@/lib/cache"
 import type { PracticeStatusType } from "@/types/database"
 
 export interface PracticeStatusRecord {
@@ -359,61 +360,70 @@ export async function updatePracticeStatus(params: {
     // Handled by local storage fallback
   }
 
+  invalidateCache("practice:")
   return { success: true, data: updatedRecord }
 }
 
 export async function getTeamReadinessForSetlist(
   setlistId: string
 ): Promise<{ statuses: PracticeStatusRecord[]; summaries: SongReadinessSummary[] }> {
-  let allStatuses = getLocalPracticeStatuses().filter((s) => s.setlist_id === setlistId)
+  return cachedFetch(`practice:readiness:${setlistId}`, async () => {
+    let allStatuses = getLocalPracticeStatuses().filter((s) => s.setlist_id === setlistId)
 
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = createClient()
-      const { data } = await supabase
-        .from("practice_status")
-        .select(`
-          *,
-          profiles:user_id(name, instrument)
-        `)
-        .eq("setlist_id", setlistId)
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = createClient()
+        const result = await withTimeout(
+          Promise.resolve(
+            supabase
+              .from("practice_status")
+              .select(`
+                *,
+                profiles:user_id(name, instrument)
+              `)
+              .eq("setlist_id", setlistId)
+          ),
+          { data: null, error: new Error("timeout") } as any,
+          2200
+        )
 
-      if (data && data.length > 0) {
-        allStatuses = data.map((d: any) => ({
-          ...d,
-          user_name: d.profiles?.name || d.user_name || "Musician",
-          instrument: d.profiles?.instrument || d.instrument,
-        }))
+        if (!result.error && result.data && result.data.length > 0) {
+          allStatuses = result.data.map((d: any) => ({
+            ...d,
+            user_name: d.profiles?.name || d.user_name || "Musician",
+            instrument: d.profiles?.instrument || d.instrument,
+          }))
+        }
+      } catch {
+        // Fallback to local
       }
-    } catch {
-      // Fallback to local
     }
-  }
 
-  // Group by song_id
-  const songMap = new Map<string, PracticeStatusRecord[]>()
-  allStatuses.forEach((st) => {
-    const existing = songMap.get(st.song_id) || []
-    existing.push(st)
-    songMap.set(st.song_id, existing)
-  })
-
-  const summaries: SongReadinessSummary[] = []
-  songMap.forEach((records, songId) => {
-    const ready = records.filter((r) => r.status === "ready").length
-    const needsWork = records.filter((r) => r.status === "needs_work").length
-    const notStarted = records.filter((r) => r.status === "not_started").length
-    const total = records.length
-    summaries.push({
-      song_id: songId,
-      song_title: records[0]?.song_title || "Song",
-      ready_count: ready,
-      needs_work_count: needsWork,
-      not_started_count: notStarted,
-      total_members: total,
-      percent_ready: total > 0 ? Math.round((ready / total) * 100) : 0,
+    // Group by song_id
+    const songMap = new Map<string, PracticeStatusRecord[]>()
+    allStatuses.forEach((st) => {
+      const existing = songMap.get(st.song_id) || []
+      existing.push(st)
+      songMap.set(st.song_id, existing)
     })
-  })
 
-  return { statuses: allStatuses, summaries }
+    const summaries: SongReadinessSummary[] = []
+    songMap.forEach((records, songId) => {
+      const ready = records.filter((r) => r.status === "ready").length
+      const needsWork = records.filter((r) => r.status === "needs_work").length
+      const notStarted = records.filter((r) => r.status === "not_started").length
+      const total = records.length
+      summaries.push({
+        song_id: songId,
+        song_title: records[0]?.song_title || "Song",
+        ready_count: ready,
+        needs_work_count: needsWork,
+        not_started_count: notStarted,
+        total_members: total,
+        percent_ready: total > 0 ? Math.round((ready / total) * 100) : 0,
+      })
+    })
+
+    return { statuses: allStatuses, summaries }
+  })
 }

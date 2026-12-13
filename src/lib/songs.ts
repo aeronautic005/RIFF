@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, invalidateCache, withTimeout } from "@/lib/cache"
 import type { Song, SongCategory, SongSection } from "@/types/database"
 
 // Pre-seeded songs from the church worship team's active rotation
@@ -125,41 +126,57 @@ export const DEFAULT_CHURCH_SONGS: Song[] = [
   },
 ]
 
+async function fetchAllSongsRaw(): Promise<Song[]> {
+  if (!isSupabaseConfigured()) {
+    return applyLocalOverrides(DEFAULT_CHURCH_SONGS)
+  }
+
+  return cachedFetch("songs:all", async () => {
+    const fallback = applyLocalOverrides(DEFAULT_CHURCH_SONGS)
+    try {
+      const supabase = createClient()
+      const result = await withTimeout(
+        Promise.resolve(supabase.from("songs").select("*").order("title", { ascending: true })),
+        { data: null, error: new Error("timeout") } as any,
+        2200
+      )
+
+      if (result.error || !result.data || result.data.length === 0) {
+        return fallback
+      }
+
+      return applyLocalOverrides(result.data as Song[])
+    } catch {
+      return fallback
+    }
+  })
+}
+
 export async function getSongs(filter?: {
   category?: SongCategory
   search?: string
   key?: string
 }): Promise<Song[]> {
-  if (!isSupabaseConfigured()) {
-    return filterDefaultSongs(filter)
+  let result = await fetchAllSongsRaw()
+
+  if (filter?.category) {
+    result = result.filter((s) => s.category === filter.category)
   }
-  try {
-    const supabase = createClient()
-    let query = supabase.from("songs").select("*").order("title", { ascending: true })
 
-    if (filter?.category) {
-      query = query.eq("category", filter.category)
-    }
-
-    if (filter?.key) {
-      query = query.eq("original_key", filter.key)
-    }
-
-    if (filter?.search && filter.search.trim()) {
-      query = query.ilike("title", `%${filter.search.trim()}%`)
-    }
-
-    const { data, error } = await query
-
-    if (error || !data || data.length === 0) {
-      // Return pre-seeded list filtered locally if DB is connecting
-      return filterDefaultSongs(filter)
-    }
-
-    return data as Song[]
-  } catch {
-    return filterDefaultSongs(filter)
+  if (filter?.key) {
+    result = result.filter((s) => s.original_key === filter.key)
   }
+
+  if (filter?.search && filter.search.trim()) {
+    const searchLower = filter.search.trim().toLowerCase()
+    result = result.filter(
+      (s) =>
+        s.title.toLowerCase().includes(searchLower) ||
+        s.artist.toLowerCase().includes(searchLower)
+    )
+  }
+
+  return result
 }
 
 const LOCAL_SONG_OVERRIDES_KEY = "worshipflow_song_overrides_v1"
@@ -226,19 +243,27 @@ function filterDefaultSongs(filter?: {
 }
 
 export async function getSongById(id: string): Promise<Song | null> {
+  const all = await fetchAllSongsRaw()
+  const found = all.find((s) => s.id === id)
+  if (found) return applyLocalOverrideSingle(found)
+
   if (!isSupabaseConfigured()) {
     return applyLocalOverrideSingle(DEFAULT_CHURCH_SONGS.find((s) => s.id === id) || null)
   }
   try {
     const supabase = createClient()
-    const { data, error } = await supabase.from("songs").select("*").eq("id", id).single()
+    const result = await withTimeout(
+      Promise.resolve(supabase.from("songs").select("*").eq("id", id).single()),
+      { data: null, error: new Error("timeout") } as any,
+      2200
+    )
 
-    if (error || !data) {
+    if (result.error || !result.data) {
       const fallback = DEFAULT_CHURCH_SONGS.find((s) => s.id === id) || null
       return applyLocalOverrideSingle(fallback)
     }
 
-    return data as Song
+    return applyLocalOverrideSingle(result.data as Song)
   } catch {
     return applyLocalOverrideSingle(DEFAULT_CHURCH_SONGS.find((s) => s.id === id) || null)
   }
@@ -259,6 +284,8 @@ export async function createSong(
       return { success: false, error: error.message }
     }
 
+    invalidateCache("songs:")
+    invalidateCache("analytics:")
     return { success: true, data: data as Song }
   } catch (err: unknown) {
     return {
@@ -274,6 +301,9 @@ export async function updateSong(
 ): Promise<{ success: boolean; error?: string }> {
   // Always persist locally so edits work even before Supabase tables are created
   saveLocalSongOverride(id, updates)
+  invalidateCache("songs:")
+  invalidateCache("setlists:")
+  invalidateCache("analytics:")
 
   if (!isSupabaseConfigured()) {
     return { success: true }
@@ -310,6 +340,8 @@ export async function deleteSong(id: string): Promise<{ success: boolean; error?
       return { success: false, error: error.message }
     }
 
+    invalidateCache("songs:")
+    invalidateCache("analytics:")
     return { success: true }
   } catch (err: unknown) {
     return {

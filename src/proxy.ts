@@ -22,6 +22,36 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
+  const pathname = request.nextUrl.pathname
+  const requireAuth = process.env.NEXT_PUBLIC_REQUIRE_AUTH === "true"
+  const isProtectedAction =
+    pathname.startsWith("/setlists/new") ||
+    pathname.startsWith("/songs/new") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/profile")
+
+  // Skip remote auth round-trip on Next.js link prefetches when no auth redirect applies
+  const isPrefetch =
+    request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.get("purpose") === "prefetch"
+  if (isPrefetch && !requireAuth) {
+    return response
+  }
+
+  // Fast path: if no Supabase auth cookie exists, avoid blocking network call to supabase.auth.getUser()
+  const hasSupabaseAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"))
+
+  if (!hasSupabaseAuthCookie) {
+    if (requireAuth && isProtectedAction) {
+      const redirectUrl = new URL("/login", request.url)
+      redirectUrl.searchParams.set("redirect", pathname)
+      return NextResponse.redirect(redirectUrl)
+    }
+    return response
+  }
+
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
@@ -43,21 +73,10 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const pathname = request.nextUrl.pathname
-
   // If logged in and visiting /login, redirect to home
   if (user && pathname === "/login") {
     return NextResponse.redirect(new URL("/", request.url))
   }
-
-  // Only enforce login redirects when NEXT_PUBLIC_REQUIRE_AUTH is explicitly enabled
-  const requireAuth = process.env.NEXT_PUBLIC_REQUIRE_AUTH === "true"
-
-  const isProtectedAction =
-    pathname.startsWith("/setlists/new") ||
-    pathname.startsWith("/songs/new") ||
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/profile")
 
   if (requireAuth && !user && isProtectedAction) {
     const redirectUrl = new URL("/login", request.url)

@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, withTimeout } from "@/lib/cache"
 import { getSongs } from "@/lib/songs"
 import type { SongCategory } from "@/types/database"
 
@@ -182,33 +183,42 @@ export async function getSongHistoryEntries(): Promise<SongHistoryEntry[]> {
   if (!isSupabaseConfigured()) {
     return getMockHistorySeed()
   }
-  try {
-    const supabase = createClient()
-    const { data, error } = await supabase
-      .from("song_history")
-      .select(
-        "id, song_id, assigned_key, leader_name, played_date, category, songs(title, artist, original_key)"
+  return cachedFetch("analytics:history", async () => {
+    const fallback = getMockHistorySeed()
+    try {
+      const supabase = createClient()
+      const result = await withTimeout(
+        Promise.resolve(
+          supabase
+            .from("song_history")
+            .select(
+              "id, song_id, assigned_key, leader_name, played_date, category, songs(title, artist, original_key)"
+            )
+            .order("played_date", { ascending: false })
+        ),
+        { data: null, error: new Error("timeout") } as any,
+        2200
       )
-      .order("played_date", { ascending: false })
 
-    if (!error && data && data.length > 0) {
-      return data.map((row: any) => ({
-        id: row.id,
-        song_id: row.song_id,
-        song_title: row.songs?.title || "Untitled Song",
-        artist: row.songs?.artist || "Unknown Artist",
-        category: (row.category || "worship") as SongCategory,
-        original_key: row.songs?.original_key || row.assigned_key,
-        assigned_key: row.assigned_key,
-        leader_name: row.leader_name || "Worship Leader",
-        played_date: row.played_date,
-      }))
+      if (!result.error && result.data && result.data.length > 0) {
+        return result.data.map((row: any) => ({
+          id: row.id,
+          song_id: row.song_id,
+          song_title: row.songs?.title || "Untitled Song",
+          artist: row.songs?.artist || "Unknown Artist",
+          category: (row.category || "worship") as SongCategory,
+          original_key: row.songs?.original_key || row.assigned_key,
+          assigned_key: row.assigned_key,
+          leader_name: row.leader_name || "Worship Leader",
+          played_date: row.played_date,
+        }))
+      }
+    } catch {
+      // Fall back to mock history when offline/unconfigured
     }
-  } catch {
-    // Fall back to mock history when offline/unconfigured
-  }
 
-  return getMockHistorySeed()
+    return fallback
+  })
 }
 
 export async function getSongPlayStats(): Promise<SongPlayStat[]> {

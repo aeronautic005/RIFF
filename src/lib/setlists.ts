@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, invalidateCache, withTimeout } from "@/lib/cache"
 import type { Setlist, SetlistSong, SetlistStatus, SongCategory, SongSection } from "@/types/database"
 import { notifySetlistPublished } from "./notifications"
 import { getLocalSongOverrides } from "./songs"
@@ -183,44 +184,53 @@ export async function getSetlists(): Promise<FullSetlist[]> {
   if (!isSupabaseConfigured()) {
     return getEnrichedDefaultSetlists()
   }
-  try {
-    const supabase = createClient()
-    const { data, error } = await supabase
-      .from("setlists")
-      .select(`
-        *,
-        song_leader:profiles!setlists_song_leader_id_fkey(name),
-        backup_singer:profiles!setlists_backup_singer_id_fkey(name),
-        drummer:profiles!setlists_drummer_id_fkey(name),
-        setlist_songs(
-          *,
-          song:songs(title, artist, original_key, bpm, default_structure)
-        )
-      `)
-      .order("service_date", { ascending: false })
+  return cachedFetch("setlists:all", async () => {
+    const fallback = getEnrichedDefaultSetlists()
+    try {
+      const supabase = createClient()
+      const result = await withTimeout(
+        Promise.resolve(
+          supabase
+            .from("setlists")
+            .select(`
+              *,
+              song_leader:profiles!setlists_song_leader_id_fkey(name),
+              backup_singer:profiles!setlists_backup_singer_id_fkey(name),
+              drummer:profiles!setlists_drummer_id_fkey(name),
+              setlist_songs(
+                *,
+                song:songs(title, artist, original_key, bpm, default_structure)
+              )
+            `)
+            .order("service_date", { ascending: false })
+        ),
+        { data: null, error: new Error("timeout") } as any,
+        2200
+      )
 
-    if (error || !data || data.length === 0) {
-      return getEnrichedDefaultSetlists()
+      if (result.error || !result.data || result.data.length === 0) {
+        return fallback
+      }
+
+      return result.data.map((item: any) => ({
+        ...item,
+        song_leader_name: item.song_leader?.name || "Leader",
+        backup_singer_name: item.backup_singer?.name || null,
+        drummer_name: item.drummer?.name || null,
+        songs: (item.setlist_songs || []).map((ss: any) => ({
+          ...ss,
+          title: ss.song?.title || "Song",
+          artist: ss.song?.artist || "",
+          original_key: ss.song?.original_key || ss.assigned_key,
+          bpm: ss.song?.bpm,
+          default_structure: ss.song?.default_structure,
+          custom_structure: ss.custom_structure || ss.song?.default_structure,
+        })),
+      }))
+    } catch {
+      return fallback
     }
-
-    return data.map((item: any) => ({
-      ...item,
-      song_leader_name: item.song_leader?.name || "Leader",
-      backup_singer_name: item.backup_singer?.name || null,
-      drummer_name: item.drummer?.name || null,
-      songs: (item.setlist_songs || []).map((ss: any) => ({
-        ...ss,
-        title: ss.song?.title || "Song",
-        artist: ss.song?.artist || "",
-        original_key: ss.song?.original_key || ss.assigned_key,
-        bpm: ss.song?.bpm,
-        default_structure: ss.song?.default_structure,
-        custom_structure: ss.custom_structure || ss.song?.default_structure,
-      })),
-    }))
-  } catch {
-    return getEnrichedDefaultSetlists()
-  }
+  })
 }
 
 export async function getSetlistById(id: string): Promise<FullSetlist | null> {
@@ -249,6 +259,7 @@ export async function updateSetlistStatus(
       return { success: false, error: error.message }
     }
 
+    invalidateCache("setlists:")
     if (isPublishing) {
       const setlist = await getSetlistById(setlistId)
       if (setlist) {
@@ -356,6 +367,7 @@ export async function createSetlist(
 
   if (!isSupabaseConfigured()) {
     saveLocalCreatedSetlist(localSetlist)
+    invalidateCache("setlists:")
     return { success: true, data: localSetlist }
   }
 
@@ -399,9 +411,11 @@ export async function createSetlist(
       }
     }
 
+    invalidateCache("setlists:")
     return { success: true, data: setlist }
   } catch {
     saveLocalCreatedSetlist(localSetlist)
+    invalidateCache("setlists:")
     return { success: true, data: localSetlist }
   }
 }
@@ -422,6 +436,7 @@ export async function updateSetlistSongStructure(
     if (error) {
       return { success: false, error: error.message }
     }
+    invalidateCache("setlists:")
     return { success: true }
   } catch (err: unknown) {
     return {
