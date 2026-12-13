@@ -1,5 +1,5 @@
-// Lightweight in-memory TTL + in-flight deduplication cache for client data fetching.
-// Prevents redundant Supabase network round-trips on every sidebar route transition.
+// Lightweight in-memory TTL + in-flight deduplication cache + Supabase circuit breaker.
+// Prevents redundant or hanging Supabase network round-trips across route transitions.
 
 interface CacheEntry<T> {
   data: T
@@ -9,7 +9,18 @@ interface CacheEntry<T> {
 const dataCache = new Map<string, CacheEntry<unknown>>()
 const inflightRequests = new Map<string, Promise<unknown>>()
 
-const DEFAULT_TTL_MS = 60_000 // 60 seconds
+const DEFAULT_TTL_MS = 120_000 // 2 minutes
+const CIRCUIT_COOLDOWN_MS = 90_000 // 90 seconds skip after a timeout/network failure
+
+let supabaseSkipUntil = 0
+
+export function isSupabaseTemporarilyOffline(): boolean {
+  return Date.now() < supabaseSkipUntil
+}
+
+export function markSupabaseOffline(): void {
+  supabaseSkipUntil = Date.now() + CIRCUIT_COOLDOWN_MS
+}
 
 export async function cachedFetch<T>(
   key: string,
@@ -58,17 +69,30 @@ export function invalidateCache(prefix?: string): void {
 export async function withTimeout<T>(
   promise: Promise<T>,
   fallback: T,
-  timeoutMs: number = 2200
+  timeoutMs: number = 1000
 ): Promise<T> {
+  if (isSupabaseTemporarilyOffline()) {
+    return fallback
+  }
+
   let timer: ReturnType<typeof setTimeout> | undefined
+  let timedOut = false
   try {
-    return await Promise.race([
+    const result = await Promise.race([
       promise,
       new Promise<T>((resolve) => {
-        timer = setTimeout(() => resolve(fallback), timeoutMs)
+        timer = setTimeout(() => {
+          timedOut = true
+          markSupabaseOffline()
+          resolve(fallback)
+        }, timeoutMs)
       }),
     ])
+    return result
   } catch {
+    if (!timedOut) {
+      markSupabaseOffline()
+    }
     return fallback
   } finally {
     if (timer) clearTimeout(timer)

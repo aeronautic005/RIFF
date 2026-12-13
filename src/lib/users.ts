@@ -48,7 +48,7 @@ export async function getAllTeamMembers(): Promise<UserProfile[]> {
       const res = await withTimeout(
         Promise.resolve(supabase.from("profiles").select("*").order("name", { ascending: true })),
         { data: null, error: new Error("timeout") } as any,
-        2200
+        1000
       )
       if (res.error || !res.data) return []
       return res.data as UserProfile[]
@@ -93,7 +93,7 @@ export async function getTeamSongLeaders(): Promise<UserProfile[]> {
             .order("name", { ascending: true })
         ),
         { data: null, error: new Error("timeout") } as any,
-        2200
+        1000
       )
       if (res.error || !res.data) return []
       return res.data as UserProfile[]

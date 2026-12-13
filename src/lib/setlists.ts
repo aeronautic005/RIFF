@@ -269,7 +269,7 @@ export async function getSetlists(): Promise<FullSetlist[]> {
             .order("service_date", { ascending: false })
         ),
         { data: null, error: new Error("timeout") } as any,
-        2200
+        1000
       )
 
       if (result.error || !result.data || result.data.length === 0) {

@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, invalidateCache, withTimeout } from "@/lib/cache"
 import type { ChordChart } from "@/types/database"
 
 export async function getChordChart(
@@ -8,23 +9,31 @@ export async function getChordChart(
   if (!isSupabaseConfigured()) {
     return null
   }
-  try {
-    const supabase = createClient()
-    const { data, error } = await supabase
-      .from("chord_charts")
-      .select("*")
-      .eq("song_id", songId)
-      .eq("key", key)
-      .maybeSingle()
+  return cachedFetch(`chords:${songId}:${key}`, async () => {
+    try {
+      const supabase = createClient()
+      const res = await withTimeout(
+        Promise.resolve(
+          supabase
+            .from("chord_charts")
+            .select("*")
+            .eq("song_id", songId)
+            .eq("key", key)
+            .maybeSingle()
+        ),
+        { data: null, error: new Error("timeout") } as any,
+        1000
+      )
 
-    if (error || !data) {
+      if (res.error || !res.data) {
+        return null
+      }
+
+      return res.data as ChordChart
+    } catch {
       return null
     }
-
-    return data as ChordChart
-  } catch {
-    return null
-  }
+  })
 }
 
 export async function saveChordChart(
@@ -54,6 +63,7 @@ export async function saveChordChart(
       return { success: false, error: error.message }
     }
 
+    invalidateCache(`chords:${songId}:`)
     return { success: true, data: data as ChordChart }
   } catch (err: unknown) {
     return {

@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client"
+import { cachedFetch, withTimeout } from "@/lib/cache"
 import type { SongLeaderKey } from "@/types/database"
 
 // Default leader key memory initialized from the church worship team's history
@@ -33,20 +34,28 @@ export async function getPreferredKeyForLeader(
   songId: string,
   songTitle?: string
 ): Promise<string | null> {
-  try {
-    const supabase = createClient()
-    const { data } = await supabase
-      .from("song_leader_keys")
-      .select("preferred_key")
-      .eq("song_leader_id", leaderId)
-      .eq("song_id", songId)
-      .maybeSingle()
-
-    if (data?.preferred_key) {
-      return data.preferred_key
-    }
-  } catch {
-    // Fallback to local memory lookup
+  if (isSupabaseConfigured()) {
+    const remote = await cachedFetch(`leaderkey:${leaderId}:${songId}`, async () => {
+      try {
+        const supabase = createClient()
+        const res = await withTimeout(
+          Promise.resolve(
+            supabase
+              .from("song_leader_keys")
+              .select("preferred_key")
+              .eq("song_leader_id", leaderId)
+              .eq("song_id", songId)
+              .maybeSingle()
+          ),
+          { data: null } as any,
+          1000
+        )
+        return res?.data?.preferred_key || null
+      } catch {
+        return null
+      }
+    })
+    if (remote) return remote
   }
 
   // Lookup in default leader keys

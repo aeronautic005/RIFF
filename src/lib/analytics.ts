@@ -197,7 +197,7 @@ export async function getSongHistoryEntries(): Promise<SongHistoryEntry[]> {
             .order("played_date", { ascending: false })
         ),
         { data: null, error: new Error("timeout") } as any,
-        2200
+        1000
       )
 
       if (!result.error && result.data && result.data.length > 0) {
