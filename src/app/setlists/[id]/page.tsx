@@ -346,7 +346,7 @@ export default function SetlistDetailPage() {
               </div>
               <div className="text-[11px] text-muted-foreground mt-0.5">Lead Vocals</div>
             </div>
-            <span className="h-10 w-10 rounded-full bg-[#0F254A] text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <span className="h-10 w-10 rounded-full bg-[#EFF4FA] dark:bg-white/10 text-[#0F254A] dark:text-white text-xs font-bold flex items-center justify-center shrink-0">
               {getInitials(setlist.song_leader_name || "France")}
             </span>
           </div>
