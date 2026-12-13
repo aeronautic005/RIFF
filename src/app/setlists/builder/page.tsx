@@ -28,6 +28,7 @@ import {
   GripVertical,
   ChevronUp,
   ChevronDown,
+  ListMusic,
 } from "lucide-react"
 
 const MUSICAL_KEYS = [
@@ -77,6 +78,29 @@ function getNextSunday(): string {
   return nextSunday.toISOString().split("T")[0]
 }
 
+function formatReadableDate(dateStr: string): string {
+  if (!dateStr) return "Select a Sunday"
+  const parsed = new Date(dateStr + "T00:00:00")
+  if (Number.isNaN(parsed.getTime())) return dateStr
+  return parsed.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
+}
+
+function getInitials(name: string) {
+  return (
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || "")
+      .join("") || "—"
+  )
+}
+
 function BuilderContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -100,7 +124,6 @@ function BuilderContent() {
   const [repeatWarnings, setRepeatWarnings] = useState<RepeatWarning[]>([])
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null)
 
-  // Default to upcoming Sunday or load existing setlist when editing (?id=...)
   useEffect(() => {
     async function init() {
       if (editSetlistId) {
@@ -119,7 +142,11 @@ function BuilderContent() {
               )
               return found ? found.id : ""
             })
-          setBackupSingers([parsedBackups[0] || "", parsedBackups[1] || "", parsedBackups[2] || ""])
+          setBackupSingers([
+            parsedBackups[0] || "",
+            parsedBackups[1] || "",
+            parsedBackups[2] || "",
+          ])
           setDrummerId(existing.drummer_id || "aeron-id")
           setNotes(existing.notes || "")
           setSelectedSongs(
@@ -282,9 +309,18 @@ function BuilderContent() {
     }
   }
 
+  const leaderName = SONG_LEADERS.find((l) => l.id === songLeaderId)?.name || "France"
+  const drummerName = DRUMMERS.find((d) => d.id === drummerId)?.name || "Aeron"
+  const activeBackupNames = backupSingers
+    .filter(Boolean)
+    .map((id) => BACKUP_VOCALISTS.find((v) => v.id === id)?.name || id)
+  const joyfulCount = selectedSongs.filter((s) => s.category === "joyful").length
+  const worshipCount = selectedSongs.filter((s) => s.category === "worship").length
+
   const renderSongBucket = (
     category: SongCategory,
     title: string,
+    subtitle: string,
     buttonLabel: string,
     emptyText: string,
     IconComponent: typeof Sun
@@ -294,24 +330,27 @@ function BuilderContent() {
       .filter(({ song }) => song.category === category)
 
     return (
-      <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border/70">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-2xl bg-secondary text-foreground">
-              <IconComponent className="h-4 w-4" />
-            </div>
+      <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-border/60">
+          <div className="flex items-center gap-3">
+            <span className="h-9 w-9 rounded-xl bg-[#EFF4FA] dark:bg-white/10 text-[#0F254A] dark:text-white flex items-center justify-center shrink-0">
+              <IconComponent className="h-4 w-4" strokeWidth={2} />
+            </span>
             <div>
-              <h2 className="text-sm font-bold text-foreground">{title}</h2>
-              <p className="text-[11px] text-muted-foreground">
-                {items.length} {items.length === 1 ? "song" : "songs"} selected
-              </p>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-[#0F254A] dark:text-white">{title}</h2>
+                <span className="px-2 py-0.5 rounded-full bg-secondary text-[10px] font-bold text-muted-foreground tabular-nums">
+                  {items.length}
+                </span>
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-0.5">{subtitle}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => handleOpenPicker(category)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-[#0F254A] text-white text-xs font-semibold hover:opacity-90 transition shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>{buttonLabel}</span>
@@ -319,11 +358,17 @@ function BuilderContent() {
         </div>
 
         {items.length === 0 ? (
-          <div className="py-8 px-4 rounded-2xl border border-dashed border-border/80 bg-secondary/20 text-center">
-            <p className="text-xs text-muted-foreground">{emptyText}</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleOpenPicker(category)}
+            className="w-full py-7 px-4 rounded-xl border border-dashed border-border hover:border-[#0F254A]/35 bg-background/60 hover:bg-[#EFF4FA]/40 text-center transition-colors cursor-pointer group"
+          >
+            <p className="text-xs font-medium text-muted-foreground group-hover:text-[#0F254A] transition-colors">
+              {emptyText}
+            </p>
+          </button>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {items.map(({ song, globalIdx }) => (
               <div
                 key={`${song.song_id}-${globalIdx}`}
@@ -331,32 +376,34 @@ function BuilderContent() {
                 onDragStart={() => handleDragStart(globalIdx)}
                 onDragOver={handleDragOver}
                 onDrop={() => handleDrop(globalIdx)}
-                className={`p-4 rounded-2xl border border-border bg-secondary/25 space-y-3 transition ${
-                  draggedIdx === globalIdx ? "opacity-40 border-primary" : ""
+                className={`p-3.5 rounded-xl border border-border/80 bg-background/65 space-y-3 transition ${
+                  draggedIdx === globalIdx ? "opacity-40 border-primary" : "hover:border-primary/30"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="cursor-grab text-muted-foreground hover:text-foreground">
+                    <div className="cursor-grab text-muted-foreground/70 hover:text-[#0F254A]">
                       <GripVertical className="h-4 w-4" />
                     </div>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-card border border-border text-[11px] font-bold text-foreground shrink-0">
-                      {globalIdx + 1}
+                    <span className="h-7 w-7 rounded-lg bg-[#EFF4FA] dark:bg-white/10 text-[#0F254A] dark:text-white font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                      {String(globalIdx + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-bold text-sm text-foreground truncate">{song.title}</p>
-                      <p className="text-xs text-muted-foreground truncate">{song.artist}</p>
+                      <p className="font-bold text-sm text-[#0F254A] dark:text-white truncate">
+                        {song.title}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">{song.artist}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    <div className="inline-flex items-center h-8 rounded-full border border-border bg-card overflow-hidden">
+                    <div className="inline-flex items-center h-7 rounded-lg border border-border bg-card overflow-hidden">
                       <button
                         type="button"
                         onClick={() => handleMoveUp(globalIdx)}
                         disabled={globalIdx === 0}
                         aria-label="Move up"
-                        className="h-full px-2 hover:bg-secondary text-foreground disabled:opacity-25 transition cursor-pointer"
+                        className="h-full px-1.5 hover:bg-secondary text-foreground disabled:opacity-25 transition cursor-pointer"
                       >
                         <ChevronUp className="h-3.5 w-3.5" />
                       </button>
@@ -365,7 +412,7 @@ function BuilderContent() {
                         onClick={() => handleMoveDown(globalIdx)}
                         disabled={globalIdx === selectedSongs.length - 1}
                         aria-label="Move down"
-                        className="h-full px-2 hover:bg-secondary text-foreground disabled:opacity-25 transition border-l border-border cursor-pointer"
+                        className="h-full px-1.5 hover:bg-secondary text-foreground disabled:opacity-25 transition border-l border-border cursor-pointer"
                       >
                         <ChevronDown className="h-3.5 w-3.5" />
                       </button>
@@ -375,23 +422,23 @@ function BuilderContent() {
                       type="button"
                       onClick={() => handleRemoveSong(globalIdx)}
                       aria-label="Remove song"
-                      className="h-8 w-8 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                      className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-border/70">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-border/60">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground shrink-0 font-medium">
-                      Assigned Key
+                    <span className="text-[11px] text-muted-foreground shrink-0 font-semibold">
+                      Key
                     </span>
                     <select
                       aria-label="Assigned key"
                       value={song.assigned_key}
                       onChange={(e) => handleKeyChange(song.song_id, e.target.value)}
-                      className="h-8 px-3 rounded-full border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                      className="h-8 px-3 rounded-lg border border-border bg-card text-xs font-bold text-[#0F254A] dark:text-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                     >
                       {MUSICAL_KEYS.map((k) => (
                         <option key={k} value={k}>
@@ -400,13 +447,13 @@ function BuilderContent() {
                       ))}
                     </select>
                     {song.is_auto_filled && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border font-semibold">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EFF4FA] text-[#0F254A] font-semibold">
                         Saved Key
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 bg-card border border-border rounded-full px-3 h-8">
+                  <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-2.5 h-8">
                     <LinkIcon className="h-3 w-3 text-muted-foreground shrink-0" />
                     <input
                       type="url"
@@ -426,161 +473,44 @@ function BuilderContent() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-8">
-      {/* Top Navigation */}
-      <div className="flex items-center justify-between gap-3 px-1">
+    <div className="space-y-6 pb-8">
+      {/* Top Breadcrumb Bar */}
+      <div className="flex items-center justify-between gap-3">
         <Link
           href="/setlists"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Setlists</span>
         </Link>
       </div>
 
-      {/* Header */}
-      <div className="space-y-1 px-1">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-          {editSetlistId ? "Edit Sunday Setlist" : "Build Sunday Setlist"}
-        </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground">
-          Assign the Sunday service date, worship team rotation, and song lineup in one place.
-        </p>
-      </div>
-
-      {/* Unified Service & Team Rotation Setup Card */}
-      <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="pb-3 border-b border-border/70">
-          <h2 className="text-sm font-bold text-foreground">Service &amp; Team Rotation</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Choose the Sunday date, song leader, backup vocalist, and assigned drummer.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          {/* Service Date */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>Service Date</span>
-            </label>
-            <input
-              type="date"
-              aria-label="Service date"
-              value={serviceDate}
-              onChange={(e) => setServiceDate(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-2xl border border-border bg-secondary/35 text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-            />
+      {/* Hero Header Card — Single Deep Navy Focal Banner */}
+      <div className="rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white">
+              <ListMusic className="w-3 h-3" />
+              <span>Setlist Builder</span>
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+              {editSetlistId ? "Edit Sunday Setlist" : "Build Sunday Setlist"}
+            </h1>
+            <p className="text-xs sm:text-sm text-blue-100/80 max-w-xl">
+              Assign the Sunday service date, worship team rotation, and song lineup in one place.
+            </p>
           </div>
 
-          {/* Song Leader */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5" />
-              <span>Song Leader</span>
-            </label>
-            <select
-              aria-label="Song leader"
-              value={songLeaderId}
-              onChange={(e) => setSongLeaderId(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-2xl border border-border bg-secondary/35 text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-            >
-              {SONG_LEADERS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center gap-2 flex-wrap text-[11px] font-semibold text-blue-100/90">
+            <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
+              {formatReadableDate(serviceDate)}
+            </span>
+            <span className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 tabular-nums">
+              {selectedSongs.length} {selectedSongs.length === 1 ? "Song" : "Songs"}
+            </span>
           </div>
-
-          {/* Drummer Rotation */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Music2 className="h-3.5 w-3.5" />
-              <span>Drummer</span>
-            </label>
-            <select
-              aria-label="Drummer"
-              value={drummerId}
-              onChange={(e) => setDrummerId(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-2xl border border-border bg-secondary/35 text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
-            >
-              {DRUMMERS.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Backup Vocals (3 Weekly Slots) */}
-        <div className="space-y-1.5 pt-1">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Mic2 className="h-3.5 w-3.5" />
-            <span>Backup Vocals (Up to 3)</span>
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[0, 1, 2].map((slotIdx) => (
-              <div key={slotIdx} className="flex items-center gap-2 rounded-2xl border border-border bg-secondary/35 px-3 h-10">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
-                  BV {slotIdx + 1}
-                </span>
-                <select
-                  aria-label={`Backup vocalist ${slotIdx + 1}`}
-                  value={backupSingers[slotIdx]}
-                  onChange={(e) => {
-                    const updated: [string, string, string] = [...backupSingers]
-                    updated[slotIdx] = e.target.value
-                    setBackupSingers(updated)
-                  }}
-                  className="w-full bg-transparent text-xs font-bold text-foreground focus:outline-none cursor-pointer"
-                >
-                  {BACKUP_VOCALISTS.map((v) => (
-                    <option key={v.id || "none"} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Service Notes */}
-        <div className="space-y-1.5 pt-1">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <FileText className="h-3.5 w-3.5" />
-            <span>Service Notes (Optional)</span>
-          </label>
-          <input
-            type="text"
-            placeholder="e.g. Communion Sunday, smooth pad transition between Song 2 and Song 3..."
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full h-10 px-3.5 rounded-2xl border border-border bg-secondary/35 text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary"
-          />
         </div>
       </div>
-
-      {/* Repeat Detector Warning Banner */}
-      {repeatWarnings.length > 0 && (
-        <div className="rounded-3xl border border-border bg-card p-5 space-y-2 shadow-xs">
-          <div className="flex items-center gap-2 text-foreground text-xs font-bold">
-            <AlertCircle className="w-4 h-4 shrink-0 text-muted-foreground" />
-            <span>Recent Repeat Alert ({repeatWarnings.length})</span>
-          </div>
-          <ul className="space-y-1 text-xs text-muted-foreground">
-            {repeatWarnings.map((w) => (
-              <li key={w.songTitle}>
-                <strong className="text-foreground">&quot;{w.songTitle}&quot;</strong> was played{" "}
-                <strong className="text-foreground">{w.daysAgo} days ago</strong> ({w.lastPlayedDate}) by{" "}
-                <strong className="text-foreground">{w.lastLeaderName}</strong> in Key of {w.assignedKey}.
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       {error && (
         <div className="flex items-center gap-2 px-4 py-3 rounded-2xl border border-red-200 bg-red-50 text-red-700 text-xs font-medium">
@@ -589,51 +519,281 @@ function BuilderContent() {
         </div>
       )}
 
-      {/* Joyful Songs Bucket */}
-      {renderSongBucket(
-        "joyful",
-        "Joyful Songs (Fast Praise)",
-        "Add Joyful Song",
-        'No joyful songs added yet. Click "Add Joyful Song" above.',
-        Sun
-      )}
+      {/* Two-Column Split-Studio Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column (8 cols): Form Setup + Song Buckets */}
+        <div className="lg:col-span-8 space-y-5">
+          {/* Card 1: Service & Team Rotation */}
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] space-y-4">
+            <div className="pb-3 border-b border-border/60">
+              <h2 className="text-sm font-bold text-[#0F254A] dark:text-white">
+                Service &amp; Team Rotation
+              </h2>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Choose the Sunday date, song leader, backup vocalists, and assigned drummer.
+              </p>
+            </div>
 
-      {/* Worship Songs Bucket */}
-      {renderSongBucket(
-        "worship",
-        "Worship Songs (Slow)",
-        "Add Worship Song",
-        'No worship songs added yet. Click "Add Worship Song" above.',
-        Feather
-      )}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {/* Service Date */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Service Date</span>
+                </label>
+                <input
+                  type="date"
+                  aria-label="Service date"
+                  value={serviceDate}
+                  onChange={(e) => setServiceDate(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-border/80 bg-background/80 text-xs font-bold text-[#0F254A] dark:text-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                />
+              </div>
 
-      {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-2.5 pt-2">
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => handleSave("draft")}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary transition cursor-pointer disabled:opacity-50"
-        >
-          <Save className="h-3.5 w-3.5 text-muted-foreground" />
-          <span>Save as Draft</span>
-        </button>
+              {/* Song Leader */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5" />
+                  <span>Song Leader</span>
+                </label>
+                <select
+                  aria-label="Song leader"
+                  value={songLeaderId}
+                  onChange={(e) => setSongLeaderId(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-border/80 bg-background/80 text-xs font-bold text-[#0F254A] dark:text-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                >
+                  {SONG_LEADERS.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => handleSave("published")}
-          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition shadow-xs cursor-pointer disabled:opacity-50"
-        >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <>
-              <Send className="h-3.5 w-3.5" />
-              <span>Publish Setlist to Team</span>
-            </>
+              {/* Drummer */}
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5">
+                  <Music2 className="h-3.5 w-3.5" />
+                  <span>Drummer</span>
+                </label>
+                <select
+                  aria-label="Drummer"
+                  value={drummerId}
+                  onChange={(e) => setDrummerId(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-border/80 bg-background/80 text-xs font-bold text-[#0F254A] dark:text-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                >
+                  {DRUMMERS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Backup Vocals (3 Weekly Slots) */}
+            <div className="space-y-1.5 pt-1">
+              <label className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5">
+                <Mic2 className="h-3.5 w-3.5" />
+                <span>Backup Vocals (Up to 3)</span>
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[0, 1, 2].map((slotIdx) => (
+                  <div
+                    key={slotIdx}
+                    className="flex items-center gap-2 rounded-xl border border-border/80 bg-background/80 px-3 h-10"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
+                      BV {slotIdx + 1}
+                    </span>
+                    <select
+                      aria-label={`Backup vocalist ${slotIdx + 1}`}
+                      value={backupSingers[slotIdx]}
+                      onChange={(e) => {
+                        const updated: [string, string, string] = [...backupSingers]
+                        updated[slotIdx] = e.target.value
+                        setBackupSingers(updated)
+                      }}
+                      className="w-full bg-transparent text-xs font-bold text-[#0F254A] dark:text-white focus:outline-none cursor-pointer"
+                    >
+                      {BACKUP_VOCALISTS.map((v) => (
+                        <option key={v.id || "none"} value={v.id}>
+                          {v.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Service Notes */}
+            <div className="space-y-1.5 pt-1">
+              <label className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5" />
+                <span>Service Notes (Optional)</span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Communion Sunday, smooth pad transition between Song 2 and Song 3..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full h-10 px-3.5 rounded-xl border border-border/80 bg-background/80 text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+
+          {/* Joyful Songs Bucket */}
+          {renderSongBucket(
+            "joyful",
+            "Joyful Songs · Fast Praise",
+            "Opening upbeat praise songs to set the energy.",
+            "Add Joyful",
+            'No joyful songs added yet — click here or "Add Joyful" above.',
+            Sun
           )}
-        </button>
+
+          {/* Worship Songs Bucket */}
+          {renderSongBucket(
+            "worship",
+            "Worship Songs · Slow",
+            "Reflective worship songs for the core service flow.",
+            "Add Worship",
+            'No worship songs added yet — click here or "Add Worship" above.',
+            Feather
+          )}
+        </div>
+
+        {/* Right Column (4 cols): Sticky Live Service Pass Preview + Publish Controls */}
+        <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-[0_2px_10px_rgba(15,37,74,0.04)] space-y-5">
+            {/* Preview Header */}
+            <div className="pb-3.5 border-b border-border/60">
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                Live Lineup Preview
+              </div>
+              <div className="text-base font-extrabold text-[#0F254A] dark:text-white mt-1">
+                {formatReadableDate(serviceDate)}
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">
+                Rehearsal 9:00 AM · Service 1:30 PM
+              </div>
+            </div>
+
+            {/* Crew Roster Summary */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground font-medium">Song Leader</span>
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#0F254A] dark:text-white">
+                  <span className="w-5 h-5 rounded-full bg-[#0F254A] text-white text-[9px] font-bold flex items-center justify-center">
+                    {getInitials(leaderName)}
+                  </span>
+                  {leaderName}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground font-medium">Drummer</span>
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#0F254A] dark:text-white">
+                  <span className="w-5 h-5 rounded-full bg-[#EFF4FA] text-[#0F254A] text-[9px] font-bold flex items-center justify-center">
+                    {getInitials(drummerName)}
+                  </span>
+                  {drummerName}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-muted-foreground font-medium shrink-0">Backup</span>
+                <span className="font-semibold text-foreground truncate text-right">
+                  {activeBackupNames.length > 0 ? activeBackupNames.join(", ") : "None / Solo"}
+                </span>
+              </div>
+            </div>
+
+            {/* Live Tracklist Order */}
+            <div className="pt-3.5 border-t border-border/60 space-y-2.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                <span>Run of Show</span>
+                <span className="tabular-nums">
+                  {joyfulCount}J · {worshipCount}W
+                </span>
+              </div>
+
+              {selectedSongs.length === 0 ? (
+                <div className="py-5 px-3 rounded-xl bg-background/70 border border-dashed border-border text-center text-[11px] text-muted-foreground">
+                  Songs you add will appear here in stage order.
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {selectedSongs.map((s, idx) => (
+                    <div
+                      key={`${s.song_id}-preview-${idx}`}
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-background/80 border border-border/60 text-xs"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-mono font-bold text-muted-foreground">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="font-semibold text-foreground truncate">
+                          {s.title}
+                        </span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md bg-[#0F254A] text-white font-mono text-[10px] font-bold shrink-0">
+                        {s.assigned_key}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Repeat Detector Warning (inside preview when triggered) */}
+            {repeatWarnings.length > 0 && (
+              <div className="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-200 text-[11px] font-bold">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>Recent Repeat ({repeatWarnings.length})</span>
+                </div>
+                <ul className="space-y-1 text-[11px] text-amber-900/80 dark:text-amber-200/80 leading-snug">
+                  {repeatWarnings.map((w) => (
+                    <li key={w.songTitle}>
+                      <strong>{w.songTitle}</strong> played {w.daysAgo}d ago ({w.lastLeaderName}, Key {w.assignedKey}).
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Primary Save & Publish Actions */}
+            <div className="pt-3.5 border-t border-border/60 space-y-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave("published")}
+                className="w-full inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[#0F254A] text-white text-xs font-bold hover:opacity-90 transition shadow-xs cursor-pointer disabled:opacity-50"
+              >
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    <Send className="h-3.5 w-3.5" />
+                    <span>Publish Setlist to Team</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave("draft")}
+                className="w-full inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary transition cursor-pointer disabled:opacity-50"
+              >
+                <Save className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>Save as Draft</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Song Picker Modal */}
