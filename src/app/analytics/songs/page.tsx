@@ -50,6 +50,9 @@ export default function SongAnalyticsPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Worship Analytics
             </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Visualize song rotation health, frequency trends, pacing balance, and most-sung musical keys.
+            </p>
           </div>
 
           {/* Compact Inline Metrics Pill */}

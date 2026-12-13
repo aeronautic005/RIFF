@@ -157,6 +157,9 @@ export default function SettingsPage() {
               <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
                 System Settings
               </h1>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Customize your interface theme, weekly reminders, and live stage display.
+              </p>
             </div>
 
             {savedToast && (

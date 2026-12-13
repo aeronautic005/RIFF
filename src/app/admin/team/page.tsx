@@ -257,6 +257,9 @@ export default function AdminTeamPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Worship Team Roster
             </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Visualize stage positions, manage permissions, and update primary instrument assignments.
+            </p>
           </div>
 
           {/* Team Invite & Add Controls */}

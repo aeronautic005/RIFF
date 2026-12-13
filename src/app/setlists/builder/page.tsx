@@ -514,6 +514,9 @@ function BuilderContent() {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
               {editSetlistId ? "Edit Sunday Setlist" : "Build Sunday Setlist"}
             </h1>
+            <p className="text-xs sm:text-sm text-blue-100/80 max-w-xl">
+              Assign the Sunday service date, worship team rotation, and song lineup in one place.
+            </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap text-[11px] font-semibold text-blue-100/90">

@@ -111,6 +111,9 @@ export default function NewSongPage() {
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
                 Add New Song
               </h1>
+              <p className="text-xs sm:text-sm text-blue-100/80 max-w-xl">
+                Register a new praise or worship song with its original key, tempo, reference track, and lyrics.
+              </p>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap text-[11px] font-semibold text-blue-100/90">

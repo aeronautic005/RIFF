@@ -95,6 +95,9 @@ export default function NewSetlistPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight">Create Weekly Setlist</h1>
+              <p className="text-xs text-muted-foreground">
+                Step 1 of 2: Set the service date, assigned song leader, backup singer, and drummer.
+              </p>
             </div>
           </div>
         </div>

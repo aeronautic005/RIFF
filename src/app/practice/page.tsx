@@ -180,6 +180,11 @@ export default function IndividualPracticeHubPage() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                   {isViewingSelf ? "Practice Hub" : `${viewedMember.name}'s Progress`}
                 </h1>
+                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
+                  {isViewingSelf
+                    ? "Practice this Sunday's songs with pinned reference tracks, agreed arrangements, and readiness check-ins."
+                    : `Read-only overview of ${viewedMember.name}'s (${viewedMember.role}) preparation for this Sunday's lineup.`}
+                </p>
               </div>
 
               {/* Action Controls directly below description */}

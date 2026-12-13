@@ -115,6 +115,9 @@ export default function SetlistsCalendarPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
             Sunday Rotation Calendar
           </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            Visual monthly schedule of song leaders, alternating drummers, and Sunday lineups.
+          </p>
         </div>
 
         {/* 2-Column Reconcept: Interactive Mini-Month Calendar (Left) + Connected Sunday Timeline (Right) */}

@@ -87,6 +87,9 @@ export default function LeaderAnalyticsPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Leader Keys
             </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Explore comfortable singing keys across the keyboard, vocal profiles, and song history per leader.
+            </p>
           </div>
 
           <div className="inline-flex items-center gap-4 px-5 py-2.5 rounded-full border border-border bg-card shadow-2xs text-xs self-start lg:self-auto flex-wrap">

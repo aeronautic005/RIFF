@@ -95,6 +95,9 @@ export default function PerformEntryPage() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
                 Live Stage Mode
               </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mt-1 leading-relaxed">
+                Preview the Sunday run-of-show and launch real-time synced cues so the entire band stays locked on every song and section.
+              </p>
             </div>
           </div>
 
