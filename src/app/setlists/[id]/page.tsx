@@ -267,17 +267,6 @@ export default function SetlistDetailPage() {
               <Sparkles className="h-3.5 w-3.5 text-primary" />
               <span>9AM Briefing</span>
             </button>
-
-            <Link
-              href={`/perform/${setlist.id}`}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-xs transition-colors"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-              </span>
-              <span>Live Mode</span>
-            </Link>
           </div>
         </div>
 
