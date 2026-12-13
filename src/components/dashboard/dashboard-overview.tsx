@@ -284,10 +284,10 @@ export function DashboardOverview() {
     <div className="space-y-5">
       {/* Row 1: 7 / 5 Split — Compact Deep Navy Welcome Card + White Next Service Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left (7 cols): Deep Navy Welcome Card with Mascot Right Beside the Text */}
-        <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-7 py-5 shadow-sm flex items-center gap-5 sm:gap-6">
+        {/* Left (7 cols): Deep Navy Welcome Card with Enlarged RIFF Mascot */}
+        <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-8 py-5 shadow-sm flex items-center justify-between gap-4 sm:gap-6 overflow-visible">
           <div className="min-w-0 space-y-1">
-            <h1 className="text-2xl sm:text-[26px] font-black tracking-tight text-white leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
               {greeting}, {userName}!
             </h1>
             <p className="text-xs sm:text-sm text-blue-100/80">
@@ -298,7 +298,7 @@ export function DashboardOverview() {
           <img
             src="/images/riff-mascot-welcome.png"
             alt="RIFF Mascot welcoming you"
-            className="pointer-events-none select-none h-24 sm:h-28 w-auto object-contain shrink-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.28)]"
+            className="pointer-events-none select-none h-32 sm:h-40 w-auto -my-5 sm:-my-6 object-contain shrink-0 drop-shadow-[0_10px_22px_rgba(0,0,0,0.32)]"
           />
         </div>
 
