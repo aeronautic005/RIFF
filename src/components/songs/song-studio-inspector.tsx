@@ -489,7 +489,7 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
       </div>
 
       {/* MODULE 3: Simple Useful Song Rotation Summary + Launch Dock */}
-      <div className="bg-background/65 border-t border-border/70 px-6 py-5 space-y-4">
+      <div className="bg-card border-t border-border/70 px-6 py-5 space-y-4">
         {/* 3-Column Clean Song Info Strip */}
         <div className="grid grid-cols-3 divide-x divide-border text-center">
           <div className="px-2">
