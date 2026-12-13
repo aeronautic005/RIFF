@@ -288,11 +288,6 @@ export function DashboardOverview() {
         {/* Left (7 cols): Deep Navy Welcome Card with Enlarged RIFF Mascot */}
         <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-8 py-6 shadow-sm flex items-center justify-between gap-4 sm:gap-6 overflow-visible">
           <div className="min-w-0 space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white">
-              <LayoutDashboard className="w-3 h-3" />
-              <span>Dashboard · Worship Overview</span>
-            </span>
-
             <div className="space-y-1">
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
                 {greeting}, {userName}!
@@ -301,6 +296,11 @@ export function DashboardOverview() {
                 It&apos;s good to see you again.
               </p>
             </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white">
+              <LayoutDashboard className="w-3 h-3" />
+              <span>Dashboard · Worship Overview</span>
+            </span>
           </div>
 
           <img
