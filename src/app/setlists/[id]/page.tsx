@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Calendar,
-  CheckCircle2,
   ExternalLink,
   Loader2,
   Sparkles,
@@ -284,47 +283,27 @@ export default function SetlistDetailPage() {
 
         {/* Hero Card: Single Deep Navy Highlight (Consistent with Setlists, Song Library, Practice Hub) */}
         <div className="rounded-3xl bg-[#0F254A] text-white p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-3 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white capitalize">
-                  <Calendar className="w-3 h-3" />
-                  <span>{setlist.status}</span>
-                </span>
-                <span className="text-xs font-medium text-blue-200/80">
-                  Rehearsal 9:00 AM · Service 1:30 PM · {allSongs.length}{" "}
-                  {allSongs.length === 1 ? "Song" : "Songs"}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-                {formatServiceDateLong(setlist.service_date)}
-              </h1>
-
-              {setlist.notes && (
-                <p className="text-xs sm:text-sm text-blue-100/80 max-w-2xl leading-relaxed">
-                  {setlist.notes}
-                </p>
-              )}
+          <div className="space-y-3 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white capitalize">
+                <Calendar className="w-3 h-3" />
+                <span>{setlist.status}</span>
+              </span>
+              <span className="text-xs font-medium text-blue-200/80">
+                Rehearsal 9:00 AM · Service 1:30 PM · {allSongs.length}{" "}
+                {allSongs.length === 1 ? "Song" : "Songs"}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-              <Link
-                href="/practice"
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-white text-[#0F254A] hover:bg-blue-50 text-xs font-bold shadow-xs transition-colors"
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Check-in Practice</span>
-              </Link>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+              {formatServiceDateLong(setlist.service_date)}
+            </h1>
 
-              <Link
-                href="/practice/readiness"
-                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-white text-xs font-semibold transition-colors"
-              >
-                <span>Team Readiness</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+            {setlist.notes && (
+              <p className="text-xs sm:text-sm text-blue-100/80 max-w-2xl leading-relaxed">
+                {setlist.notes}
+              </p>
+            )}
           </div>
         </div>
 
