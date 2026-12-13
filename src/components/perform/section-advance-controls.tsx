@@ -9,11 +9,12 @@ interface SectionAdvanceControlsProps {
   onPrev: () => void
   onNext: () => void
   isLargeFont?: boolean
+  isStageDark?: boolean
 }
 
 /**
- * Large "NOW / NEXT" panel with tap targets so any musician can see
- * exactly where the band is and what is coming, even mid-song.
+ * Large "NOW PLAYING / UP NEXT" stage cue card with crisp tap targets
+ * aligned with RIFF's Midnight Deep Navy + Crisp White stage palette.
  */
 export function SectionAdvanceControls({
   sections,
@@ -21,69 +22,96 @@ export function SectionAdvanceControls({
   onPrev,
   onNext,
   isLargeFont = false,
+  isStageDark = true,
 }: SectionAdvanceControlsProps) {
   const current = sections[activeIndex]
   const next = sections[activeIndex + 1]
+  const isAtStart = activeIndex <= 0
+  const isAtEnd = activeIndex >= sections.length - 1
 
   return (
     <div className="grid grid-cols-[auto_1fr_auto] gap-3 items-stretch select-none">
-      {/* Previous Section Button */}
+      {/* Previous Section Paddle */}
       <button
         type="button"
         onClick={onPrev}
-        disabled={activeIndex <= 0}
+        disabled={isAtStart}
         aria-label="Previous section"
-        className={`flex items-center justify-center rounded-3xl border border-border bg-card text-foreground hover:bg-secondary active:scale-95 transition disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs ${
-          isLargeFont ? "w-16 sm:w-24" : "w-14 sm:w-20"
-        }`}
+        className={`flex items-center justify-center rounded-3xl border transition active:scale-95 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed ${
+          isStageDark
+            ? "bg-[#0D1B35] border-white/10 text-slate-200 hover:bg-[#14274A] hover:border-white/20"
+            : "bg-card border-border/80 text-[#0F254A] hover:bg-secondary shadow-2xs"
+        } ${isLargeFont ? "w-16 sm:w-22" : "w-14 sm:w-18"}`}
       >
-        <ChevronLeft className={isLargeFont ? "h-9 w-9 sm:h-10 sm:w-10" : "h-7 w-7 sm:h-8 sm:w-8"} />
+        <ChevronLeft className={isLargeFont ? "h-8 w-8 sm:h-9 sm:w-9" : "h-6 w-6 sm:h-7 sm:w-7"} />
       </button>
 
-      {/* Main NOW / NEXT Hero Card — tapping advances to next section */}
+      {/* Hero NOW PLAYING / UP NEXT Stage Cue Card */}
       <button
         type="button"
         onClick={onNext}
         aria-label="Advance to next section"
-        className={`text-left rounded-3xl border-2 border-primary/35 bg-card hover:border-primary/60 transition active:scale-[0.99] cursor-pointer shadow-sm ${
-          isLargeFont ? "p-6 sm:p-9 space-y-5" : "p-5 sm:p-7 space-y-4"
-        }`}
+        className={`text-left rounded-3xl border transition active:scale-[0.995] cursor-pointer flex flex-col justify-between ${
+          isStageDark
+            ? "bg-[#0F254A] border-white/15 hover:border-white/30 text-white shadow-[0_12px_36px_rgba(0,0,0,0.35)]"
+            : "bg-card border-[#0F254A]/20 hover:border-[#0F254A]/45 text-foreground shadow-[0_4px_20px_rgba(15,37,74,0.06)]"
+        } ${isLargeFont ? "p-7 sm:p-10 space-y-6" : "p-6 sm:p-8 space-y-5"}`}
       >
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2">
-            <span className={`rounded-full bg-primary ${isLargeFont ? "h-2.5 w-2.5" : "h-2 w-2"}`} />
-            <p
-              className={`font-bold uppercase tracking-widest text-muted-foreground ${
-                isLargeFont ? "text-sm" : "text-[11px]"
-              }`}
+        {/* Top Cue Status + Huge Section Title */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+              </span>
+              <p
+                className={`font-bold uppercase tracking-[0.2em] ${
+                  isStageDark ? "text-blue-200/75" : "text-muted-foreground"
+                } ${isLargeFont ? "text-xs" : "text-[11px]"}`}
+              >
+                Now Playing
+              </p>
+            </div>
+
+            <span
+              className={`font-mono font-bold tabular-nums ${
+                isStageDark ? "text-blue-200/60" : "text-muted-foreground"
+              } ${isLargeFont ? "text-xs" : "text-[11px]"}`}
             >
-              Now Playing
-            </p>
+              {sections.length > 0 ? `${activeIndex + 1} / ${sections.length}` : "—"}
+            </span>
           </div>
 
-          <div className="flex items-baseline gap-4 flex-wrap">
+          <div className="flex items-baseline gap-3.5 flex-wrap pt-1">
             <span
-              className={`font-extrabold tracking-tight text-foreground leading-none ${
-                isLargeFont ? "text-6xl sm:text-8xl" : "text-4xl sm:text-6xl"
-              }`}
+              className={`font-black tracking-tight leading-none ${
+                isStageDark ? "text-white" : "text-[#0F254A]"
+              } ${isLargeFont ? "text-6xl sm:text-8xl" : "text-4xl sm:text-6xl"}`}
             >
               {current?.name || "End"}
             </span>
+
             {current?.repeats && current.repeats > 1 && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground font-extrabold ${
-                  isLargeFont ? "px-4 py-1.5 text-2xl sm:text-3xl" : "px-3 py-1 text-base sm:text-xl"
+                className={`inline-flex items-center gap-1.5 rounded-full font-black ${
+                  isStageDark
+                    ? "bg-white text-[#0F254A]"
+                    : "bg-[#0F254A] text-white"
+                } ${
+                  isLargeFont ? "px-4 py-1.5 text-2xl sm:text-3xl" : "px-3 py-1 text-base sm:text-lg"
                 }`}
               >
-                <Repeat className={isLargeFont ? "h-6 w-6" : "h-4 w-4 sm:h-5 sm:w-5"} />
-                x{current.repeats}
+                <Repeat className={isLargeFont ? "h-5 w-5" : "h-4 w-4"} />
+                ×{current.repeats}
               </span>
             )}
+
             {current?.bars && (
               <span
-                className={`font-semibold text-muted-foreground ${
-                  isLargeFont ? "text-lg sm:text-xl" : "text-sm"
-                }`}
+                className={`font-semibold tabular-nums ${
+                  isStageDark ? "text-blue-200/70" : "text-muted-foreground"
+                } ${isLargeFont ? "text-lg sm:text-xl" : "text-sm"}`}
               >
                 {current.bars} bars
               </span>
@@ -91,23 +119,25 @@ export function SectionAdvanceControls({
           </div>
         </div>
 
-        {/* Band & Instrument Cue Banner (high-contrast in both Light & Dark modes) */}
+        {/* Band & Instrument Cue Banner */}
         {current?.notes && (
           <div
-            className={`rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 dark:bg-amber-500/15 dark:border-amber-400/35 dark:text-amber-100 font-semibold flex items-start gap-3 ${
-              isLargeFont ? "p-4 sm:p-5 text-base sm:text-xl" : "p-3.5 text-xs sm:text-sm"
-            }`}
+            className={`rounded-2xl border font-semibold flex items-start gap-3 ${
+              isStageDark
+                ? "bg-amber-400/12 border-amber-400/30 text-amber-100"
+                : "bg-amber-50 border-amber-200 text-amber-950"
+            } ${isLargeFont ? "p-4 sm:p-5 text-base sm:text-xl" : "p-3.5 text-xs sm:text-sm"}`}
           >
             <Sparkles
-              className={`text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 ${
-                isLargeFont ? "w-5 h-5 sm:w-6 sm:h-6" : "w-4 h-4"
-              }`}
+              className={`shrink-0 mt-0.5 ${
+                isStageDark ? "text-amber-300" : "text-amber-600"
+              } ${isLargeFont ? "w-5 h-5" : "w-4 h-4"}`}
             />
             <div className="leading-snug">
               <span
-                className={`uppercase font-bold tracking-wider text-amber-700 dark:text-amber-300 block mb-0.5 ${
-                  isLargeFont ? "text-xs" : "text-[10px]"
-                }`}
+                className={`uppercase font-bold tracking-[0.14em] block mb-0.5 ${
+                  isStageDark ? "text-amber-300/90" : "text-amber-700"
+                } ${isLargeFont ? "text-[11px]" : "text-[10px]"}`}
               >
                 Band &amp; Instrument Cue
               </span>
@@ -116,61 +146,67 @@ export function SectionAdvanceControls({
           </div>
         )}
 
-        {/* Next Section Preview Row */}
+        {/* UP NEXT Footer Strip */}
         <div
-          className={`pt-3.5 border-t border-border flex items-center justify-between gap-2 flex-wrap ${
-            isLargeFont ? "text-base sm:text-lg" : "text-sm"
+          className={`pt-4 border-t flex items-center justify-between gap-3 flex-wrap ${
+            isStageDark ? "border-white/12" : "border-border/70"
           }`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <span
-              className={`font-bold uppercase tracking-widest text-muted-foreground ${
-                isLargeFont ? "text-xs sm:text-sm" : "text-[11px]"
-              }`}
+              className={`font-bold uppercase tracking-[0.18em] ${
+                isStageDark ? "text-blue-200/65" : "text-muted-foreground"
+              } ${isLargeFont ? "text-xs" : "text-[10px]"}`}
             >
-              Next
+              Up Next
             </span>
             {next ? (
               <span
-                className={`rounded-full bg-secondary text-foreground font-bold ${
-                  isLargeFont ? "px-4 py-1.5 text-base sm:text-xl" : "px-3 py-1 text-xs sm:text-sm"
-                }`}
+                className={`rounded-full font-bold ${
+                  isStageDark
+                    ? "bg-white/12 text-white border border-white/15"
+                    : "bg-[#EFF4FA] text-[#0F254A]"
+                } ${isLargeFont ? "px-4 py-1 text-base sm:text-lg" : "px-3 py-1 text-xs sm:text-sm"}`}
               >
                 {next.name}
-                {next.repeats && next.repeats > 1 ? ` x${next.repeats}` : ""}
+                {next.repeats && next.repeats > 1 ? ` ×${next.repeats}` : ""}
               </span>
             ) : (
-              <span className="font-semibold text-muted-foreground">End of song</span>
+              <span
+                className={`text-xs font-semibold ${
+                  isStageDark ? "text-blue-200/60" : "text-muted-foreground"
+                }`}
+              >
+                End of song
+              </span>
             )}
           </div>
 
-          {next?.notes && (
-            <span
-              className={`text-muted-foreground italic truncate ${
-                isLargeFont ? "text-sm sm:text-base max-w-[320px]" : "text-xs max-w-[240px]"
-              }`}
-            >
-              Upcoming: {next.notes}
-            </span>
-          )}
+          <span
+            className={`${
+              isStageDark ? "text-blue-200/50" : "text-muted-foreground"
+            } ${isLargeFont ? "text-xs" : "text-[11px]"}`}
+          >
+            {next?.notes
+              ? `Cue: ${next.notes}`
+              : "Tap card or press Space / → to advance"}
+          </span>
         </div>
-
-        <p className={`text-muted-foreground ${isLargeFont ? "text-xs sm:text-sm" : "text-[11px]"}`}>
-          Tap card or press Space / Right Arrow to advance
-        </p>
       </button>
 
-      {/* Next Section Button */}
+      {/* Next Section Paddle — Crisp White on Dark Stage, Deep Navy on Light Stage */}
       <button
         type="button"
         onClick={onNext}
-        disabled={activeIndex >= sections.length - 1}
+        disabled={isAtEnd}
         aria-label="Next section"
-        className={`flex items-center justify-center rounded-3xl bg-primary text-primary-foreground hover:opacity-90 active:scale-95 transition disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed shadow-xs ${
-          isLargeFont ? "w-16 sm:w-24" : "w-14 sm:w-20"
-        }`}
+        className={`flex items-center justify-center rounded-3xl transition active:scale-95 disabled:opacity-25 cursor-pointer disabled:cursor-not-allowed shadow-sm ${
+          isStageDark
+            ? "bg-white text-[#071124] hover:bg-blue-50"
+            : "bg-[#0F254A] text-white hover:opacity-90"
+        } ${isLargeFont ? "w-16 sm:w-22" : "w-14 sm:w-18"}`}
       >
-        <ChevronRight className={isLargeFont ? "h-9 w-9 sm:h-10 sm:w-10" : "h-7 w-7 sm:h-8 sm:w-8"} />
+        <ChevronRight className={isLargeFont ? "h-8 w-8 sm:h-9 sm:w-9" : "h-6 w-6 sm:h-7 sm:w-7"} />
       </button>
     </div>
   )

@@ -14,13 +14,11 @@ import { useLiveSync } from "@/hooks/use-live-sync"
 import { LiveSongView } from "@/components/perform/live-song-view"
 import { SectionAdvanceControls } from "@/components/perform/section-advance-controls"
 import { SongNavigator } from "@/components/perform/song-navigator"
-import { StageThemeToggle } from "@/components/perform/stage-theme-toggle"
 import { LiveChordModal } from "@/components/perform/live-chord-modal"
 import { ScreenWakeControls } from "@/components/perform/screen-wake-controls"
 import {
   ArrowLeft,
   Loader2,
-  Radio,
   Wifi,
   WifiOff,
   Crown,
@@ -28,7 +26,10 @@ import {
   FileCode,
   Timer,
   CheckCircle2,
-  Sparkles,
+  Moon,
+  Sun,
+  Type,
+  ListMusic,
 } from "lucide-react"
 
 export default function LivePerformancePage() {
@@ -211,160 +212,343 @@ export default function LivePerformancePage() {
     <div
       className={`min-h-screen flex flex-col transition-colors duration-200 ${
         isStageDark
-          ? "dark bg-[#070B14] text-slate-100"
-          : "bg-[#F4F6FA] text-foreground"
+          ? "dark bg-[#071124] text-slate-100"
+          : "bg-[#EDF0F4] text-foreground"
       } ${isLargeFont ? "text-lg" : "text-base"}`}
     >
-      {/* Top Stage Control Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border bg-card gap-3 flex-wrap shadow-2xs">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/perform"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-secondary/60 text-xs font-semibold text-foreground hover:bg-secondary transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Exit</span>
-          </Link>
+      {/* Clean, Calm Top Stage Bar */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+          isStageDark
+            ? "bg-[#0A162E]/90 border-white/10"
+            : "bg-card/95 border-border/80"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          {/* Left: Exit + LIVE Badge + Timer */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href="/perform"
+              className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-xs font-semibold transition-colors shrink-0 ${
+                isStageDark
+                  ? "border-white/12 bg-white/[0.05] text-slate-200 hover:bg-white/10"
+                  : "border-border bg-background text-foreground hover:bg-secondary"
+              }`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Exit</span>
+            </Link>
 
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DC2626] text-white text-[11px] font-bold tracking-wide">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
-            <span>LIVE</span>
-          </div>
-        </div>
+            <div className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#DC2626] text-white text-[10px] font-bold tracking-wider shrink-0">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
+              </span>
+              <span>LIVE</span>
+            </div>
 
-        {/* Controls & Sync Status */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Dark Stage / Light Mode + Large Text Toggle */}
-          <StageThemeToggle
-            isStageDark={isStageDark}
-            onToggleDark={() => setIsStageDark(!isStageDark)}
-            isLargeFont={isLargeFont}
-            onToggleLargeFont={() => setIsLargeFont(!isLargeFont)}
-          />
-
-          {/* Connection badge */}
-          <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border ${
-              isConnected
-                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                : "bg-secondary text-muted-foreground border-border"
-            }`}
-            title={isConnected ? "Realtime sync connected" : "Running locally (no live Supabase channel)"}
-          >
-            {isConnected ? (
-              <>
-                <Wifi className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Band Synced</span>
-              </>
-            ) : (
-              <>
-                <WifiOff className="w-3.5 h-3.5" />
-                <span>Local</span>
-              </>
-            )}
+            <div
+              className={`hidden sm:inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-[11px] font-mono font-bold tabular-nums shrink-0 ${
+                isStageDark
+                  ? "border-white/10 bg-white/[0.04] text-slate-300"
+                  : "border-border bg-background text-[#0F254A]"
+              }`}
+            >
+              <Timer className="w-3 h-3 opacity-70" />
+              <span>
+                {Math.floor(elapsedSeconds / 60)}:
+                {elapsedSeconds % 60 < 10 ? "0" : ""}
+                {elapsedSeconds % 60}
+              </span>
+            </div>
           </div>
 
-          {/* Controller vs Follower Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsController(!isController)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
-              isController
-                ? "bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300"
-                : "bg-secondary border-border text-foreground hover:bg-muted"
-            }`}
-            title={
-              isController
-                ? "You are broadcasting section changes to the band"
-                : "Following the song leader's position (click to take control)"
-            }
-          >
-            {isController ? (
-              <>
-                <Crown className="w-3.5 h-3.5 text-amber-500" />
-                <span>Leading</span>
-              </>
-            ) : (
-              <>
-                <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Following</span>
-              </>
-            )}
-          </button>
+          {/* Right: Neatly Grouped Low-Glare Stage Controls */}
+          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* Sync Status + Leader/Follower Toggle */}
+            <div
+              className={`hidden md:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border text-[11px] font-semibold shrink-0 ${
+                isConnected
+                  ? "bg-emerald-500/12 text-emerald-400 border-emerald-500/25"
+                  : isStageDark
+                  ? "bg-white/[0.04] text-slate-400 border-white/10"
+                  : "bg-background text-muted-foreground border-border"
+              }`}
+              title={
+                isConnected
+                  ? "Realtime band sync connected"
+                  : "Running locally (no live Supabase channel)"
+              }
+            >
+              {isConnected ? (
+                <>
+                  <Wifi className="w-3 h-3" />
+                  <span>Synced</span>
+                </>
+              ) : (
+                <>
+                  <WifiOff className="w-3 h-3" />
+                  <span>Local</span>
+                </>
+              )}
+            </div>
 
-          {/* Quick Chords Sheet Button */}
-          <button
-            type="button"
-            onClick={() => setShowChordsModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition shadow-xs cursor-pointer"
-            title="Open chord sheet (press 'C')"
-          >
-            <FileCode className="w-3.5 h-3.5" />
-            <span>Chords</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsController(!isController)}
+              className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold border transition cursor-pointer shrink-0 ${
+                isController
+                  ? "bg-amber-400/15 border-amber-400/35 text-amber-300"
+                  : isStageDark
+                  ? "bg-white/[0.05] border-white/12 text-slate-200 hover:bg-white/10"
+                  : "bg-background border-border text-foreground hover:bg-secondary"
+              }`}
+              title={
+                isController
+                  ? "Broadcasting section changes to the band"
+                  : "Following song leader (click to take control)"
+              }
+            >
+              {isController ? (
+                <>
+                  <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Leading</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5 opacity-70" />
+                  <span className="hidden sm:inline">Following</span>
+                </>
+              )}
+            </button>
 
-          {/* Live Service Duration Timer */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary border border-border text-xs font-bold text-foreground">
-            <Timer className="w-3.5 h-3.5 text-primary" />
-            <span>
-              {Math.floor(elapsedSeconds / 60)}:
-              {elapsedSeconds % 60 < 10 ? "0" : ""}
-              {elapsedSeconds % 60}
-            </span>
+            {/* Quick Chords Sheet */}
+            <button
+              type="button"
+              onClick={() => setShowChordsModal(true)}
+              className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
+                isStageDark
+                  ? "bg-white text-[#071124] hover:bg-blue-50"
+                  : "bg-[#0F254A] text-white hover:opacity-90"
+              }`}
+              title="Open chord sheet (press 'C')"
+            >
+              <FileCode className="w-3.5 h-3.5" />
+              <span>Chords</span>
+            </button>
+
+            {/* Compact Dark/Light + Large Text Group */}
+            <div
+              className={`inline-flex items-center rounded-full border p-0.5 shrink-0 ${
+                isStageDark
+                  ? "border-white/12 bg-white/[0.04]"
+                  : "border-border bg-background"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setIsStageDark(!isStageDark)}
+                title={isStageDark ? "Switch to Daylight Stage" : "Switch to Dark Stage"}
+                aria-label="Toggle stage theme"
+                className={`h-7 w-7 rounded-full inline-flex items-center justify-center transition cursor-pointer ${
+                  isStageDark
+                    ? "text-slate-200 hover:bg-white/10"
+                    : "text-[#0F254A] hover:bg-secondary"
+                }`}
+              >
+                {isStageDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsLargeFont(!isLargeFont)}
+                title="Toggle large stage typography"
+                aria-label="Toggle large text"
+                className={`h-7 px-2 rounded-full inline-flex items-center gap-1 text-[11px] font-bold transition cursor-pointer ${
+                  isLargeFont
+                    ? isStageDark
+                      ? "bg-white text-[#071124]"
+                      : "bg-[#0F254A] text-white"
+                    : isStageDark
+                    ? "text-slate-300 hover:bg-white/10"
+                    : "text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                <Type className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="hidden md:flex items-center shrink-0">
+              <ScreenWakeControls />
+            </div>
+
+            {/* Subtle Finish Service Button */}
+            <button
+              type="button"
+              onClick={handleEndSession}
+              className={`inline-flex items-center h-8 px-3.5 rounded-full text-xs font-bold border transition cursor-pointer shrink-0 ${
+                isStageDark
+                  ? "border-red-500/40 bg-red-500/15 text-red-200 hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626]"
+                  : "border-red-200 bg-red-50 text-red-700 hover:bg-[#DC2626] hover:text-white hover:border-[#DC2626]"
+              }`}
+              title="Log service completion and view recap"
+            >
+              Finish
+            </button>
           </div>
-
-          {/* Finish Service Button */}
-          <button
-            type="button"
-            onClick={handleEndSession}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-[#DC2626] hover:bg-[#B91C1C] text-white transition cursor-pointer"
-            title="Log service completion and view recap"
-          >
-            <span>Finish</span>
-          </button>
-
-          {/* Screen Wake Lock & Fullscreen */}
-          <ScreenWakeControls />
         </div>
       </header>
 
       {/* Sync Flash Notice */}
       {lastSyncFrom && !isController && (
-        <div className="bg-primary/10 border-b border-primary/20 px-4 py-1 text-center text-xs font-semibold text-primary animate-in fade-in duration-150">
+        <div
+          className={`border-b px-4 py-1.5 text-center text-xs font-semibold animate-in fade-in duration-150 ${
+            isStageDark
+              ? "bg-white/10 border-white/10 text-white"
+              : "bg-[#EFF4FA] border-border text-[#0F254A]"
+          }`}
+        >
           Position updated by {lastSyncFrom}
         </div>
       )}
 
-      <main
-        className={`flex-1 w-full mx-auto px-4 py-6 space-y-6 transition-all ${
-          isLargeFont ? "max-w-5xl" : "max-w-4xl"
-        }`}
-      >
-        <LiveSongView
-          song={currentSong}
-          songIndex={songIndex}
-          totalSongs={songs.length}
-          activeSectionIndex={sectionIndex}
-          onSectionClick={goToSection}
-          isLargeFont={isLargeFont}
-        />
+      {/* Main 2-Column Widescreen Stage Console */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Primary Stage Cue Column (9 cols) */}
+          <div className="lg:col-span-9 space-y-5">
+            <LiveSongView
+              song={currentSong}
+              songIndex={songIndex}
+              totalSongs={songs.length}
+              activeSectionIndex={sectionIndex}
+              onSectionClick={goToSection}
+              isLargeFont={isLargeFont}
+              isStageDark={isStageDark}
+            />
 
-        <SectionAdvanceControls
-          sections={currentSong.structure}
-          activeIndex={sectionIndex}
-          onPrev={prevSection}
-          onNext={nextSection}
-          isLargeFont={isLargeFont}
-        />
+            <SectionAdvanceControls
+              sections={currentSong.structure}
+              activeIndex={sectionIndex}
+              onPrev={prevSection}
+              onNext={nextSection}
+              isLargeFont={isLargeFont}
+              isStageDark={isStageDark}
+            />
 
-        <SongNavigator
-          songs={songs}
-          currentIndex={songIndex}
-          onSelectSong={goToSong}
-        />
+            <div className="lg:hidden">
+              <SongNavigator
+                songs={songs}
+                currentIndex={songIndex}
+                onSelectSong={goToSong}
+                isStageDark={isStageDark}
+              />
+            </div>
+          </div>
+
+          {/* Right Sticky Run-of-Show Queue Rail (Desktop, 3 cols) */}
+          <aside className="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-20">
+            <div
+              className={`rounded-3xl border p-4 space-y-3 ${
+                isStageDark
+                  ? "bg-[#0D1B35]/90 border-white/10"
+                  : "bg-card border-border/80 shadow-[0_2px_10px_rgba(15,37,74,0.03)]"
+              }`}
+            >
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-2">
+                  <ListMusic
+                    className={`w-4 h-4 ${isStageDark ? "text-blue-200" : "text-[#0F254A]"}`}
+                  />
+                  <span
+                    className={`text-xs font-bold uppercase tracking-[0.14em] ${
+                      isStageDark ? "text-slate-300" : "text-[#0F254A]"
+                    }`}
+                  >
+                    Run of Show
+                  </span>
+                </div>
+                <span
+                  className={`text-[11px] font-mono font-bold tabular-nums ${
+                    isStageDark ? "text-slate-400" : "text-muted-foreground"
+                  }`}
+                >
+                  {songIndex + 1}/{songs.length}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                {songs.map((s, idx) => {
+                  const isCurrent = idx === songIndex
+                  return (
+                    <button
+                      key={s.id || idx}
+                      type="button"
+                      onClick={() => goToSong(idx)}
+                      className={`w-full flex items-center justify-between gap-2.5 p-3 rounded-2xl border text-left transition cursor-pointer ${
+                        isCurrent
+                          ? isStageDark
+                            ? "bg-white text-[#071124] border-white shadow-sm"
+                            : "bg-[#0F254A] text-white border-[#0F254A] shadow-sm"
+                          : isStageDark
+                          ? "bg-white/[0.03] border-white/8 text-slate-200 hover:bg-white/[0.08]"
+                          : "bg-background/70 border-border/70 text-foreground hover:bg-secondary/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-[10px] font-mono font-bold opacity-60 shrink-0">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold truncate">{s.title}</div>
+                          <div className="text-[10px] opacity-65 truncate">
+                            {s.artist}
+                            {s.bpm ? ` · ${s.bpm} BPM` : ""}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`font-mono font-bold text-[11px] px-2 py-0.5 rounded-lg shrink-0 ${
+                          isCurrent
+                            ? isStageDark
+                              ? "bg-[#071124] text-white"
+                              : "bg-white/20 text-white"
+                            : isStageDark
+                            ? "bg-white/10 text-white"
+                            : "bg-[#0F254A] text-white"
+                        }`}
+                      >
+                        {s.assigned_key}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* Compact Keyboard Shortcuts Reference */}
+              <div
+                className={`pt-3 border-t space-y-1.5 text-[10px] ${
+                  isStageDark
+                    ? "border-white/10 text-slate-400"
+                    : "border-border/70 text-muted-foreground"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span>Next / Prev Section</span>
+                  <span className="font-mono font-semibold">Space · ← →</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Toggle Chords</span>
+                  <span className="font-mono font-semibold">C</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Prev / Next Song</span>
+                  <span className="font-mono font-semibold">[ · ]</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
       </main>
 
       {/* Live Chord Sheet Quick View Modal */}
