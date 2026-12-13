@@ -282,15 +282,15 @@ export function DashboardOverview() {
 
   return (
     <div className="space-y-5">
-      {/* Row 1: 8 / 4 Split — RIFF Welcome Mascot Banner + Clean White Next Service Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch pt-2">
-        {/* Left (8 cols): Welcome Greeting Banner with Grounded RIFF Mascot */}
-        <div className="lg:col-span-8 relative rounded-3xl border border-border/70 bg-card px-6 sm:px-8 py-6 min-h-[126px] shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex items-center overflow-visible">
-          <div className="min-w-0 space-y-1.5 pr-28 sm:pr-44">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0F254A] dark:text-white leading-tight">
+      {/* Row 1: 7 / 5 Split — Compact Deep Navy Welcome Card + White Next Service Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Left (7 cols): Deep Navy Welcome Card with Mascot Right Beside the Text */}
+        <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-7 py-5 shadow-sm flex items-center gap-5 sm:gap-6">
+          <div className="min-w-0 space-y-1">
+            <h1 className="text-2xl sm:text-[26px] font-black tracking-tight text-white leading-tight">
               {greeting}, {userName}!
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-blue-100/80">
               It&apos;s good to see you again.
             </p>
           </div>
@@ -298,12 +298,12 @@ export function DashboardOverview() {
           <img
             src="/images/riff-mascot-welcome.png"
             alt="RIFF Mascot welcoming you"
-            className="pointer-events-none select-none absolute right-4 sm:right-8 bottom-0 h-[120px] sm:h-[144px] w-auto object-contain drop-shadow-[0_6px_14px_rgba(15,37,74,0.12)]"
+            className="pointer-events-none select-none h-24 sm:h-28 w-auto object-contain shrink-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.28)]"
           />
         </div>
 
-        {/* Right (4 cols): Crisp White Next Sunday Service & Quick Launch Card */}
-        <div className="lg:col-span-4 rounded-3xl border border-border/70 bg-card p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex flex-col justify-between gap-4">
+        {/* Right (5 cols): Crisp White Next Sunday Service & Quick Launch Card */}
+        <div className="lg:col-span-5 rounded-3xl border border-border/70 bg-card p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
