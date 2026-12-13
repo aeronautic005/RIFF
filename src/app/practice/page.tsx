@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
+import { StatBentoCard } from "@/components/layout/stat-bento-card"
 import { getSetlists, type FullSetlist } from "@/lib/setlists"
 import {
   PRACTICE_TEAM_ROSTER,
@@ -161,69 +162,142 @@ export default function IndividualPracticeHubPage() {
   return (
     <AppShell>
       <div className="space-y-5 pb-8">
-        {/* Clean Typographic Page Header (Lifts Core Practice Tools Above the Fold) */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              {isViewingSelf ? "Practice Hub" : `${viewedMember.name}'s Progress`}
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {isViewingSelf
-                ? "Rehearse this Sunday's songs with chord sheets, tempo training, and readiness check-ins."
-                : `Read-only overview of ${viewedMember.name}'s (${viewedMember.role}) preparation for Sunday.`}
-            </p>
-            <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground flex-wrap tabular-nums">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                <Clock className="w-3.5 h-3.5 text-primary" />
+        {/* Unified Top Header: Deep Navy Hero + Interactive 2x2 Readiness Bento Grid (matches Setlists & Song Library) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch lg:min-h-[308px]">
+          {/* Left: Deep Navy Signature Hero Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
+            <div className="relative space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
+                <Sparkles className="w-3 h-3" />
                 <span>
-                  {setlist ? `${setlist.service_date} · ` : ""}Rehearsal 9:00 AM · Live 1:30 PM
+                  {isViewingSelf
+                    ? `Home Practice Companion${setlist ? ` · ${setlist.service_date}` : ""}`
+                    : `Teammate Progress · ${viewedMember.role}`}
                 </span>
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <strong className="font-semibold text-foreground">{readinessBreakdown.ready}/{songs.length}</strong> ready
-              </span>
-              {readinessBreakdown.needsWork > 0 && (
-                <>
-                  <span className="text-border">·</span>
-                  <span>
-                    <strong className="font-semibold text-foreground">{readinessBreakdown.needsWork}</strong> needs work
+              </div>
+
+              <div className="space-y-1.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  {isViewingSelf ? "Practice Hub" : `${viewedMember.name}'s Progress`}
+                </h1>
+                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
+                  {isViewingSelf
+                    ? "Practice this Sunday's songs with pinned reference tracks, agreed arrangements, and readiness check-ins."
+                    : `Read-only overview of ${viewedMember.name}'s (${viewedMember.role}) preparation for this Sunday's lineup.`}
+                </p>
+              </div>
+
+              {/* Action Controls directly below description */}
+              <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                <div className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white text-[#0F254A] shadow-xs">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F254A]/60 shrink-0">
+                    {isViewingSelf ? "My Role" : "Viewing"}
                   </span>
-                </>
-              )}
+                  <select
+                    aria-label="Select team member role"
+                    value={viewingMemberId}
+                    onChange={(e) => {
+                      setViewingMemberId(e.target.value)
+                      setStatusFilter("all")
+                    }}
+                    className="text-xs font-bold bg-transparent text-[#0F254A] focus:outline-none cursor-pointer"
+                  >
+                    {PRACTICE_TEAM_ROSTER.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.label}
+                        {member.id === currentUser.id ? " (Me)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <Link
+                  href="/practice/readiness"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-semibold text-white transition"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Team Readiness</span>
+                </Link>
+              </div>
             </div>
+
+            {/* Integrated Sunday Schedule & Quick Live Stage Strip inside Hero */}
+            <Link
+              href={setlist ? `/perform/${setlist.id}` : "/setlists"}
+              className="group relative px-4 py-3 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/12 transition flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-200/75">
+                  <Clock className="w-3 h-3 shrink-0" />
+                  <span>Sunday Schedule · Live Stage</span>
+                </div>
+                <div className="text-xs sm:text-sm font-bold text-white truncate">
+                  Rehearsal 9:00 AM · Live Service 1:30 PM
+                </div>
+              </div>
+              <span className="h-9 w-9 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#0F254A] text-white flex items-center justify-center shrink-0 transition">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </Link>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-            <div className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-border bg-card">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
-                {isViewingSelf ? "My Role" : "Viewing"}
-              </span>
-              <select
-                aria-label="Select team member role"
-                value={viewingMemberId}
-                onChange={(e) => {
-                  setViewingMemberId(e.target.value)
-                  setStatusFilter("all")
-                }}
-                className="text-xs font-bold bg-transparent text-primary focus:outline-none cursor-pointer"
-              >
-                {PRACTICE_TEAM_ROSTER.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.label}
-                    {member.id === currentUser.id ? " (Me)" : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <Link
-              href="/practice/readiness"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-            >
-              <Users className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Team Readiness</span>
-            </Link>
+          {/* Right: Unified 2x2 Clickable Readiness Bento Grid */}
+          <div className="grid grid-cols-2 gap-3.5">
+            <StatBentoCard
+              index="01"
+              title="All Songs"
+              sub={`${joyfulCount} Joyful · ${worshipCount} Worship`}
+              value={songs.length}
+              ratioPct={songs.length > 0 ? 100 : 0}
+              isActive={statusFilter === "all"}
+              onClick={() => {
+                setStatusFilter("all")
+                setCategoryTab("all")
+              }}
+            />
+            <StatBentoCard
+              index="02"
+              title="Songs Ready"
+              sub="Locked for Sunday"
+              value={readinessBreakdown.ready}
+              ratioPct={
+                songs.length > 0
+                  ? Math.round((readinessBreakdown.ready / songs.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "ready"}
+              onClick={() => setStatusFilter(statusFilter === "ready" ? "all" : "ready")}
+            />
+            <StatBentoCard
+              index="03"
+              title="Needs Work"
+              sub="Practice transitions"
+              value={readinessBreakdown.needsWork}
+              ratioPct={
+                songs.length > 0
+                  ? Math.round((readinessBreakdown.needsWork / songs.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "needs_work"}
+              onClick={() =>
+                setStatusFilter(statusFilter === "needs_work" ? "all" : "needs_work")
+              }
+            />
+            <StatBentoCard
+              index="04"
+              title="Not Started"
+              sub="Yet to review"
+              value={readinessBreakdown.notStarted}
+              ratioPct={
+                songs.length > 0
+                  ? Math.round((readinessBreakdown.notStarted / songs.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "not_started"}
+              onClick={() =>
+                setStatusFilter(statusFilter === "not_started" ? "all" : "not_started")
+              }
+            />
           </div>
         </div>
 

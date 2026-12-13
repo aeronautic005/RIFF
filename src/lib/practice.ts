@@ -50,7 +50,7 @@ export const PRACTICE_TEAM_ROSTER: PracticeTeamMember[] = [
 ]
 
 // Local mock storage key for offline / unauthenticated practice persistence
-const PRACTICE_STORAGE_KEY = "worshipflow_practice_status_v3"
+const PRACTICE_STORAGE_KEY = "worshipflow_practice_status_v2"
 
 // Pre-seeded practice readiness from church worship team members
 export const DEFAULT_PRACTICE_STATUSES: PracticeStatusRecord[] = [
@@ -135,9 +135,9 @@ export const DEFAULT_PRACTICE_STATUSES: PracticeStatusRecord[] = [
     user_id: "kyle-id",
     user_name: "Kyle",
     instrument: "Drums",
-    setlist_id: "sl-nov22",
-    song_id: "s4",
-    song_title: "Awit ng Pagsamba",
+    setlist_id: "sl-nov15",
+    song_id: "s1",
+    song_title: "Thank God I'm Free",
     status: "ready",
     confidence_rating: 4,
     last_practiced_at: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString(),
@@ -147,9 +147,9 @@ export const DEFAULT_PRACTICE_STATUSES: PracticeStatusRecord[] = [
     user_id: "kyle-id",
     user_name: "Kyle",
     instrument: "Drums",
-    setlist_id: "sl-nov22",
-    song_id: "s9",
-    song_title: "Heart of Worship",
+    setlist_id: "sl-nov15",
+    song_id: "s6",
+    song_title: "Jesus Be The Center",
     status: "needs_work",
     confidence_rating: 3,
     last_practiced_at: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString(),

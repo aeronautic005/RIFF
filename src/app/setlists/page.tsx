@@ -24,6 +24,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { AppShell } from "@/components/layout/app-shell"
+import { StatBentoCard } from "@/components/layout/stat-bento-card"
 import { getSetlists, duplicateSetlist, deleteSetlist, type FullSetlist } from "@/lib/setlists"
 import { showToast } from "@/components/ui/toast"
 import { SetlistStatusBadge } from "@/components/setlist/setlist-status-badge"
@@ -152,58 +153,134 @@ export default function SetlistsPage() {
     [setlists]
   )
   const draftsCount = setlists.length - publishedCount
+  const latestSetlist = setlists[0] || null
 
   return (
     <AppShell>
       <div className="space-y-5">
-        {/* Clean Typographic Page Header (No Hero or 2x2 Bento Bloat) */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Setlists
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Organize Sunday worship lineups, vocal keys, and alternating drum rotations.
-            </p>
-            <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground tabular-nums flex-wrap">
-              <span>
-                <strong className="font-semibold text-foreground">{setlists.length}</strong> total
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <strong className="font-semibold text-foreground">{upcomingCount}</strong> upcoming
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <strong className="font-semibold text-foreground">{publishedCount}</strong> published
-              </span>
-              {draftsCount > 0 && (
-                <>
-                  <span className="text-border">·</span>
-                  <span>
-                    <strong className="font-semibold text-foreground">{draftsCount}</strong> draft
-                  </span>
-                </>
-              )}
+        {/* Creative Asymmetric Hero + Interactive 2x2 Bento Stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch">
+          {/* Left: Deep Navy Signature Command Hero */}
+          <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
+            <div className="relative space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
+                <Calendar className="w-3 h-3" />
+                <span>Weekly Worship Lineups</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  Setlist Archive &amp; Schedules
+                </h1>
+                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
+                  Organize Sunday song flows, vocal keys, and alternating drum rotations in one workspace.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                <Link
+                  href="/setlists/builder"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-white text-[#0F254A] text-xs font-bold hover:bg-blue-50 transition shadow-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Build Setlist</span>
+                </Link>
+
+                <Link
+                  href="/setlists/calendar"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-semibold text-white transition"
+                >
+                  <CalendarDays className="w-3.5 h-3.5" />
+                  <span>Calendar View</span>
+                </Link>
+              </div>
             </div>
+
+            {/* Latest Scheduled Service Strip */}
+            {latestSetlist && (
+              <Link
+                href={`/setlists/${latestSetlist.id}`}
+                className="relative group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/8 border border-white/12 hover:bg-white/14 transition"
+              >
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200/70 block">
+                    Latest Lineup
+                  </span>
+                  <span className="text-xs sm:text-sm font-bold text-white truncate block">
+                    {latestSetlist.service_date} · {latestSetlist.song_leader_name || "Leader"} ·{" "}
+                    {latestSetlist.songs?.length || 0} songs
+                  </span>
+                </div>
+                <span className="h-8 w-8 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#0F254A] flex items-center justify-center text-white transition shrink-0">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </Link>
+            )}
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-            <Link
-              href="/setlists/calendar"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-            >
-              <CalendarDays className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Calendar View</span>
-            </Link>
-
-            <Link
-              href="/setlists/builder"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Build Setlist</span>
-            </Link>
+          {/* Right: Interactive 2x2 Clickable Stat Bento Grid */}
+          {/* Right: 2x2 Unified Sculpted Stat Bento Grid */}
+          <div className="grid grid-cols-2 gap-3.5">
+            <StatBentoCard
+              index="01"
+              title="Total Setlists"
+              sub="All recorded Sundays"
+              value={setlists.length}
+              ratioPct={setlists.length > 0 ? 100 : 0}
+              isActive={statusFilter === "all" && timeFilter === "all"}
+              onClick={() => {
+                setStatusFilter("all")
+                setTimeFilter("all")
+              }}
+            />
+            <StatBentoCard
+              index="02"
+              title="Upcoming"
+              sub="Scheduled ahead"
+              value={upcomingCount}
+              ratioPct={
+                setlists.length > 0
+                  ? Math.round((upcomingCount / setlists.length) * 100)
+                  : 0
+              }
+              isActive={timeFilter === "upcoming"}
+              onClick={() => {
+                setStatusFilter("all")
+                setTimeFilter("upcoming")
+              }}
+            />
+            <StatBentoCard
+              index="03"
+              title="Published"
+              sub="Shared with team"
+              value={publishedCount}
+              ratioPct={
+                setlists.length > 0
+                  ? Math.round((publishedCount / setlists.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "published"}
+              onClick={() => {
+                setStatusFilter("published")
+                setTimeFilter("all")
+              }}
+            />
+            <StatBentoCard
+              index="04"
+              title="Drafts"
+              sub="In preparation"
+              value={draftsCount}
+              ratioPct={
+                setlists.length > 0
+                  ? Math.round((draftsCount / setlists.length) * 100)
+                  : 0
+              }
+              isActive={statusFilter === "draft"}
+              onClick={() => {
+                setStatusFilter("draft")
+                setTimeFilter("all")
+              }}
+            />
           </div>
         </div>
 

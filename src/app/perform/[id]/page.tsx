@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { useParams, useSearchParams } from "next/navigation"
+import { useParams } from "next/navigation"
 import Link from "next/link"
 import { getSetlistById, type FullSetlist } from "@/lib/setlists"
 import {
@@ -34,9 +34,7 @@ import {
 
 export default function LivePerformancePage() {
   const params = useParams()
-  const searchParams = useSearchParams()
   const setlistId = params.id as string
-  const initialView = searchParams.get("view")
 
   const [setlist, setSetlist] = useState<FullSetlist | null>(null)
   const [loading, setLoading] = useState(true)
@@ -45,8 +43,8 @@ export default function LivePerformancePage() {
   const [isController, setIsController] = useState(false)
   const [lastSyncFrom, setLastSyncFrom] = useState<string | null>(null)
   const [isStageDark, setIsStageDark] = useState(true) // Defaults to pure dark for live stage
-  const [isLargeFont, setIsLargeFont] = useState(initialView === "cues")
-  const [showChordsModal, setShowChordsModal] = useState(initialView === "chords")
+  const [isLargeFont, setIsLargeFont] = useState(false)
+  const [showChordsModal, setShowChordsModal] = useState(false)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [completedSession, setCompletedSession] = useState<PerformanceSessionLog | null>(null)

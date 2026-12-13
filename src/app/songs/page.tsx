@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
+import { StatBentoCard } from "@/components/layout/stat-bento-card"
 import { getSongs } from "@/lib/songs"
 import { getSongPlayStats, type SongPlayStat } from "@/lib/analytics"
 import { SongStudioInspector } from "@/components/songs/song-studio-inspector"
@@ -101,139 +102,153 @@ export default function SongsPage() {
   return (
     <AppShell>
       <div className="space-y-5 pb-8">
-        {/* Clean Typographic Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-              Song Library
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Browse original keys, tempos, chord sheets, and arrangement blueprints.
-            </p>
-            <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground tabular-nums flex-wrap">
-              <span>
-                <strong className="font-semibold text-foreground">{songs.length}</strong> songs
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <strong className="font-semibold text-foreground">{joyfulCount}</strong> joyful
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <strong className="font-semibold text-foreground">{worshipCount}</strong> worship
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <strong className="font-semibold text-foreground">{availableKeys.length}</strong> keys
-              </span>
+        {/* Asymmetric Deep Navy Catalog Hero + Interactive 2x2 Bento Stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-4 items-stretch lg:min-h-[308px]">
+          {/* Left: Deep Navy Signature Catalog Hero with Integrated Search */}
+          <div className="relative overflow-hidden rounded-3xl bg-[#0F254A] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sm">
+            <div className="relative space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
+                <Music className="w-3 h-3" />
+                <span>Master Song Catalog</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  Song Library
+                </h1>
+                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
+                  Browse original keys, BPM tempos, transposable chord sheets, and arrangement blueprints.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                <Link
+                  href="/songs/new"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-white text-[#0F254A] text-xs font-bold hover:bg-blue-50 transition shadow-xs"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add New Song</span>
+                </Link>
+
+                <Link
+                  href="/analytics/songs"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-semibold text-white transition"
+                >
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  <span>Analytics</span>
+                </Link>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-            <Link
-              href="/analytics/songs"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
-            >
-              <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>Analytics</span>
-            </Link>
-
-            <Link
-              href="/songs/new"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add New Song</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Single Unified Search, Category & Key Filter Toolbar */}
-        <div className="rounded-2xl border border-border bg-card p-3.5 space-y-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            {/* Integrated Search Bar inside Hero (matched height & radius to Setlists strip) */}
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-200/70" />
               <input
                 type="text"
                 placeholder="Search song title, artist, or language..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full h-9 pl-9 pr-9 rounded-xl border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full h-[60px] pl-11 pr-10 rounded-2xl bg-white/8 border border-white/12 text-xs sm:text-sm text-white placeholder:text-blue-200/65 focus:outline-none focus:bg-white/14 focus:border-white/30 transition"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-blue-200 hover:text-white cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-
-            {/* Category Segmented Filter */}
-            <div className="inline-flex items-center rounded-xl border border-border bg-background p-0.5 text-xs shrink-0 self-start sm:self-auto">
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "joyful", label: "Joyful" },
-                  { id: "worship", label: "Worship" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(tab.id)}
-                  className={`px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                    selectedCategory === tab.id
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-border/70">
-            {/* Key Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          {/* Right: 2x2 Unified Sculpted Stat Bento Grid */}
+          <div className="grid grid-cols-2 gap-3.5">
+            <StatBentoCard
+              index="01"
+              title="All Songs"
+              sub="Complete repertoire"
+              value={songs.length}
+              ratioPct={songs.length > 0 ? 100 : 0}
+              isActive={selectedCategory === "all" && selectedKey === "all"}
+              onClick={() => {
+                setSelectedCategory("all")
+                setSelectedKey("all")
+              }}
+            />
+            <StatBentoCard
+              index="02"
+              title="Joyful Praise"
+              sub="Upbeat openers"
+              value={joyfulCount}
+              ratioPct={
+                songs.length > 0 ? Math.round((joyfulCount / songs.length) * 100) : 0
+              }
+              isActive={selectedCategory === "joyful"}
+              onClick={() => setSelectedCategory("joyful")}
+            />
+            <StatBentoCard
+              index="03"
+              title="Worship Flow"
+              sub="Adoration & prayer"
+              value={worshipCount}
+              ratioPct={
+                songs.length > 0 ? Math.round((worshipCount / songs.length) * 100) : 0
+              }
+              isActive={selectedCategory === "worship"}
+              onClick={() => setSelectedCategory("worship")}
+            />
+            <StatBentoCard
+              index="04"
+              title="Musical Keys"
+              sub={selectedKey === "all" ? "Across catalog" : "Click to clear key"}
+              value={availableKeys.length}
+              ratioPct={Math.round((availableKeys.length / 12) * 100)}
+              statusLabel={selectedKey !== "all" ? `Key ${selectedKey}` : undefined}
+              isActive={selectedKey !== "all"}
+              onClick={() => setSelectedKey("all")}
+            />
+          </div>
+        </div>
+
+        {/* Floating Key Filter Strip + Grid / List Toggle */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          {/* Interactive Key Filter Chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <button
+              type="button"
+              onClick={() => setSelectedKey("all")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 cursor-pointer ${
+                selectedKey === "all"
+                  ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              All Keys
+            </button>
+
+            {availableKeys.map((k) => (
               <button
+                key={k}
                 type="button"
-                onClick={() => setSelectedKey("all")}
-                className={`px-3 py-1 rounded-full text-xs font-semibold border transition shrink-0 cursor-pointer ${
-                  selectedKey === "all"
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background border-border text-muted-foreground hover:text-foreground"
+                onClick={() => setSelectedKey(selectedKey === k ? "all" : k)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition shrink-0 cursor-pointer ${
+                  selectedKey === k
+                    ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                    : "bg-card border-border text-foreground hover:bg-secondary"
                 }`}
               >
-                All Keys
+                {k}
               </button>
-
-              {availableKeys.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setSelectedKey(selectedKey === k ? "all" : k)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold border transition shrink-0 cursor-pointer ${
-                    selectedKey === k
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background border-border text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  {k}
-                </button>
-              ))}
-            </div>
-
-            {/* Results Count */}
-            <span className="text-[11px] font-medium text-muted-foreground shrink-0 tabular-nums">
-              Showing <strong className="text-foreground">{filteredSongs.length}</strong> of{" "}
-              {songs.length} songs
-            </span>
+            ))}
           </div>
+
+          {/* Results Count */}
+          <span className="text-xs font-medium text-muted-foreground shrink-0">
+            Showing <strong className="text-foreground">{filteredSongs.length}</strong> of{" "}
+            {songs.length} songs
+          </span>
         </div>
 
         {/* Songs Display */}
