@@ -116,9 +116,6 @@ export default function SongsPage() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                   Song Library
                 </h1>
-                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
-                  Browse original keys, BPM tempos, transposable chord sheets, and arrangement blueprints.
-                </p>
               </div>
 
               <div className="flex items-center gap-2.5 flex-wrap pt-1">

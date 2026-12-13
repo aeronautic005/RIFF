@@ -172,9 +172,6 @@ export default function SetlistsPage() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                   Setlist Archive &amp; Schedules
                 </h1>
-                <p className="text-xs sm:text-sm text-blue-100/75 max-w-md leading-relaxed">
-                  Organize Sunday song flows, vocal keys, and alternating drum rotations in one workspace.
-                </p>
               </div>
 
               <div className="flex items-center gap-2.5 flex-wrap pt-1">

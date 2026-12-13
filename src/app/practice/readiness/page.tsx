@@ -180,9 +180,6 @@ export default function TeamReadinessDashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               Team Readiness
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Track Sunday rehearsal check-ins and see which songs need focus before morning soundcheck.
-            </p>
           </div>
 
           <div className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-card border border-border shadow-2xs shrink-0 self-start sm:self-auto">

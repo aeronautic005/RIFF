@@ -291,9 +291,6 @@ export function DashboardOverview() {
           <h1 className="text-2xl font-bold tracking-tight text-primary mt-0.5">
             Here&apos;s your worship overview
           </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            Stay on track with your upcoming services, repertoire, and team readiness.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
