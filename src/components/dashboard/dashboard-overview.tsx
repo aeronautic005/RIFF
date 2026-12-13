@@ -21,6 +21,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ListMusic,
+  LayoutDashboard,
   Mic2,
   Music,
   Plus,
@@ -285,8 +286,13 @@ export function DashboardOverview() {
       {/* Row 1: 7 / 5 Split — Compact Deep Navy Welcome Card + White Next Service Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left (7 cols): Deep Navy Welcome Card with Enlarged RIFF Mascot */}
-        <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-8 py-5 shadow-sm flex items-center justify-between gap-4 sm:gap-6 overflow-visible">
-          <div className="min-w-0 space-y-3">
+        <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-8 py-6 shadow-sm flex items-center justify-between gap-4 sm:gap-6 overflow-visible">
+          <div className="min-w-0 space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold text-white">
+              <LayoutDashboard className="w-3 h-3" />
+              <span>Dashboard · Worship Overview</span>
+            </span>
+
             <div className="space-y-1">
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
                 {greeting}, {userName}!
@@ -294,33 +300,6 @@ export function DashboardOverview() {
               <p className="text-xs sm:text-sm text-blue-100/80">
                 It&apos;s good to see you again.
               </p>
-            </div>
-
-            {/* Compact Live Service Summary Pills */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                href={activeSetlist ? `/setlists/${activeSetlist.id}` : "/setlists"}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-[11px] font-semibold text-white transition-colors"
-              >
-                <Music className="w-3 h-3 text-blue-200" />
-                <span>
-                  {upcomingSongs.length} {upcomingSongs.length === 1 ? "song" : "songs"} queued
-                </span>
-              </Link>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100">
-                <Mic2 className="w-3 h-3 text-blue-200" />
-                <span>Lead: {activeSetlist?.song_leader_name || "France"}</span>
-              </span>
-
-              <Link
-                href="/practice"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/18 border border-white/15 text-[11px] font-semibold text-white transition-colors"
-              >
-                <CheckCircle2 className="w-3 h-3 text-emerald-300" />
-                <span>Practice Hub</span>
-                <ArrowUpRight className="w-3 h-3 opacity-75" />
-              </Link>
             </div>
           </div>
 
