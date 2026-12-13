@@ -7,7 +7,6 @@ import { AppShell } from "@/components/layout/app-shell"
 import { getSetlistById, type FullSetlist } from "@/lib/setlists"
 import { PracticeCheckinBadge } from "@/components/practice/practice-checkin-badge"
 import { getTeamReadinessForSetlist, type PracticeStatusRecord } from "@/lib/practice"
-import { RehearsalBriefingModal } from "@/components/ai/rehearsal-briefing-modal"
 import { ShareSetlistButton } from "@/components/setlist/share-setlist-button"
 import {
   ArrowLeft,
@@ -15,7 +14,6 @@ import {
   Calendar,
   ExternalLink,
   Loader2,
-  Sparkles,
   Music2,
   Sliders,
 } from "lucide-react"
@@ -50,7 +48,6 @@ export default function SetlistDetailPage() {
   const [setlist, setSetlist] = useState<FullSetlist | null>(null)
   const [loading, setLoading] = useState(true)
   const [teamStatuses, setTeamStatuses] = useState<PracticeStatusRecord[]>([])
-  const [showBriefingModal, setShowBriefingModal] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -258,15 +255,6 @@ export default function SetlistDetailPage() {
 
           <div className="flex items-center gap-2 flex-wrap">
             <ShareSetlistButton setlist={setlist} />
-
-            <button
-              type="button"
-              onClick={() => setShowBriefingModal(true)}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-border bg-card text-primary text-xs font-semibold hover:bg-secondary transition-colors cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>9AM Briefing</span>
-            </button>
           </div>
         </div>
 
@@ -428,23 +416,6 @@ export default function SetlistDetailPage() {
             </section>
           )}
         </div>
-
-        {/* Sunday 9AM Rehearsal Briefing Modal */}
-        <RehearsalBriefingModal
-          isOpen={showBriefingModal}
-          onClose={() => setShowBriefingModal(false)}
-          serviceDate={setlist.service_date}
-          songLeaderName={setlist.song_leader_name || "Leader"}
-          drummerName={setlist.drummer_name || undefined}
-          backupSingerName={setlist.backup_singer_name || undefined}
-          songs={allSongs.map((s) => ({
-            title: s.title,
-            key: s.assigned_key,
-            category: s.category,
-            bpm: s.bpm,
-          }))}
-          leaderNotes={setlist.notes || undefined}
-        />
       </div>
     </AppShell>
   )
