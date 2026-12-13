@@ -156,14 +156,15 @@ export function PracticeTempoTrainer({
   }
 
   return (
-    <div className="rounded-3xl bg-[#0F254A] text-white border border-[#1B3766] p-6 shadow-sm space-y-5">
+    <div className="rounded-3xl bg-card text-foreground border border-border/80 p-6 shadow-[0_2px_12px_rgba(15,37,74,0.04)] space-y-5">
       {/* ROW 1: Clean Title Header + 4/4 Visual Beat Pads & Audio Mute */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
-            Practice Tempo Trainer
+          <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F254A]/70 dark:text-slate-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0F254A] dark:bg-blue-400" />
+            <span>Practice Tempo Trainer</span>
           </div>
-          <div className="text-sm font-extrabold text-white truncate mt-0.5">
+          <div className="text-base font-extrabold text-[#0F254A] dark:text-white truncate mt-0.5">
             {songTitle}
           </div>
         </div>
@@ -179,9 +180,9 @@ export function PracticeTempoTrainer({
                   className={`h-9 w-9 rounded-xl border flex items-center justify-center text-xs font-black transition-all duration-75 ${
                     isLit
                       ? b === 0
-                        ? "bg-emerald-400 border-emerald-300 text-[#0F254A] scale-105 shadow-[0_0_16px_rgba(52,211,153,0.55)]"
-                        : "bg-white border-white text-[#0F254A] scale-105 shadow-[0_0_12px_rgba(255,255,255,0.4)]"
-                      : "bg-white/[0.06] border-white/12 text-blue-200/60"
+                        ? "bg-emerald-500 border-emerald-500 text-white scale-105 shadow-[0_4px_12px_rgba(16,185,129,0.35)]"
+                        : "bg-[#0F254A] border-[#0F254A] text-white scale-105 shadow-[0_4px_12px_rgba(15,37,74,0.28)]"
+                      : "bg-background border-border/80 text-muted-foreground"
                   }`}
                 >
                   {b + 1}
@@ -197,8 +198,8 @@ export function PracticeTempoTrainer({
             title={isMuted ? "Visual pulse only" : "Audible click active"}
             className={`h-9 w-9 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer ${
               isMuted
-                ? "bg-white/[0.04] border-white/10 text-blue-200/50 hover:text-white"
-                : "bg-white/10 border-white/15 text-white hover:bg-white/18"
+                ? "bg-background border-border/70 text-muted-foreground hover:text-[#0F254A]"
+                : "bg-background border-border/80 text-[#0F254A] dark:text-white hover:bg-secondary"
             }`}
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -207,17 +208,23 @@ export function PracticeTempoTrainer({
       </div>
 
       {/* ROW 2: Primary Metronome Deck (Play + Readout Left | Enlarged Steady +/- Stepper Right) */}
-      <div className="rounded-2xl bg-white/[0.06] border border-white/12 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div
+        className={`rounded-2xl border p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
+          isPlaying
+            ? "bg-[#EFF4FA]/75 dark:bg-white/5 border-[#0F254A]/25"
+            : "bg-background/75 border-border/80"
+        }`}
+      >
         {/* Left: Play/Stop + Steady BPM Readout */}
         <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
             aria-label={isPlaying ? "Stop practice metronome" : "Start practice metronome"}
-            className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 transition cursor-pointer shadow-sm ${
+            className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 transition cursor-pointer shadow-xs ${
               isPlaying
-                ? "bg-white text-[#0F254A]"
-                : "bg-white/12 hover:bg-white/22 text-white border border-white/15"
+                ? "bg-[#0F254A] text-white ring-4 ring-[#0F254A]/15"
+                : "bg-[#0F254A] hover:opacity-90 text-white"
             }`}
           >
             {isPlaying ? (
@@ -228,23 +235,23 @@ export function PracticeTempoTrainer({
           </button>
 
           <div className="leading-tight">
-            <div className="text-2xl sm:text-3xl font-black tracking-tight text-white tabular-nums">
-              {targetBpm} <span className="text-sm font-bold text-blue-200/80">BPM</span>
+            <div className="text-2xl sm:text-3xl font-black tracking-tight text-[#0F254A] dark:text-white tabular-nums">
+              {targetBpm} <span className="text-sm font-bold text-muted-foreground">BPM</span>
             </div>
-            <div className="text-[11px] font-semibold text-blue-200/75 mt-1">
+            <div className="text-[11px] font-semibold text-muted-foreground mt-1">
               {isModified ? `Custom speed · Orig ${nominalBpm} BPM` : "Original song tempo"}
             </div>
           </div>
         </div>
 
         {/* Right: Enlarged, Fixed-Geometry (-5 / - / Orig / + / +5) Stepper */}
-        <div className="inline-flex items-center justify-between md:justify-end gap-1.5 rounded-full bg-[#0A1A36]/75 border border-white/12 p-1.5 self-start md:self-auto">
+        <div className="inline-flex items-center justify-between md:justify-end gap-1.5 rounded-full bg-card border border-border/80 p-1.5 shadow-2xs self-start md:self-auto">
           <button
             type="button"
             onClick={() => adjustBpm(-5)}
             aria-label="Decrease BPM by 5"
             title="-5 BPM"
-            className="h-9 px-3 rounded-full text-xs font-extrabold text-blue-100/85 hover:text-white hover:bg-white/12 transition cursor-pointer"
+            className="h-9 px-3 rounded-full text-xs font-extrabold text-[#0F254A] dark:text-slate-200 hover:bg-secondary transition cursor-pointer"
           >
             -5
           </button>
@@ -254,7 +261,7 @@ export function PracticeTempoTrainer({
             onClick={() => adjustBpm(-1)}
             aria-label="Decrease BPM by 1"
             title="-1 BPM"
-            className="h-9 w-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-full bg-[#EFF4FA] dark:bg-white/10 hover:bg-[#0F254A] text-[#0F254A] dark:text-white hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -268,8 +275,8 @@ export function PracticeTempoTrainer({
             title={isModified ? `Reset to ${nominalBpm} BPM` : "At original tempo"}
             className={`h-9 w-[74px] rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition shrink-0 ${
               isModified
-                ? "bg-white text-[#0F254A] hover:bg-blue-50 cursor-pointer shadow-2xs"
-                : "bg-white/8 text-blue-200/60 cursor-default"
+                ? "bg-[#0F254A] text-white hover:opacity-90 cursor-pointer shadow-2xs"
+                : "bg-secondary/70 text-muted-foreground cursor-default"
             }`}
           >
             <RotateCcw className="w-3 h-3 shrink-0" />
@@ -281,7 +288,7 @@ export function PracticeTempoTrainer({
             onClick={() => adjustBpm(1)}
             aria-label="Increase BPM by 1"
             title="+1 BPM"
-            className="h-9 w-9 rounded-full bg-white/12 hover:bg-white/22 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+            className="h-9 w-9 rounded-full bg-[#EFF4FA] dark:bg-white/10 hover:bg-[#0F254A] text-[#0F254A] dark:text-white hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -291,7 +298,7 @@ export function PracticeTempoTrainer({
             onClick={() => adjustBpm(5)}
             aria-label="Increase BPM by 5"
             title="+5 BPM"
-            className="h-9 px-3 rounded-full text-xs font-extrabold text-blue-100/85 hover:text-white hover:bg-white/12 transition cursor-pointer"
+            className="h-9 px-3 rounded-full text-xs font-extrabold text-[#0F254A] dark:text-slate-200 hover:bg-secondary transition cursor-pointer"
           >
             +5
           </button>
@@ -300,10 +307,13 @@ export function PracticeTempoTrainer({
 
       {/* ROW 3: Interactive Section Drill Checklist */}
       {sectionList.length > 0 && (
-        <div className="pt-1 space-y-3">
+        <div className="pt-4 border-t border-border/70 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/75">
-              Section Drill Checklist · {masteredCount}/{sectionList.length} Nailed
+            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Section Drill Checklist ·{" "}
+              <span className="text-[#0F254A] dark:text-white">
+                {masteredCount}/{sectionList.length} Nailed
+              </span>
             </span>
             <button
               type="button"
@@ -311,8 +321,8 @@ export function PracticeTempoTrainer({
               onClick={resetSectionMastery}
               className={`inline-flex items-center gap-1 text-[11px] font-bold transition ${
                 masteredCount > 0
-                  ? "text-blue-100 hover:text-white cursor-pointer"
-                  : "text-blue-200/30 cursor-default"
+                  ? "text-[#0F254A] dark:text-slate-200 hover:opacity-75 cursor-pointer"
+                  : "text-muted-foreground/40 cursor-default"
               }`}
             >
               <RotateCcw className="w-3 h-3" />
@@ -331,22 +341,22 @@ export function PracticeTempoTrainer({
                   onClick={() => toggleSectionMastery(key)}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
                     isDone
-                      ? "bg-emerald-500/20 border-emerald-400/45 text-emerald-200"
-                      : "bg-white/[0.06] border-white/12 text-blue-100/85 hover:bg-white/[0.12]"
+                      ? "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-200"
+                      : "bg-background border-border/80 text-foreground hover:border-[#0F254A]/40 hover:bg-[#EFF4FA]/60"
                   }`}
                 >
                   <span
                     className={`h-4 w-4 rounded-md flex items-center justify-center text-[10px] transition ${
                       isDone
-                        ? "bg-emerald-400 text-[#0F254A]"
-                        : "bg-white/10 text-blue-200/70"
+                        ? "bg-emerald-500 text-white"
+                        : "bg-secondary text-[#0F254A] dark:text-slate-200"
                     }`}
                   >
                     {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : idx + 1}
                   </span>
                   <span>{sec.name}</span>
                   {sec.repeats && sec.repeats > 1 && (
-                    <span className="text-[10px] opacity-75">×{sec.repeats}</span>
+                    <span className="text-[10px] text-muted-foreground">×{sec.repeats}</span>
                   )}
                 </button>
               )
