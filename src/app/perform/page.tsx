@@ -21,11 +21,14 @@ import {
   ExternalLink,
 } from "lucide-react"
 
+type StageViewMode = "full" | "chords" | "cues"
+
 export default function PerformEntryPage() {
   const [setlists, setSetlists] = useState<FullSetlist[]>([])
   const [loading, setLoading] = useState(true)
   const [todayStr, setTodayStr] = useState("")
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [stageView, setStageView] = useState<StageViewMode>("full")
 
   useEffect(() => {
     setTodayStr(new Date().toISOString().split("T")[0])
@@ -101,20 +104,48 @@ export default function PerformEntryPage() {
             </div>
           </div>
 
-          {/* Clean Pre-Stage Readiness Badges */}
+          {/* Clean Pre-Stage Readiness Badges + Segmented Stage View Selector */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground">
               <Wifi className="w-3.5 h-3.5 text-primary" />
               <span>Realtime Band Sync</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground">
               <Smartphone className="w-3.5 h-3.5 text-primary" />
               <span>Screen Wake Lock</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border text-[11px] font-semibold text-foreground">
               <Moon className="w-3.5 h-3.5 text-primary" />
               <span>Stage Dark Mode</span>
             </span>
+
+            {/* Compact Segmented Role/View Selector */}
+            <div
+              role="group"
+              aria-label="Stage launch layout mode"
+              className="inline-flex items-center rounded-full border border-border bg-card p-0.5 text-[11px]"
+            >
+              {(
+                [
+                  { id: "full", label: "Full Band" },
+                  { id: "chords", label: "Chord Chart" },
+                  { id: "cues", label: "Drums / Cue View" },
+                ] as const
+              ).map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setStageView(mode.id)}
+                  className={`px-3 py-1 rounded-full font-semibold transition cursor-pointer ${
+                    stageView === mode.id
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -208,7 +239,11 @@ export default function PerformEntryPage() {
               {/* Stage Launch Actions */}
               <div className="relative space-y-2.5 pt-2">
                 <Link
-                  href={`/perform/${activeSetlist.id}`}
+                  href={
+                    stageView === "full"
+                      ? `/perform/${activeSetlist.id}`
+                      : `/perform/${activeSetlist.id}?view=${stageView}`
+                  }
                   className="group w-full inline-flex items-center justify-center gap-2.5 h-12 px-6 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold shadow-lg shadow-red-950/30 transition"
                 >
                   <Play className="w-4 h-4 fill-current" />

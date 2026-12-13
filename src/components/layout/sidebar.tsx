@@ -36,7 +36,7 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    title: "Main Menu",
+    title: "WORSHIP",
     items: [
       { label: "Dashboard", href: "/", icon: LayoutDashboard },
       { label: "Setlists", href: "/setlists", icon: CalendarDays },
@@ -46,14 +46,14 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "Planning & AI",
+    title: "PLANNING & PREP",
     items: [
       { label: "Schedule Calendar", href: "/setlists/calendar", icon: Calendar },
       { label: "Team Readiness", href: "/practice/readiness", icon: ClipboardCheck },
     ],
   },
   {
-    title: "Analytics & Team",
+    title: "INSIGHTS & TEAM",
     items: [
       { label: "Song Analytics", href: "/analytics/songs", icon: BarChart3 },
       { label: "Leader Keys", href: "/analytics/leaders", icon: Mic2 },
@@ -61,7 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "Settings",
+    title: "SYSTEM",
     items: [
       { label: "System Settings", href: "/settings", icon: Settings },
       { label: "Profile", href: "/profile", icon: User },
@@ -173,26 +173,29 @@ export function Sidebar({ isOpenMobile = false, onCloseMobile }: SidebarProps) {
         )}
       </div>
 
-      {/* Categorized Navigation (Clean Pill Highlight + Minimal Partition Lines) */}
+      {/* Categorized Navigation (Quiet Uppercase Section Headers + Generous Group Separation) */}
       <nav
         aria-label="Main Sidebar Navigation"
         className={cn(
-          "flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-3",
-          collapsed ? "px-2.5" : "px-3"
+          "flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-4",
+          collapsed ? "px-2.5 space-y-5" : "px-3 space-y-5"
         )}
       >
         {NAV_GROUPS.map((group, groupIdx) => (
           <div key={group.title}>
-            {groupIdx > 0 && (
-              <div
-                aria-hidden="true"
-                className={cn(
-                  "border-t border-slate-200/80 dark:border-border/70",
-                  collapsed ? "mx-1.5 my-3" : "mx-3 my-3.5"
-                )}
-              />
+            {!collapsed ? (
+              <div className="px-3.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                {group.title}
+              </div>
+            ) : (
+              groupIdx > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="border-t border-slate-200/80 dark:border-border/70 mx-1.5 mb-3"
+                />
+              )
             )}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon
                 const active = isRouteActive(item.href)
