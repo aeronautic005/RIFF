@@ -283,10 +283,10 @@ export function DashboardOverview() {
 
   return (
     <div className="space-y-5">
-      {/* Row 1: 7 / 5 Split — Compact Deep Navy Welcome Card + White Next Service Card */}
+      {/* Row 1: 8 / 4 Split — Deep Navy Welcome Card + White Next Service Card (Aligned with 8/4 grid below) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left (7 cols): Deep Navy Welcome Card with Enlarged RIFF Mascot */}
-        <div className="lg:col-span-7 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-8 py-6 shadow-sm flex items-center justify-between gap-4 sm:gap-6 overflow-visible">
+        {/* Left (8 cols): Deep Navy Welcome Card with Enlarged RIFF Mascot */}
+        <div className="lg:col-span-8 rounded-3xl bg-[#0F254A] text-white px-6 sm:px-8 py-6 shadow-sm flex items-center justify-between gap-4 sm:gap-6 overflow-visible">
           <div className="min-w-0 space-y-2.5">
             <div className="space-y-1">
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
@@ -310,8 +310,8 @@ export function DashboardOverview() {
           />
         </div>
 
-        {/* Right (5 cols): Crisp White Next Sunday Service & Quick Launch Card */}
-        <div className="lg:col-span-5 rounded-3xl border border-border/70 bg-card p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex flex-col justify-between gap-4">
+        {/* Right (4 cols): Crisp White Next Sunday Service & Quick Launch Card */}
+        <div className="lg:col-span-4 rounded-3xl border border-border/70 bg-card p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
@@ -437,11 +437,15 @@ export function DashboardOverview() {
               <div className="text-2xl font-bold text-primary leading-none tracking-tight tabular-nums">
                 {loading ? "—" : data.setlists.length}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2">
+              <p className="text-[11px] text-muted-foreground mt-2 whitespace-nowrap">
                 <span className="font-semibold text-primary">
                   {data.publishedSetlists} published
+                </span>
+                {" · "}
+                <span className="font-semibold text-primary">
+                  {Math.max(0, data.setlists.length - data.publishedSetlists)}
                 </span>{" "}
-                • 9:00 AM reh.
+                draft
               </p>
             </div>
             <BarcodeMeter
@@ -484,25 +488,9 @@ export function DashboardOverview() {
         </Link>
       </div>
 
-      {/* Row 3: Middle Analytics Row (8 cols Activity Chart + 4 cols Status Donut) */}
+      {/* Row 3: Primary Sunday Workspace (8 cols Service Lineup & Flow + 4 cols Sunday Duty & Activity) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-8">
-          <SongActivityChart songStats={data.songStats} loading={loading} />
-        </div>
-        <div className="lg:col-span-4">
-          <ReadinessDonutCard
-            readyCount={data.readyCount}
-            needsWorkCount={data.needsWorkCount}
-            notStartedCount={data.notStartedCount}
-            readinessPct={data.readinessPct}
-            loading={loading}
-          />
-        </div>
-      </div>
-
-      {/* Row 4: Bottom Asymmetric Grid (8 cols Service Lineup Timeline + 4 cols Duty & Activity) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left (8 cols): Service Lineup & Flow (Tasker Project Timeline style) */}
+        {/* Left (8 cols): Service Lineup & Flow */}
         <div className="lg:col-span-8 rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex flex-col justify-between">
           <div>
             {/* Card Header */}
@@ -612,8 +600,7 @@ export function DashboardOverview() {
                             .join(" → ")
                         : `${song.category} arrangement`
 
-                    // Subtle visual timeline stagger matching Tasker's Project Timeline pills
-                    const leftOffsetPct = idx === 0 ? 0 : idx === 1 ? 10 : 18
+                    const leftOffsetPct = idx === 0 ? 0 : idx === 1 ? 8 : 16
 
                     return (
                       <Link
@@ -657,7 +644,6 @@ export function DashboardOverview() {
                               className="inline-flex items-center gap-2.5 max-w-full rounded-full border border-border/80 bg-background px-3 py-1.5 shadow-2xs group-hover:border-primary/30 transition-colors"
                               style={{ marginLeft: `${leftOffsetPct}%` }}
                             >
-                              {/* Overlapping ready-musician avatars */}
                               {readyMembers.length > 0 && (
                                 <div className="hidden sm:flex -space-x-1.5 shrink-0">
                                   {readyMembers.map((m) => (
@@ -716,9 +702,9 @@ export function DashboardOverview() {
 
         {/* Right (4 cols): Stacked Sunday Duty + Recent Activity */}
         <div className="lg:col-span-4 flex flex-col gap-4">
-          {/* Top Card: Sunday Duty (Tasker Upcoming Tasks style) */}
+          {/* Top Card: Sunday Duty */}
           <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex-1">
-            <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center justify-between gap-2 mb-3.5">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-primary" strokeWidth={2} />
                 <h2 className="text-sm font-bold text-primary">Sunday Duty</h2>
@@ -731,7 +717,7 @@ export function DashboardOverview() {
               </Link>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {sundayDutySlots.map((slot) => (
                 <Link
                   key={slot.name + slot.role}
@@ -739,12 +725,11 @@ export function DashboardOverview() {
                   className="group flex items-center justify-between gap-3 py-1.5 rounded-xl hover:bg-secondary/40 px-1.5 -mx-1.5 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    {/* Left Compact Slot Label (mirrors Oct 12 / Mon column) */}
-                    <div className="w-12 shrink-0 leading-tight">
-                      <div className="text-[11px] font-bold text-primary">
+                    <div className="w-16 shrink-0 leading-tight">
+                      <div className="text-[11px] font-bold text-primary whitespace-nowrap">
                         {slot.dayLabel}
                       </div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-[10px] text-muted-foreground whitespace-nowrap">
                         {slot.subLabel}
                       </div>
                     </div>
@@ -763,7 +748,7 @@ export function DashboardOverview() {
                     </div>
                   </div>
 
-                  <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-[#EFF4FA] dark:bg-white/10 text-[#0F254A] dark:text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                     {getInitials(slot.name)}
                   </span>
                 </Link>
@@ -771,9 +756,9 @@ export function DashboardOverview() {
             </div>
           </div>
 
-          {/* Bottom Card: Recent Activity (Tasker Recent Activity style) */}
+          {/* Bottom Card: Recent Activity */}
           <div className="rounded-2xl border border-border/70 bg-card p-5 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex-1">
-            <div className="flex items-center justify-between gap-2 mb-4">
+            <div className="flex items-center justify-between gap-2 mb-3.5">
               <div className="flex items-center gap-2">
                 <Activity className="w-4 h-4 text-primary" strokeWidth={2} />
                 <h2 className="text-sm font-bold text-primary">Recent Activity</h2>
@@ -791,7 +776,7 @@ export function DashboardOverview() {
                 No recent practice check-ins yet.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {recentActivity.map((item) => (
                   <Link
                     key={item.id}
@@ -828,6 +813,22 @@ export function DashboardOverview() {
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Row 4: Repertoire & Readiness Analytics (8 cols Activity Chart + 4 cols Status Donut) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8">
+          <SongActivityChart songStats={data.songStats} loading={loading} />
+        </div>
+        <div className="lg:col-span-4">
+          <ReadinessDonutCard
+            readyCount={data.readyCount}
+            needsWorkCount={data.needsWorkCount}
+            notStartedCount={data.notStartedCount}
+            readinessPct={data.readinessPct}
+            loading={loading}
+          />
         </div>
       </div>
     </div>

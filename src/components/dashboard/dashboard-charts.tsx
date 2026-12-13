@@ -29,8 +29,8 @@ export function SongActivityChart({ songStats, loading }: SongActivityChartProps
   const activeSong = chartSongs[safeActiveIndex] || null
 
   const maxPlays = useMemo(() => {
-    const highest = Math.max(...chartSongs.map((s) => Math.max(1, s.playCount)), 4)
-    return Math.ceil(highest / 2) * 2
+    const highest = Math.max(...chartSongs.map((s) => Math.max(1, s.playCount)), 2)
+    return highest
   }, [chartSongs])
 
   // Compute polyline coordinates (percentage-based SVG 0..1000 x 0..200)
@@ -154,10 +154,9 @@ export function SongActivityChart({ songStats, loading }: SongActivityChartProps
           {/* Grid + Bars + Overlay Trend Line */}
           <div className="flex gap-3">
             {/* Y-Axis Labels */}
-            <div className="flex flex-col justify-between text-[10px] font-medium text-muted-foreground/75 pb-6 select-none">
+            <div className="flex flex-col justify-between text-[10px] font-medium text-muted-foreground/75 pb-6 select-none tabular-nums">
               <span>{maxPlays}</span>
-              <span>{Math.round(maxPlays * 0.66)}</span>
-              <span>{Math.round(maxPlays * 0.33)}</span>
+              <span>{Math.max(1, Math.round(maxPlays / 2))}</span>
               <span>0</span>
             </div>
 
@@ -165,7 +164,7 @@ export function SongActivityChart({ songStats, loading }: SongActivityChartProps
             <div className="relative flex-1">
               {/* Subtle Horizontal Gridlines */}
               <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between">
-                {[0, 1, 2, 3].map((i) => (
+                {[0, 1, 2].map((i) => (
                   <div
                     key={i}
                     className="w-full border-t border-dashed border-border/60"
