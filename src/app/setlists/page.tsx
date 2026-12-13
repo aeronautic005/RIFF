@@ -21,10 +21,12 @@ import {
   User,
   Mic2,
   Music2,
+  Trash2,
 } from "lucide-react"
 import { AppShell } from "@/components/layout/app-shell"
 import { StatBentoCard } from "@/components/layout/stat-bento-card"
-import { getSetlists, duplicateSetlist, type FullSetlist } from "@/lib/setlists"
+import { getSetlists, duplicateSetlist, deleteSetlist, type FullSetlist } from "@/lib/setlists"
+import { showToast } from "@/components/ui/toast"
 import { SetlistStatusBadge } from "@/components/setlist/setlist-status-badge"
 
 export default function SetlistsPage() {
@@ -102,9 +104,43 @@ export default function SetlistsPage() {
     const res = await duplicateSetlist(id, targetDate)
     setDuplicatingId(null)
     if (res.success && res.data) {
+      showToast({
+        type: "created",
+        title: "Setlist duplicated",
+        description: `Created draft copy for ${targetDate}.`,
+      })
       router.push(`/setlists/builder?id=${res.data.id}`)
     } else {
-      alert("Failed to duplicate setlist: " + (res.error || "Unknown error"))
+      showToast({
+        type: "error",
+        title: "Failed to duplicate setlist",
+        description: res.error || "Unknown error",
+      })
+    }
+  }
+
+  const handleDelete = async (e: React.MouseEvent, id: string, serviceDate: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const confirmed = window.confirm(
+      `Delete the setlist for ${serviceDate}? This action cannot be undone.`
+    )
+    if (!confirmed) return
+
+    const res = await deleteSetlist(id)
+    if (res.success) {
+      setSetlists((prev) => prev.filter((s) => s.id !== id))
+      showToast({
+        type: "deleted",
+        title: "Setlist deleted",
+        description: `Removed the setlist for ${serviceDate}.`,
+      })
+    } else {
+      showToast({
+        type: "error",
+        title: "Failed to delete setlist",
+        description: res.error || "Unknown error",
+      })
     }
   }
 
@@ -512,6 +548,16 @@ export default function SetlistsPage() {
                           >
                             <FileEdit className="w-3.5 h-3.5" />
                           </Link>
+
+                          <button
+                            type="button"
+                            onClick={(e) => handleDelete(e, setlist.id, setlist.service_date)}
+                            className="h-8 w-8 inline-flex items-center justify-center rounded-full border border-border bg-card hover:border-red-200 hover:bg-red-50 text-muted-foreground hover:text-red-600 transition cursor-pointer"
+                            title="Delete setlist"
+                            aria-label="Delete setlist"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </div>
 

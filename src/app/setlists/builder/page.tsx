@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { SongPickerModal } from "@/components/setlist/song-picker-modal"
-import { createSetlist, getSetlistById } from "@/lib/setlists"
+import { createSetlist, getSetlistById, updateSetlist } from "@/lib/setlists"
+import { showToast } from "@/components/ui/toast"
 import { getPreferredKeyForLeader } from "@/lib/song-leader-keys"
 import { detectRecentRepeats, type RepeatWarning } from "@/lib/analytics"
 import type { Song, SongCategory } from "@/types/database"
@@ -299,8 +300,25 @@ function BuilderContent() {
       })),
     }
 
-    const res = await createSetlist(payload)
+    const res = editSetlistId
+      ? await updateSetlist(editSetlistId, payload)
+      : await createSetlist(payload)
     if (res.success) {
+      if (editSetlistId) {
+        showToast({
+          type: "updated",
+          title: "Setlist updated",
+          description: `Saved updates for ${formatReadableDate(serviceDate)}.`,
+        })
+      } else {
+        showToast({
+          type: "created",
+          title: status === "published" ? "Setlist published" : "Draft setlist created",
+          description: `${formatReadableDate(serviceDate)} · ${selectedSongs.length} ${
+            selectedSongs.length === 1 ? "song" : "songs"
+          } queued.`,
+        })
+      }
       router.push("/setlists")
       router.refresh()
     } else {

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { AppShell } from "@/components/layout/app-shell"
 import { getCurrentUserProfile, updateUserProfile } from "@/lib/users"
+import { showToast } from "@/components/ui/toast"
 import { INSTRUMENTS, type UserProfile, type InstrumentType } from "@/types/database"
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 
@@ -106,6 +107,11 @@ export default function ProfilePage() {
     }
 
     setMessage({ type: "success", text: "Profile changes saved" })
+    showToast({
+      type: "updated",
+      title: "Profile updated",
+      description: `Saved profile changes for ${updatedProfile.name}.`,
+    })
     setTimeout(() => setMessage(null), 2500)
     setSaving(false)
   }

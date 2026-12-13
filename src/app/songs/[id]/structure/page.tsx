@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSongById, updateSongStructure } from "@/lib/songs"
+import { showToast } from "@/components/ui/toast"
 import { StructureEditor } from "@/components/structure/structure-editor"
 import { StructureLegend } from "@/components/structure/structure-legend"
 import type { Song, SongSection } from "@/types/database"
@@ -33,8 +34,17 @@ export default function SongStructurePage() {
     const res = await updateSongStructure(song.id, sections)
     if (res.success) {
       setSong({ ...song, default_structure: sections })
+      showToast({
+        type: "updated",
+        title: "Arrangement updated",
+        description: `Saved ${sections.length} sections for "${song.title}".`,
+      })
     } else {
-      alert("Failed to save song structure: " + (res.error || "Unknown error"))
+      showToast({
+        type: "error",
+        title: "Failed to save arrangement",
+        description: res.error || "Unknown error",
+      })
     }
   }
 

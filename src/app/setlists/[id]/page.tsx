@@ -1,13 +1,14 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
-import { getSetlistById, type FullSetlist } from "@/lib/setlists"
+import { getSetlistById, deleteSetlist, type FullSetlist } from "@/lib/setlists"
 import { PracticeCheckinBadge } from "@/components/practice/practice-checkin-badge"
 import { getTeamReadinessForSetlist, type PracticeStatusRecord } from "@/lib/practice"
 import { ShareSetlistButton } from "@/components/setlist/share-setlist-button"
+import { showToast } from "@/components/ui/toast"
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -15,7 +16,9 @@ import {
   ExternalLink,
   Loader2,
   Music2,
+  Pencil,
   Sliders,
+  Trash2,
 } from "lucide-react"
 
 function getInitials(name?: string | null) {
@@ -43,11 +46,39 @@ function formatServiceDateLong(dateStr: string) {
 
 export default function SetlistDetailPage() {
   const params = useParams()
+  const router = useRouter()
   const setlistId = params.id as string
 
   const [setlist, setSetlist] = useState<FullSetlist | null>(null)
   const [loading, setLoading] = useState(true)
+  const [deleting, setDeleting] = useState(false)
   const [teamStatuses, setTeamStatuses] = useState<PracticeStatusRecord[]>([])
+
+  const handleDeleteSetlist = async () => {
+    if (!setlist) return
+    const confirmed = window.confirm(
+      `Delete the setlist for ${formatServiceDateLong(setlist.service_date)}? This cannot be undone.`
+    )
+    if (!confirmed) return
+    setDeleting(true)
+    const res = await deleteSetlist(setlist.id)
+    if (res.success) {
+      showToast({
+        type: "deleted",
+        title: "Setlist deleted",
+        description: `Removed the setlist for ${setlist.service_date}.`,
+      })
+      router.push("/setlists")
+      router.refresh()
+    } else {
+      showToast({
+        type: "error",
+        title: "Failed to delete setlist",
+        description: res.error || "Unknown error",
+      })
+      setDeleting(false)
+    }
+  }
 
   useEffect(() => {
     async function load() {
@@ -255,6 +286,24 @@ export default function SetlistDetailPage() {
 
           <div className="flex items-center gap-2 flex-wrap">
             <ShareSetlistButton setlist={setlist} />
+
+            <Link
+              href={`/setlists/builder?id=${setlist.id}`}
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary transition-colors"
+            >
+              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+              <span>Edit</span>
+            </Link>
+
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleDeleteSetlist}
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>{deleting ? "Deleting..." : "Delete"}</span>
+            </button>
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { createSong } from "@/lib/songs"
+import { showToast } from "@/components/ui/toast"
 import type { SongCategory } from "@/types/database"
 import {
   ArrowLeft,
@@ -62,6 +63,11 @@ export default function NewSongPage() {
     })
 
     if (res.success) {
+      showToast({
+        type: "created",
+        title: "Song added",
+        description: `"${title.trim()}" was added to the Song Library.`,
+      })
       router.push("/songs")
       router.refresh()
     } else {

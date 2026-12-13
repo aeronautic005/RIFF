@@ -6,6 +6,7 @@ import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSongById } from "@/lib/songs"
 import { getChordChart, saveChordChart, generateDefaultChordChart } from "@/lib/chords"
+import { showToast } from "@/components/ui/toast"
 import { generateAiChordChart, type GeneratedChordChartResult } from "@/lib/ai/chords-generator"
 import { AiGenerateButton } from "@/components/ai/ai-generate-button"
 import { AiResultCard } from "@/components/ai/ai-result-card"
@@ -143,6 +144,11 @@ export default function ChordEditorPage() {
     const shouldMarkAi = isAiGenerated && !isHumanVerified
     const res = await saveChordChart(songId, selectedKey, chartContent.trim(), shouldMarkAi)
     if (res.success) {
+      showToast({
+        type: "updated",
+        title: "Chord chart updated",
+        description: `Saved Key of ${selectedKey} for "${song?.title || "Song"}".`,
+      })
       setStatus({
         type: "success",
         text: `Chord chart for Key of ${selectedKey} saved successfully! ${

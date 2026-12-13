@@ -15,15 +15,16 @@ import {
   getMemberStageZone,
   type StageZoneId,
 } from "@/components/team/interactive-stage-plot"
+import { showToast as emitToast } from "@/components/ui/toast"
 import {
-  CheckCircle2,
-  AlertCircle,
   Loader2,
   UserPlus,
   Check,
   RefreshCw,
   Search,
   X,
+  Plus,
+  Trash2,
 } from "lucide-react"
 
 const LOCAL_ROSTER_KEY = "worshipflow_team_roster_v1"
@@ -68,12 +69,16 @@ export default function AdminTeamPage() {
   const [members, setMembers] = useState<UserProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
-  const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null)
   const [inviteCode, setInviteCode] = useState("WORSHIP-SUNDAY-2026")
   const [copiedInvite, setCopiedInvite] = useState(false)
   const [search, setSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState<"all" | "vocals" | "band" | "admins">("all")
   const [selectedZone, setSelectedZone] = useState<StageZoneId>("all")
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [newName, setNewName] = useState("")
+  const [newEmail, setNewEmail] = useState("")
+  const [newInstrument, setNewInstrument] = useState<InstrumentType>("Vocals")
+  const [newRole, setNewRole] = useState<UserRole>("member")
 
   useEffect(() => {
     setInviteCode(getSavedInviteCode())
@@ -98,15 +103,15 @@ export default function AdminTeamPage() {
     loadData()
   }, [])
 
-  const showToast = (text: string, type: "success" | "error" = "success") => {
-    setStatusMsg({ type, text })
-    setTimeout(() => setStatusMsg(null), 3000)
-  }
-
   const handleCopyInviteLink = () => {
     const url = `${window.location.origin}/onboard?code=${inviteCode}`
     navigator.clipboard.writeText(url)
     setCopiedInvite(true)
+    emitToast({
+      type: "info",
+      title: "Invite link copied",
+      description: "Share the onboarding link with your new team member.",
+    })
     setTimeout(() => setCopiedInvite(false), 2000)
   }
 
@@ -114,36 +119,102 @@ export default function AdminTeamPage() {
     const next = generateInviteCode("WORSHIP")
     setInviteCode(next)
     saveInviteCode(next)
-    showToast(`Invite code rotated to ${next}`)
+    emitToast({
+      type: "updated",
+      title: "Invite code updated",
+      description: `New code: ${next}`,
+    })
   }
 
-  const handleRoleChange = async (memberId: string, newRole: UserRole) => {
-    setUpdatingId(memberId)
+  const handleAddMember = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newName.trim()) return
+
+    const created: UserProfile = {
+      id: `member-${Date.now()}`,
+      name: newName.trim(),
+      email: newEmail.trim() || `${newName.trim().toLowerCase().replace(/\s+/g, ".")}@worship.church`,
+      role: newRole,
+      instrument: newInstrument,
+      vocal_range: null,
+      avatar_url: null,
+    }
 
     setMembers((prev) => {
-      const updated = prev.map((m) => (m.id === memberId ? { ...m, role: newRole } : m))
+      const updated = [...prev, created].sort((a, b) => a.name.localeCompare(b.name))
       saveLocalRoster(updated)
       return updated
     })
 
-    await updateUserProfile(memberId, { role: newRole })
-    showToast("Team member role updated.")
+    emitToast({
+      type: "created",
+      title: "Team member added",
+      description: `${created.name} added to the roster (${created.instrument}).`,
+    })
+
+    setNewName("")
+    setNewEmail("")
+    setNewInstrument("Vocals")
+    setNewRole("member")
+    setShowAddModal(false)
+  }
+
+  const handleRemoveMember = (member: UserProfile) => {
+    const confirmed = window.confirm(
+      `Remove ${member.name} from the Worship Team Roster?`
+    )
+    if (!confirmed) return
+
+    setMembers((prev) => {
+      const updated = prev.filter((m) => m.id !== member.id)
+      saveLocalRoster(updated)
+      return updated
+    })
+
+    emitToast({
+      type: "deleted",
+      title: "Team member removed",
+      description: `${member.name} was removed from the roster.`,
+    })
+  }
+
+  const handleRoleChange = async (memberId: string, newRoleValue: UserRole) => {
+    setUpdatingId(memberId)
+    const target = members.find((m) => m.id === memberId)
+
+    setMembers((prev) => {
+      const updated = prev.map((m) => (m.id === memberId ? { ...m, role: newRoleValue } : m))
+      saveLocalRoster(updated)
+      return updated
+    })
+
+    await updateUserProfile(memberId, { role: newRoleValue })
+    emitToast({
+      type: "updated",
+      title: "Member role updated",
+      description: `${target?.name || "Team member"} is now ${newRoleValue.replace("_", " ")}.`,
+    })
     setUpdatingId(null)
   }
 
-  const handleInstrumentChange = async (memberId: string, newInstrument: InstrumentType) => {
+  const handleInstrumentChange = async (memberId: string, newInstrumentValue: InstrumentType) => {
     setUpdatingId(memberId)
+    const target = members.find((m) => m.id === memberId)
 
     setMembers((prev) => {
       const updated = prev.map((m) =>
-        m.id === memberId ? { ...m, instrument: newInstrument } : m
+        m.id === memberId ? { ...m, instrument: newInstrumentValue } : m
       )
       saveLocalRoster(updated)
       return updated
     })
 
-    await updateUserProfile(memberId, { instrument: newInstrument })
-    showToast("Primary instrument updated.")
+    await updateUserProfile(memberId, { instrument: newInstrumentValue })
+    emitToast({
+      type: "updated",
+      title: "Instrument updated",
+      description: `${target?.name || "Team member"} assigned to ${newInstrumentValue}.`,
+    })
     setUpdatingId(null)
   }
 
@@ -191,7 +262,7 @@ export default function AdminTeamPage() {
             </p>
           </div>
 
-          {/* Team Invite Bar */}
+          {/* Team Invite & Add Controls */}
           <div className="flex items-center gap-2 flex-wrap shrink-0">
             <button
               type="button"
@@ -206,19 +277,28 @@ export default function AdminTeamPage() {
             <button
               type="button"
               onClick={handleCopyInviteLink}
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary transition shadow-2xs cursor-pointer"
             >
               {copiedInvite ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>Invite Link Copied!</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Copied!</span>
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Invite Member</span>
+                  <UserPlus className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>Copy Invite</span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition shadow-xs cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Member</span>
             </button>
           </div>
         </div>
@@ -232,24 +312,6 @@ export default function AdminTeamPage() {
             if (z !== "all") setRoleFilter("all")
           }}
         />
-
-        {/* Feedback Toast */}
-        {statusMsg && (
-          <div
-            className={`flex items-center gap-2 px-4 py-3 rounded-2xl border text-xs font-semibold ${
-              statusMsg.type === "success"
-                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                : "bg-red-50 border-red-200 text-red-700"
-            }`}
-          >
-            {statusMsg.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : (
-              <AlertCircle className="h-4 w-4 shrink-0" />
-            )}
-            <span>{statusMsg.text}</span>
-          </div>
-        )}
 
         {/* Search & Role Filter Bar */}
         <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
@@ -383,12 +445,128 @@ export default function AdminTeamPage() {
                       <option value="song_leader">Song Leader</option>
                       <option value="admin">Admin</option>
                     </select>
+
+                    {/* Remove Member */}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveMember(member)}
+                      title={`Remove ${member.name}`}
+                      aria-label={`Remove ${member.name}`}
+                      className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
           )}
         </div>
+
+        {/* Add Team Member Modal */}
+        {showAddModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#071327]/55 p-4">
+            <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-extrabold text-[#0F254A] dark:text-white">
+                    Add Team Member
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Add a musician or vocalist directly to the church roster.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  aria-label="Close modal"
+                  className="p-1.5 rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleAddMember} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Joshua"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="w-full h-10 px-3.5 rounded-xl border border-border bg-background text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Email (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="e.g. joshua@worship.church"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    className="w-full h-10 px-3.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Instrument
+                    </label>
+                    <select
+                      value={newInstrument}
+                      onChange={(e) => setNewInstrument(e.target.value as InstrumentType)}
+                      className="w-full h-10 px-3 rounded-xl border border-border bg-background text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                    >
+                      {INSTRUMENTS.map((inst) => (
+                        <option key={inst} value={inst}>
+                          {inst}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Role
+                    </label>
+                    <select
+                      value={newRole}
+                      onChange={(e) => setNewRole(e.target.value as UserRole)}
+                      className="w-full h-10 px-3 rounded-xl border border-border bg-background text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                    >
+                      <option value="member">Member</option>
+                      <option value="song_leader">Song Leader</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddModal(false)}
+                    className="h-9 px-4 rounded-full border border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="h-9 px-5 rounded-full bg-[#0F254A] text-white text-xs font-bold hover:opacity-90 transition shadow-xs cursor-pointer"
+                  >
+                    Add Member
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AppShell>
   )

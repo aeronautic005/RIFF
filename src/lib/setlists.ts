@@ -145,6 +145,8 @@ export const DEFAULT_CHURCH_SETLISTS: FullSetlist[] = [
 ]
 
 const LOCAL_SETLISTS_KEY = "worshipflow_local_setlists_v1"
+const LOCAL_UPDATED_SETLISTS_KEY = "worshipflow_updated_setlists_v1"
+const LOCAL_DELETED_SETLISTS_KEY = "worshipflow_deleted_setlists_v1"
 
 function getLocalCreatedSetlists(): FullSetlist[] {
   if (typeof window === "undefined") return []
@@ -165,19 +167,81 @@ function saveLocalCreatedSetlist(setlist: FullSetlist) {
   } catch {}
 }
 
-function getEnrichedDefaultSetlists(): FullSetlist[] {
+function getLocalUpdatedSetlists(): Record<string, FullSetlist> {
+  if (typeof window === "undefined") return {}
+  try {
+    const raw = localStorage.getItem(LOCAL_UPDATED_SETLISTS_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, FullSetlist>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function saveLocalUpdatedSetlist(setlist: FullSetlist) {
+  if (typeof window === "undefined") return
+  try {
+    // If it was locally created, update it directly there too
+    const created = getLocalCreatedSetlists()
+    if (created.some((s) => s.id === setlist.id)) {
+      const updatedCreated = created.map((s) => (s.id === setlist.id ? setlist : s))
+      localStorage.setItem(LOCAL_SETLISTS_KEY, JSON.stringify(updatedCreated))
+    }
+    const existing = getLocalUpdatedSetlists()
+    existing[setlist.id] = setlist
+    localStorage.setItem(LOCAL_UPDATED_SETLISTS_KEY, JSON.stringify(existing))
+  } catch {}
+}
+
+function getLocalDeletedSetlistIds(): string[] {
+  if (typeof window === "undefined") return []
+  try {
+    const raw = localStorage.getItem(LOCAL_DELETED_SETLISTS_KEY)
+    return raw ? (JSON.parse(raw) as string[]) : []
+  } catch {
+    return []
+  }
+}
+
+function markLocalSetlistDeleted(setlistId: string) {
+  if (typeof window === "undefined") return
+  try {
+    const created = getLocalCreatedSetlists().filter((s) => s.id !== setlistId)
+    localStorage.setItem(LOCAL_SETLISTS_KEY, JSON.stringify(created))
+    const deleted = Array.from(new Set([...getLocalDeletedSetlistIds(), setlistId]))
+    localStorage.setItem(LOCAL_DELETED_SETLISTS_KEY, JSON.stringify(deleted))
+  } catch {}
+}
+
+function mergeSetlistsWithLocal(baseSetlists: FullSetlist[]): FullSetlist[] {
   const overrides = getLocalSongOverrides()
-  const combined = [...getLocalCreatedSetlists(), ...DEFAULT_CHURCH_SETLISTS]
-  return combined.map((setlist) => ({
-    ...setlist,
-    songs: (setlist.songs || []).map((ss) => {
-      const localSong = overrides[ss.song_id]
-      return {
-        ...ss,
-        default_structure: localSong?.default_structure || ss.default_structure,
-      }
-    }),
-  }))
+  const updatedMap = getLocalUpdatedSetlists()
+  const deletedSet = new Set(getLocalDeletedSetlistIds())
+  const localCreated = getLocalCreatedSetlists()
+  const baseIds = new Set(baseSetlists.map((s) => s.id))
+
+  const combined = [
+    ...localCreated.filter((s) => !baseIds.has(s.id)),
+    ...baseSetlists,
+  ]
+    .filter((s) => !deletedSet.has(s.id))
+    .map((s) => updatedMap[s.id] || s)
+
+  return combined
+    .map((setlist) => ({
+      ...setlist,
+      songs: (setlist.songs || []).map((ss) => {
+        const localSong = overrides[ss.song_id]
+        return {
+          ...ss,
+          default_structure: localSong?.default_structure || ss.default_structure,
+        }
+      }),
+    }))
+    .sort((a, b) => b.service_date.localeCompare(a.service_date))
+}
+
+function getEnrichedDefaultSetlists(): FullSetlist[] {
+  return mergeSetlistsWithLocal(DEFAULT_CHURCH_SETLISTS)
 }
 
 export async function getSetlists(): Promise<FullSetlist[]> {
@@ -212,7 +276,7 @@ export async function getSetlists(): Promise<FullSetlist[]> {
         return fallback
       }
 
-      return result.data.map((item: any) => ({
+      const mapped: FullSetlist[] = result.data.map((item: any) => ({
         ...item,
         song_leader_name: item.song_leader?.name || "Leader",
         backup_singer_name: item.backup_singer?.name || null,
@@ -227,6 +291,7 @@ export async function getSetlists(): Promise<FullSetlist[]> {
           custom_structure: ss.custom_structure || ss.song?.default_structure,
         })),
       }))
+      return mergeSetlistsWithLocal(mapped)
     } catch {
       return fallback
     }
@@ -443,5 +508,152 @@ export async function updateSetlistSongStructure(
       success: false,
       error: err instanceof Error ? err.message : "Failed to update arrangement structure",
     }
+  }
+}
+
+export async function updateSetlist(
+  setlistId: string,
+  setlistData: {
+    service_date: string
+    song_leader_id: string
+    backup_singer_id?: string | null
+    backup_singer_name?: string | null
+    drummer_id?: string | null
+    status: SetlistStatus
+    notes?: string | null
+    songs: {
+      song_id: string
+      title?: string
+      artist?: string
+      original_key?: string
+      order_position: number
+      assigned_key: string
+      reference_url?: string | null
+      category: SongCategory
+      custom_structure?: SongSection[] | null
+    }[]
+  }
+): Promise<{ success: boolean; data?: FullSetlist; error?: string }> {
+  const updatedLocal: FullSetlist = {
+    id: setlistId,
+    service_date: setlistData.service_date,
+    song_leader_id: setlistData.song_leader_id,
+    song_leader_name: setlistData.song_leader_id
+      .replace(/-id$/, "")
+      .replace(/^./, (c) => c.toUpperCase()),
+    backup_singer_id: setlistData.backup_singer_id || null,
+    backup_singer_name:
+      setlistData.backup_singer_name || setlistData.backup_singer_id || undefined,
+    drummer_id: setlistData.drummer_id || null,
+    drummer_name: setlistData.drummer_id
+      ? setlistData.drummer_id.replace(/-id$/, "").replace(/^./, (c) => c.toUpperCase())
+      : undefined,
+    status: setlistData.status,
+    published_at:
+      setlistData.status === "published" ? new Date().toISOString() : null,
+    notes: setlistData.notes || null,
+    songs: (setlistData.songs || []).map((s, idx) => ({
+      id: `ss-${setlistId}-${idx}`,
+      setlist_id: setlistId,
+      song_id: s.song_id,
+      title: s.title || "Song",
+      artist: s.artist || "",
+      original_key: s.original_key || s.assigned_key,
+      assigned_key: s.assigned_key,
+      order_position: s.order_position,
+      category: s.category,
+      reference_url: s.reference_url || null,
+      custom_structure: s.custom_structure || null,
+    })),
+  }
+
+  saveLocalUpdatedSetlist(updatedLocal)
+  invalidateCache("setlists:")
+
+  if (!isSupabaseConfigured()) {
+    return { success: true, data: updatedLocal }
+  }
+
+  try {
+    const supabase = createClient()
+    await withTimeout(
+      Promise.resolve(
+        supabase
+          .from("setlists")
+          .update({
+            service_date: setlistData.service_date,
+            song_leader_id: setlistData.song_leader_id,
+            backup_singer_id: setlistData.backup_singer_id,
+            drummer_id: setlistData.drummer_id,
+            status: setlistData.status,
+            notes: setlistData.notes,
+            published_at:
+              setlistData.status === "published" ? new Date().toISOString() : null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", setlistId)
+      ),
+      { error: null } as any,
+      2200
+    )
+
+    // Replace setlist_songs in Supabase if table is provisioned
+    await withTimeout(
+      Promise.resolve(supabase.from("setlist_songs").delete().eq("setlist_id", setlistId)),
+      { error: null } as any,
+      2000
+    )
+    if (setlistData.songs.length > 0) {
+      await withTimeout(
+        Promise.resolve(
+          supabase.from("setlist_songs").insert(
+            setlistData.songs.map((s) => ({
+              setlist_id: setlistId,
+              song_id: s.song_id,
+              order_position: s.order_position,
+              assigned_key: s.assigned_key,
+              reference_url: s.reference_url,
+              category: s.category,
+              custom_structure: s.custom_structure || null,
+            }))
+          )
+        ),
+        { error: null } as any,
+        2000
+      )
+    }
+
+    return { success: true, data: updatedLocal }
+  } catch {
+    return { success: true, data: updatedLocal }
+  }
+}
+
+export async function deleteSetlist(
+  setlistId: string
+): Promise<{ success: boolean; error?: string }> {
+  markLocalSetlistDeleted(setlistId)
+  invalidateCache("setlists:")
+  invalidateCache("practice:")
+
+  if (!isSupabaseConfigured()) {
+    return { success: true }
+  }
+
+  try {
+    const supabase = createClient()
+    await withTimeout(
+      Promise.resolve(supabase.from("setlist_songs").delete().eq("setlist_id", setlistId)),
+      { error: null } as any,
+      2000
+    )
+    await withTimeout(
+      Promise.resolve(supabase.from("setlists").delete().eq("id", setlistId)),
+      { error: null } as any,
+      2000
+    )
+    return { success: true }
+  } catch {
+    return { success: true }
   }
 }

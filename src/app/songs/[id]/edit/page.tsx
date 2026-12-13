@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { AppShell } from "@/components/layout/app-shell"
 import { getSongById, updateSong, deleteSong } from "@/lib/songs"
+import { showToast } from "@/components/ui/toast"
 import type { Song, SongCategory } from "@/types/database"
 import {
   ArrowLeft,
@@ -93,6 +94,11 @@ export default function EditSongPage() {
     })
 
     if (res.success) {
+      showToast({
+        type: "updated",
+        title: "Song updated",
+        description: `Saved changes to "${title.trim()}".`,
+      })
       router.push(`/songs/${songId}`)
       router.refresh()
     } else {
@@ -103,8 +109,14 @@ export default function EditSongPage() {
 
   const handleDelete = async () => {
     setDeleting(true)
+    const deletedTitle = title.trim() || "Song"
     const res = await deleteSong(songId)
     if (res.success) {
+      showToast({
+        type: "deleted",
+        title: "Song deleted",
+        description: `"${deletedTitle}" was removed from the Song Library.`,
+      })
       router.push("/songs")
       router.refresh()
     } else {

@@ -7,6 +7,7 @@ import type { SongPlayStat } from "@/lib/analytics"
 import {
   ArrowUpRight,
   ExternalLink,
+  Pencil,
   RotateCcw,
   Sliders,
   Play,
@@ -555,7 +556,15 @@ export function SongStudioInspector({ song, playStat }: SongStudioInspectorProps
 
         {/* Precision Launch Dock */}
         <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Link
+              href={`/songs/${song.id}/edit`}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
+            >
+              <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>Edit</span>
+            </Link>
+
             <Link
               href={`/songs/${song.id}/structure`}
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-border bg-card hover:bg-secondary text-xs font-semibold text-foreground transition"
