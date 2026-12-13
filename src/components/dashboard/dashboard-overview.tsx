@@ -282,44 +282,76 @@ export function DashboardOverview() {
 
   return (
     <div className="space-y-5">
-      {/* Row 1: Editorial Greeting Header + Action Controls (Tasker Top Bar) */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-muted-foreground">
-            {greeting}, {userName}
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-primary mt-0.5">
-            Here&apos;s your worship overview
-          </h1>
+      {/* Row 1: 8 / 4 Split — RIFF Welcome Mascot Banner + Deep Navy Next Service Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch pt-2 sm:pt-3">
+        {/* Left (8 cols): Welcome Greeting Banner with RIFF Mascot */}
+        <div className="lg:col-span-8 relative rounded-3xl border border-border/70 bg-card px-6 sm:px-8 py-5 sm:py-6 shadow-[0_1px_3px_rgba(15,37,74,0.03)] flex items-center justify-between gap-4 overflow-visible">
+          <div className="min-w-0 space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              {greeting}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0F254A] dark:text-white leading-tight">
+              Hello, {userName}!
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              It&apos;s good to see you again.
+            </p>
+          </div>
+
+          <div className="shrink-0 relative -mt-10 sm:-mt-12 -mb-3 sm:-mb-4 pr-1 sm:pr-3 pointer-events-none select-none">
+            <img
+              src="/images/riff-mascot-welcome.png"
+              alt="RIFF Mascot welcoming you"
+              className="h-28 sm:h-36 w-auto object-contain drop-shadow-[0_10px_20px_rgba(15,37,74,0.14)]"
+            />
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <Link
-            href="/setlists/calendar"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl border border-border/80 bg-card text-xs font-medium text-foreground hover:border-primary/35 transition-colors shadow-[0_1px_2px_rgba(15,37,74,0.03)]"
-          >
-            <Calendar className="w-3.5 h-3.5 text-primary" />
-            <span>{loading ? "Loading..." : `${formattedServiceDate} • 1:30 PM`}</span>
-          </Link>
+        {/* Right (4 cols): Deep Navy Next Sunday Service & Quick Launch Card */}
+        <div className="lg:col-span-4 rounded-3xl bg-[#0F254A] text-white p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-200/80">
+                <Calendar className="w-3 h-3" />
+                <span>Next Service</span>
+              </div>
+              <div className="text-lg font-black tracking-tight text-white leading-tight mt-1 truncate">
+                {loading ? "Loading..." : formattedServiceDate}
+              </div>
+              <div className="text-[11px] text-blue-200/75 mt-0.5">
+                9:00 AM Rehearsal · 1:30 PM Service
+              </div>
+            </div>
 
-          <Link
-            href="/perform"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-xs transition-colors"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
-            <span>Live Mode</span>
-          </Link>
+            <Link
+              href="/setlists/calendar"
+              aria-label="Open schedule calendar"
+              className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-colors"
+            >
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-          <Link
-            href="/setlists/builder"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Setlist</span>
-          </Link>
+          <div className="flex items-center gap-2 pt-1">
+            <Link
+              href="/setlists/builder"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-white text-[#0F254A] hover:bg-blue-50 text-xs font-bold transition-colors shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Setlist</span>
+            </Link>
+
+            <Link
+              href="/perform"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-bold shadow-xs transition-colors shrink-0"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+              </span>
+              <span>Live Mode</span>
+            </Link>
+          </div>
         </div>
       </div>
 
